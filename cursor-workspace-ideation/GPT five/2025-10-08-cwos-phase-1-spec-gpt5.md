@@ -169,3 +169,4 @@ Documents are the brain; chat is the interface. Phase 1 locks governance, a hybr
 - `cursor-workspace/context-engineering/2025-10-06-cursor-workspace-os-charter.md`
 - `cursor-workspace/context-engineering/critical-always/documentation-governance.md`
 - `cursor-workspace/context-engineering/critical-always/agent-protocols.md`
+

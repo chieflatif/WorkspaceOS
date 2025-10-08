@@ -37,3 +37,4 @@ One place to drop every exported chat from Cursor sessions or other LLMs. Keep r
 ### Notes
 - Prefer a single centralized intake to avoid fragmentation.
 - Summaries must include clear `related` links to final home docs.
+

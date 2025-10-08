@@ -43,3 +43,4 @@ fi
 echo "Summary scaffolded: $summary"
 
 echo "Run: scripts/validate-frontmatter.sh && scripts/build-doc-graph.sh"
+
