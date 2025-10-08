@@ -1,0 +1,30 @@
+# Learned Patterns & Insights
+
+## Communication Patterns That Work
+- **Discovery**: "Your comment about [specific] resonated..."
+- **Follow-up**: Reference specific moment from call
+- **Objection handling**: Share similar client success
+- **Closing**: "What would need to be true for..."
+
+## Content Patterns That Engage
+- **LinkedIn**: Personal story → Discovery → Possibility → Invitation
+- **Email**: Problem acknowledgment → New possibility → Proof → Action
+- **Workshops**: Set expectations → Share struggles → Build together
+
+## Client Success Patterns
+- **Enterprise**: Focus on risk mitigation and proven ROI
+- **Mid-market**: Speed and competitive advantage
+- **Startups**: Growth acceleration and doing more with less
+
+## Technical Explanations That Land
+- **Multi-agent**: "Like a jazz band vs solo musician"
+- **Context sharing**: "Agents with shared memory"
+- **Orchestration**: "Conducting an AI symphony"
+
+## Phrases That Convert
+- "What becomes possible when..."
+- "Imagine having the freedom to..."
+- "Other clients in your situation have..."
+- "The breakthrough came when..."
+
+[Continuously updated through interactions]

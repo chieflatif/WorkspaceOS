@@ -1,0 +1,605 @@
+# UYSP Master Human Blueprint - Complete System Architecture
+*Version: Final Pre-Development | Date: July 2025*
+
+## Executive Summary
+
+### What We're Building
+An automated lead qualification and outreach system that transforms UYSP's manual process (100 leads/day) into an AI-powered system processing 700+ leads/week initially, scaling to 7,000/week. The system qualifies leads, enriches data, scores them 0-100, and sends personalized SMS to book meetings.
+
+### Key Business Metrics
+- **Current State**: 40 manual calls/day → 6-8 conversations → 1-2 meetings
+- **Target State**: 700+ automated touches/week → 70+ conversations → 50+ meetings
+- **ROI**: 3-5x increase in meetings booked at <$5 per meeting
+- **Timeline**: MVP in 4 weeks, full system in 12 weeks
+
+### Critical Decisions Made
+1. **SMS-First Strategy**: No email improvements (accepting 14% open rate)
+2. **Apollo-Only Enrichment**: Single provider for simplicity
+3. **Two-Phase Qualification**: Verify B2B tech first, then sales role
+4. **Human Review Queue**: Route unclear cases for manual review
+5. **No Complex CRM**: Airtable as simple identity layer
+
+---
+
+## Phase 1 Architecture (Weeks 1-4)
+
+### System Flow
+```
+Kajabi Forms → Zapier Webhook → n8n Orchestration
+    ↓
+Identity Resolution (Airtable)
+    ↓
+Two-Phase Qualification:
+├─ Phase 1: Company (Apollo Org API) → B2B Tech?
+│   ├─ Yes → Phase 2
+│   └─ No → Archive
+└─ Phase 2: Person (Apollo People API) → Sales Role?
+    ├─ Yes → ICP Scoring (0-100)
+    └─ No → Human Review
+    ↓
+Routing Decision:
+├─ Score 70+ with Phone → SMS Campaign
+├─ Score 70+ no Phone → Skip (Phase 1)
+├─ Score <70 → Archive
+└─ Unclear → Human Review
+```
+
+### Technology Stack & Costs
+
+| Platform | Purpose | Monthly Cost | Why This Choice |
+|----------|---------|--------------|-----------------|
+| n8n Cloud | Orchestration hub | $150 | Visual workflows, MCP compatible |
+| Airtable Team | Identity/CRM | $240 | Simple, non-technical friendly |
+| Zapier Starter | Kajabi bridge | $29 | Kajabi has no webhooks |
+| SimpleTexting | SMS delivery | $300 | Built-in compliance |
+| Apollo Pro | Enrichment | $99 | Two-phase qualification |
+| API Costs | Various | ~$130 | Pay-per-use enrichment |
+| **Total** | **Platform costs** | **~$948** | Under $1k target |
+
+### Data Architecture
+
+#### Core Tables (Airtable)
+1. **People** - Golden records (identity resolution)
+   - Primary key: email
+   - Unique identifier: linkedin_url
+   - Contains all lead data, scores, status
+
+2. **Communications** - All outreach attempts
+   - Links to People
+   - Tracks SMS content, delivery, clicks
+
+3. **Daily_Costs** - Circuit breaker
+   - Tracks all API spending
+   - Halts at daily limit ($50)
+
+4. **DND_List** - Compliance
+   - Phone opt-outs
+   - Required before SMS sends
+
+5. **Human_Review_Queue** - Unclear cases
+   - Links to People
+   - Tracks review status
+
+#### Key Design Patterns
+- **Identity Resolution**: Email + Phone matching with duplicate handling
+- **Cache-First**: 90-day enrichment cache to reduce costs
+- **Circuit Breaker**: Hard stop at daily spend limit
+- **Compliance First**: DND check, time window, 10DLC
+
+---
+
+## Qualification & Scoring Logic
+
+### Two-Phase Qualification (New Architecture)
+
+**Phase 1: Company Qualification ($0.01)**
+```
+Input: Email domain or company name
+Check: Is this a B2B tech company?
+- Known domains (Salesforce, etc) → Auto-pass
+- Unknown → Apollo Org API
+- Personal email → Human review
+Output: Qualified/Archive/Review
+```
+
+**Phase 2: Person Enrichment ($0.025)**
+```
+Trigger: Only if Phase 1 passes
+Input: Email + name
+Check: Is this a sales role?
+- Sales keywords in title → Continue
+- Non-sales → Human review
+- No data → Human review
+Output: Job title, LinkedIn, company data
+```
+
+### ICP Scoring Algorithm (0-100)
+
+**Only runs after both phases pass**
+
+Primary Method: Claude AI Analysis
+```
+Inputs: Title, company, job description
+Scoring bands:
+- 85-100: Enterprise/Strategic AEs
+- 70-84: Mid-Market AEs, experienced SDRs
+- 50-69: SMB reps, junior SDRs
+- 0-49: Leadership, Customer Success
+```
+
+Fallback Method: Domain scoring if AI fails
+
+### Lead Routing
+
+| Tier | Score | Company | Action |
+|------|-------|---------|--------|
+| Ultra | 95-100 | Tier 1 B2B | Immediate SMS |
+| High | 85-94 | Known B2B | Quick SMS |
+| Medium | 70-84 | Any B2B | Standard SMS |
+| Low | 50-69 | Any | Archive |
+| Archive | <50 | Any | No action |
+| Review | Any | Unclear | Human queue |
+
+---
+
+## SMS Execution
+
+### Compliance Requirements
+1. **10DLC Registration**: Required before production
+2. **Time Windows**: 8am-9pm recipient local time
+3. **Opt-Out**: SimpleTexting handles automatically
+4. **DND List**: Check before every send
+5. **Monthly Limits**: 1,000 pre-registration cap
+
+### SMS Templates
+```
+Template Structure:
+- Personalized greeting with first name
+- Reference to their company/role
+- Value proposition based on source
+- Clear CTA with tracking link
+- Max 135 chars (before opt-out text)
+
+Example:
+"Hi Sarah, saw you joined Salesforce as Enterprise AE! 
+Other reps there love our closing framework. 
+Chat with Davidson? [tracked link]"
+```
+
+### Phone Validation
+- Format to E.164 standard
+- Validate with Twilio ($0.015)
+- Check mobile vs landline
+- US/Canada only for Phase 1
+- International → Human review
+
+---
+
+## Human Review Process
+
+### When Leads Route to Review
+1. No company data found
+2. Non-B2B tech company unclear
+3. Non-sales role but engaged
+4. International phone numbers
+5. Data quality issues
+
+### Review Queue Management
+- Airtable view: `routing = 'human_review'`
+- Daily Slack summary to team
+- 48-hour SLA before auto-archive
+- Manual actions: Qualify, Archive, Edit & Retry
+
+### Expected Volume
+- ~30% of leads need review initially
+- Target: <10% after Month 1 refinements
+- Most common: Personal emails, unclear companies
+
+---
+
+## Cost Control & Monitoring
+
+### Circuit Breaker Pattern
+```javascript
+Daily Limit: $50
+Check before EVERY paid API call
+If today's costs >= limit → HALT
+If remaining < next call cost → HALT
+Alert Slack on trigger
+```
+
+### Cost Breakdown (Per Lead)
+- Phase 1 Qualification: $0.01
+- Phase 2 Enrichment: $0.025 (28% of leads)
+- Phone Validation: $0.015 (12% of leads)
+- SMS Send: $0.02 (12% of leads)
+- **Average: $0.019 per lead**
+
+### Cost Control Monitoring
+```
+Daily Dashboard View:
+┌────────────────────┬──────────────┬──────────────┐
+│ Service            │ Today's Cost │ % of Limit   │
+├────────────────────┼──────────────┼──────────────┤
+│ Apollo Org         │ $12.50       │ 25%          │
+│ Apollo People      │ $8.75        │ 17.5%        │
+│ Twilio             │ $3.25        │ 6.5%         │
+│ SMS                │ $6.40        │ 12.8%        │
+├────────────────────┼──────────────┼──────────────┤
+│ TOTAL              │ $30.90       │ 61.8%        │
+│ Remaining          │ $19.10       │ 38.2%        │
+└────────────────────┴──────────────┴──────────────┘
+```
+
+### Daily Monitoring
+- Cost tracking dashboard (Airtable)
+- Slack alerts at 90% of limit
+- API success rates by provider
+- Human review queue size
+- Circuit breaker status
+
+### Airtable Views for Monitoring
+
+#### Operational Views
+1. **Human Review Queue**
+   - Filter: `routing = 'human_review' AND reviewed = false`
+   - Sort: `created_date ASC`
+   - Purpose: Daily processing queue
+
+2. **Processing Status Dashboard**
+   - Group by: `processing_status`
+   - Summary: Count per status
+   - Purpose: Overall system health
+
+3. **Today's Activity**
+   - Filter: `created_date = TODAY()`
+   - Fields: All key metrics
+   - Purpose: Real-time monitoring
+
+4. **Cost Tracking**
+   - Table: Daily_Costs
+   - Sort: `date DESC`
+   - Purpose: Budget adherence monitoring
+
+5. **High-Value Leads**
+   - Filter: `icp_tier IN ('Ultra', 'High')`
+   - Sort: `icp_score DESC`
+   - Purpose: Priority follow-up
+
+6. **Failed Enrichments**
+   - Filter: `enrichment_failed = true`
+   - Purpose: Data quality issues
+
+---
+
+## Visual System Architecture
+
+### Complete System Flow
+```
+┌─────────────────────────────────────────────────────────────────────────────────┐
+│                           UYSP AUTOMATED LEAD PROCESSING SYSTEM                  │
+│                                    Phase 1 Architecture                          │
+└─────────────────────────────────────────────────────────────────────────────────┘
+
+LEAD SOURCES                    WEBHOOK LAYER                   ORCHESTRATION
+┌──────────────┐               ┌──────────────┐               ┌──────────────────┐
+│ Kajabi Forms │──────────────▶│ Zapier Hook  │──────────────▶│  n8n Workflow    │
+│ • Webinars   │ Real-time     │ • Auth: Key  │  POST         │ • Validation     │
+│ • Downloads  │               │ • Transform  │               │ • Deduplication  │
+│ • Sign-ups   │               │ • Route      │               │ • Orchestration  │
+└──────────────┘               └──────────────┘               └────────┬─────────┘
+                                                                       │
+                              IDENTITY & COMPLIANCE                    │
+┌──────────────────────────────────────────────────────────────────────▼─────────┐
+│                                 Airtable Identity Layer                         │
+│  ┌─────────────┐  ┌─────────────┐  ┌──────────────┐  ┌───────────────────┐   │
+│  │   People    │  │   DND_List  │  │ Daily_Costs  │  │ Enrichment_Cache  │   │
+│  │ • Email PK  │  │ • Phone PK  │  │ • Date PK    │  │ • 90-day TTL      │   │
+│  │ • LinkedIn  │  │ • Opt-outs  │  │ • $50 limit  │  │ • API responses   │   │
+│  │ • ICP Score │  │ • Permanent │  │ • Circuit    │  │ • Cost tracking   │   │
+│  └──────┬──────┘  └──────┬──────┘  └──────┬───────┘  └─────────┬─────────┘   │
+│         │                 │                 │                     │             │
+│  ┌──────▼────────────────▼─────────────────▼─────────────────────▼─────────┐  │
+│  │                        Identity Resolution Engine                         │  │
+│  │  • Check existing by email/phone  • Enforce DND  • Check costs          │  │
+│  │  • Handle duplicates              • Check cache  • Track spending       │  │
+│  └──────────────────────────────────────────┬───────────────────────────┘  │
+└─────────────────────────────────────────────▼──────────────────────────────┘
+                                              │
+                        TWO-PHASE QUALIFICATION ENGINE
+┌─────────────────────────────────────────────┴──────────────────────────────────┐
+│ PHASE 1: Company Check ($0.01)              │  PHASE 2: Person Check ($0.025)  │
+│ ┌─────────────────────────────────┐         │  ┌─────────────────────────────┐ │
+│ │      Apollo Org API Check       │         │  │    Apollo People API Check    │ │
+│ │ • Is B2B Tech?                  │─────────┼─▶│ • Get job title               │ │
+│ │ • Known domains → Free pass     │  Pass   │  │ • Is sales role?              │ │
+│ │ • Unknown → API call            │         │  │ • Get LinkedIn URL            │ │
+│ └─────────────┬───────────────────┘         │  └──────────┬──────────────────┘ │
+│               │                              │             │                    │
+│         Fail  │                              │       Pass  │  Fail/No Data      │
+│               ▼                              │             ▼                    │
+│         ┌──────────┐                        │      ┌─────────────┐             │
+│         │ Archive  │                        │      │ ICP Scoring │             │
+│         └──────────┘                        │      └──────┬──────┘             │
+└─────────────────────────────────────────────┴─────────────┼────────────────────┘
+                                                            │
+                            SCORING & ROUTING ENGINE        │
+┌───────────────────────────────────────────────────────────▼────────────────────┐
+│                          Claude AI Scoring (Primary)                            │
+│  ┌──────────────────────────────────────────────────────────────────────────┐  │
+│  │ Input: Title + Company + Description                                     │  │
+│  │ Output: 0-100 score                                                      │  │
+│  │ Fallback: Domain scoring if timeout/error                                │  │
+│  └─────────────────────────────────┬────────────────────────────────────────┘  │
+│                                    │                                            │
+│                          Score-Based Routing                                    │
+│  ┌─────────────┬─────────────┬────▼─────┬──────────────┬─────────────────┐   │
+│  │ Ultra 95+   │ High 85-94  │ Med 70-84│  Low 50-69   │  Archive <50    │   │
+│  │ Immediate   │ Quick SMS   │ Standard │  No Action   │  No Action      │   │
+│  └──────┬──────┴──────┬──────┴─────┬────┴──────────────┴─────────────────┘   │
+│         │              │            │                                          │
+│         └──────────────┴────────────┘                                          │
+│                        │                                                        │
+│               Has Valid Mobile?                                                 │
+│         ┌──────────────┴──────────────┐                                       │
+│         │                             │                                        │
+│    Yes  ▼                        No   ▼                                        │
+│  ┌─────────────┐            ┌──────────────┐                                 │
+│  │ Phone Valid │            │ Skip Phase 1 │                                  │
+│  └──────┬──────┘            └──────────────┘                                  │
+└─────────┼──────────────────────────────────────────────────────────────────────┘
+          │
+          │                    SMS DELIVERY ENGINE
+┌─────────▼──────────────────────────────────────────────────────────────────────┐
+│                             Compliance & Delivery                               │
+│  ┌────────────────┐  ┌─────────────────┐  ┌─────────────────────────────────┐ │
+│  │ 10DLC Check    │─▶│ Time Window     │─▶│ SimpleTexting API               │ │
+│  │ • Registered?  │  │ • 8am-9pm local │  │ • Personalized message          │ │
+│  │ • Under limit? │  │ • TCPA compliant│  │ • Tracking link                 │ │
+│  └────────────────┘  └─────────────────┘  │ • Auto opt-out                  │ │
+│                                            └──────────┬─────────────────────┘  │
+└───────────────────────────────────────────────────────┼────────────────────────┘
+                                                        │
+                            TRACKING & OPTIMIZATION     │
+┌───────────────────────────────────────────────────────▼────────────────────────┐
+│  ┌─────────────────┐  ┌──────────────────┐  ┌─────────────────────────────┐   │
+│  │ Link Tracking   │  │ Calendly Webhook │  │ Daily Metrics               │   │
+│  │ • UTM params   │─▶│ • Meeting booked │─▶│ • Costs vs budget           │   │
+│  │ • Click time   │  │ • Update People  │  │ • Conversion rates          │   │
+│  └─────────────────┘  └──────────────────┘  │ • API performance           │   │
+│                                              │ • Human review queue         │   │
+│                                              └─────────────────────────────┘   │
+└────────────────────────────────────────────────────────────────────────────────┘
+
+HUMAN REVIEW QUEUE (Parallel Process)
+┌────────────────────────────────────────────────────────────────────────────────┐
+│  Triggers:                          Actions:                                    │
+│  • No company data                 • Daily Slack summary                        │
+│  • Non-B2B unclear                 • Manual qualification                      │
+│  • Non-sales role                  • Edit and retry                            │
+│  • International                   • 48-hour auto-archive                      │
+│  • Data quality issues             • Feedback to improve                       │
+└────────────────────────────────────────────────────────────────────────────────┘
+```
+
+### Data Flow Summary
+```
+Lead Entry → Identity Check → Cost Check → Phase 1 Qual → Phase 2 Qual → 
+ICP Score → Route Decision → Phone Check → Compliance → SMS Send → 
+Track Results → Update Metrics
+```
+
+---
+
+## Success Metrics & KPIs
+
+### Phase 1 Targets (Month 1)
+- Process 2,800 leads (700/week)
+- Qualify 784 leads (28%)
+- Send 336 SMS (12%)
+- Book 50+ meetings
+- Cost <$1,000 total
+
+### Key Performance Indicators
+| Metric | Target | Why It Matters |
+|--------|--------|----------------|
+| Qualification Rate | 28% | Identifies B2B tech + sales |
+| SMS Sent Rate | 12% | Have phone + qualified |
+| SMS → Meeting | 15% | Message effectiveness |
+| Cost per Meeting | <$5 | Economic viability |
+| Processing Time | <5 min | Strike while hot |
+| Human Review % | <30% | System efficiency |
+
+### Quality Metrics
+- Duplicate prevention: <2%
+- Compliance rate: 100%
+- Cache hit rate: >70%
+- API success rate: >90%
+
+---
+
+## What We're NOT Building (Phase 1)
+
+### Intentionally Deferred
+1. **Email Marketing**: Keeping in Kajabi (14% open rate)
+2. **Complex CRM**: No HubSpot migration
+3. **LinkedIn Automation**: Manual only
+4. **Two-Way SMS**: One-way only
+5. **Voice AI**: Text only
+6. **Website Tracking**: No visitor ID
+7. **Multi-Channel**: SMS focus only
+
+### Future Enhancements (Months 2-3)
+- Database mining (30k existing contacts)
+- Two-way SMS conversations
+- Phone enrichment for high-value
+- WhatsApp for international
+- Advanced personalization
+
+---
+
+## Implementation Plan
+
+### Week 1: Foundation
+- [ ] Airtable schema setup (Pattern: Bootstrap and Initial Setup)
+- [ ] n8n webhook configuration (Pattern: Webhook Authentication)
+- [ ] Apollo API integration (Pattern: Two-Phase Qualification)
+- [ ] Basic qualification flow (Pattern: Airtable Upsert)
+- [ ] Test with 10 leads (Pattern: Test Mode Enforcement)
+
+### Week 2: Scoring & SMS
+- [ ] ICP scoring with Claude (Pattern: ICP Scoring with AI)
+- [ ] SMS template creation (Reference: SMS Templates section)
+- [ ] Compliance checks (Pattern: SMS Pre-flight Check)
+- [ ] SimpleTexting integration (Pattern: SMS Sending)
+- [ ] Test with 100 leads (Pattern: Daily Metrics)
+
+### Week 3: Optimization
+- [ ] Human review queue (Pattern: Two-Phase Qualification Node 11-12)
+- [ ] Cost monitoring (Pattern: Cost Logging)
+- [ ] Cache implementation (Pattern: Enrichment Cache Check)
+- [ ] Error handling (Pattern: Centralized Error Handler)
+- [ ] Process 500 leads (Pattern: Batch Processing)
+
+### Week 4: Scale & Polish
+- [ ] Performance tuning (Pattern: Universal Retry)
+- [ ] Alert configuration (Pattern: Daily Metrics Node 6)
+- [ ] Documentation updates
+- [ ] Team training on views
+- [ ] Full production launch
+
+---
+
+## Risk Mitigation
+
+### Technical Risks
+| Risk | Impact | Mitigation |
+|------|--------|------------|
+| API Rate Limits | Halts processing | Exponential backoff, queuing |
+| Cost Overrun | Budget breach | Circuit breaker, monitoring |
+| Data Quality | Poor targeting | Human review queue |
+| Compliance | Legal issues | Built-in checks, 10DLC |
+
+### Business Risks
+| Risk | Impact | Mitigation |
+|------|--------|------------|
+| Low Qualification | Few SMS sent | Adjust scoring thresholds |
+| Poor SMS Response | No meetings | A/B test templates |
+| Team Adoption | Manual process | Training, clear handoffs |
+
+---
+
+## Operational Handoff
+
+### For Development Team
+- n8n MCP server ready
+- Airtable base template
+- API credentials needed
+- Test data provided
+- Success metrics defined
+
+### For Operations Team
+- Daily monitoring checklist
+- Human review process
+- Issue escalation path
+- Performance tracking
+- Feedback loops
+
+### For Sales Team
+- What changes for them
+- New lead flow timing
+- Quality expectations
+- Calendly configuration
+- Follow-up process
+
+---
+
+## Decision Log
+
+### Why These Choices
+
+**SMS-First Strategy**
+- Email 14% open vs SMS 98% open
+- Immediate engagement
+- Mobile professionals
+- SimpleTexting compliance built-in
+
+**Apollo-Only Enrichment**
+- Simplifies integration
+- Single vendor management
+- Predictable costs
+- Adequate data quality
+
+**Two-Phase Qualification**
+- Saves money (only enrich B2B tech)
+- Better data quality
+- Clear decision points
+- Human review for edge cases
+
+**Airtable over HubSpot**
+- Ian: "Don't want it in HubSpot"
+- Simpler for non-technical team
+- Visual database
+- Easy automation
+
+**No Email Improvements**
+- Ian: "No external email tools"
+- Focus on what works (SMS)
+- Reduce complexity
+- Faster to market
+
+---
+
+## Final Checklist
+
+### Before Launch
+- [ ] 10DLC registration approved
+- [ ] All API keys configured
+- [ ] Airtable schema complete
+- [ ] DND list imported
+- [ ] Test mode validated
+- [ ] Cost tracking verified
+- [ ] Compliance checks working
+- [ ] Human review queue ready
+- [ ] Team trained
+- [ ] Success metrics baselined
+
+### Launch Day
+- [ ] Remove test mode flag
+- [ ] Monitor first 10 leads closely
+- [ ] Verify costs tracking
+- [ ] Check SMS delivery
+- [ ] Confirm meeting bookings
+- [ ] Team communication clear
+
+---
+
+## Appendix: Technical Requirements
+
+### Required API Keys
+- Airtable (base access)
+- Apollo (Pro plan)
+- Claude (API access)
+- SimpleTexting (with 10DLC)
+- Twilio (phone validation)
+- Zapier (webhook key)
+
+### n8n Workflows Needed
+1. Main lead processing
+2. Qualification handler
+3. ICP scoring
+4. SMS campaign
+5. Cost tracking
+6. Human review
+7. Daily metrics
+
+### Airtable Configuration
+- 8 tables minimum
+- Linked relationships
+- Formula fields
+- Filtered views
+- API access enabled
+
+---
+
+*This blueprint represents the final architecture after extensive iteration and simplification. It prioritizes SMS automation, cost control, and practical implementation over complex multi-channel orchestration.*

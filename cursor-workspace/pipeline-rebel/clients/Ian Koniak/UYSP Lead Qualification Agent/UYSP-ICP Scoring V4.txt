@@ -1,0 +1,118 @@
+[AUTHORITATIVE]
+Last Updated: 2025-08-18
+
+# ICP Scoring V4.0 Methodology – Final Client-Approved Model
+
+## Executive Summary
+
+This V4.0 methodology is the single source of truth for ICP scoring. It separates a lead's ICP score from SMS eligibility. Non‑US leads can achieve a perfect ICP score but are not SMS‑eligible; they route to human outreach. The score is composed of four weighted components plus a prime‑fit bonus and is capped at 100.
+
+- Weights (100 total): Company 25, Role 45, Person Location 20, Dynamic Signals 10
+- Prime‑Fit Bonus (+5): Applied when ALL are true: B2B SaaS/Tech company, Senior/Enterprise AE role, Tier A person location with confidence ≥0.8
+- SMS Eligibility: Independent gate (US phone required). High‑scoring non‑US leads route to human outreach
+- Qualification Threshold: icp_score ≥ 70 indicates qualified fit
+
+---
+
+## Component Definitions & Scoring Rules
+
+### 1) Company (Max 25 points)
+Derived from company type/industry.
+
+- B2B SaaS/Tech Product: 25
+- B2B Tech Services: 18
+- Other B2B: 10
+- B2C/Unknown: 2
+
+### 2) Role (Max 45 points)
+Evaluates job title and seniority.
+
+- Account Executive (AE) base: 40
+- Senior/Enterprise AE: +5 (total 45)
+- Sales Manager/Team Lead: 20
+- SDR/BDR: 8
+- Non‑Sales: 0
+
+### 3) Person Location (Max 20 points)
+Person’s location only (not company HQ). Apply confidence weighting.
+
+- Tier A: up to +20 (20 if confidence ≥0.8; else 20 × confidence)
+- Tier B: up to +15 (15 if confidence ≥0.8; else 15 × confidence)
+- Tier C: up to +6 (6 × confidence)
+- Tier D: −10 (weighted by confidence). If confidence ≥0.7, set human_review_needed = true
+
+### 4) Dynamic Signals (Max 10 points)
+Represents urgency/intent. Use the MAX of Engagement vs Job Change sub‑scores. Category capped at 10.
+
+- Engagement sub‑score:
+  - 3+ touchpoints: +6
+  - Webinar attendee: +4
+  - Course purchaser: +6
+  - Sum capped at 10
+
+- Recent Job Change/Promotion sub‑score (months since change):
+  - 0–3: +4
+  - 4–9: +10 (peak window)
+  - 10–15: +7
+  - 16–24: +4
+  - 25–36: +2
+  - >36 or none: +1
+
+### Prime‑Fit Bonus (+5)
+Add +5 when all three conditions are met: B2B SaaS/Tech company AND Senior/Enterprise AE AND Tier A location with confidence ≥0.8.
+
+---
+
+## Routing & Eligibility
+
+- icp_score ≥ 70 → Qualified
+- SMS eligibility requires US phone (+1). Non‑US leads are NOT SMS‑eligible regardless of score
+- Non‑US high‑value leads → Human outreach queue (not disqualified)
+- Tier D with confidence ≥0.7 sets human_review_needed = true
+
+---
+
+## Illustrative Examples
+
+### Prime Fit (US)
+Senior AE at B2B SaaS, Tier A location conf 0.9, recent job change.
+
+- Company 25 + Role 45 + Location 20 + Dynamic 10 + Bonus 5 = 105 → clamped to 100
+- Routing: icp_score ≥ 70 and sms_eligible = true → Qualified
+
+### Prime Fit (Non‑US)
+Same as above but non‑US.
+
+- Score: 100
+- Routing: icp_score ≥ 70, sms_eligible = false → Human outreach (high value)
+
+### Near‑Miss Lead
+AE at B2B Tech Services, Tier C conf 0.8, engagement 6 points.
+
+- Company 18 + Role 40 + Location 4.8 + Dynamic 6 = 68.8
+- Routing: icp_score < 70 → Human review
+
+---
+
+## Implementation Notes
+
+- Score components MUST be persisted (`company_score`, `role_score`, `location_score`, `dynamic_signals_score`, `prime_fit_applied`)
+- `sms_eligible` is derived (US phone gate) and is NOT part of the ICP score
+- Clamp final `icp_score` to 0..100 after adding bonus
+- Prefer enrichment provider confidence for weighting location points
+
+---
+
+## Required Output Fields (AI/OpenAI Node)
+
+- icp_score, icp_tier, score_reasoning
+- company_score, role_score, location_score, dynamic_signals_score, prime_fit_applied
+- outreach_potential (icp_score ≥ 70), human_review_needed
+- person_location_country, location_confidence, location_tier
+- sms_eligible (derived post‑score by phone country code)
+
+---
+
+**Document Status**: ✅ Finalized V4.0 – Client‑approved. Supersedes V3.x.
+
+

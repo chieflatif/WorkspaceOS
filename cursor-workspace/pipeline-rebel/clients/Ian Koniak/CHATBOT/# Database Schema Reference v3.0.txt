@@ -1,0 +1,471 @@
+# Database Schema Reference v3.0
+
+**Supreme Authority**: Master Clean Specification  
+**Implementation Authority**: Architecture Overview & Decisions v3.0  
+**Foundation Reference**: Architecture Overview & Decisions v3.0
+
+**Document Purpose**: Complete PostgreSQL schema reference for the simplified single-pass MVP architecture. This document provides the authoritative database design for all tables, relationships, indexes, and JSONB structures.
+
+## 🗄️ DATABASE OVERVIEW
+
+### **PostgreSQL Configuration:**
+```sql
+-- PostgreSQL 15+ Required
+-- Extensions needed:
+CREATE EXTENSION IF NOT EXISTS "pgcrypto"; -- For UUID generation
+CREATE EXTENSION IF NOT EXISTS "pg_stat_statements"; -- For query monitoring
+
+-- Connection pooling settings (via application)
+-- max_connections: 100
+-- Application pool size: 50 (REQUIRED)
+-- shared_buffers: 256MB
+-- effective_cache_size: 1GB
+
+-- SSL Configuration (REQUIRED for production)
+-- ssl = on
+-- ssl_cert_file = 'server.crt'
+-- ssl_key_file = 'server.key'
+```
+
+### **Design Principles:**
+- **JSONB for Flexibility**: Content and metadata stored as JSONB
+- **UUID Primary Keys**: Using pgcrypto for generation
+- **Soft Deletes**: deleted_at timestamps instead of hard deletes
+- **Audit Fields**: created_at, updated_at on all tables
+- **No Caching Tables**: All data served fresh
+
+## 📊 CORE TABLES
+
+### **1. users**
+Stores user accounts synced from Kajabi
+```sql
+CREATE TABLE users (
+  user_id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
+  email VARCHAR(255) UNIQUE NOT NULL,
+  kajabi_user_id VARCHAR(255) UNIQUE NOT NULL,
+  tier VARCHAR(20) NOT NULL CHECK (tier IN ('bronze', 'silver', 'gold', 'platinum')),
+  status VARCHAR(20) NOT NULL DEFAULT 'active' CHECK (status IN ('active', 'suspended', 'cancelled')),
+  
+  -- Rate limiting
+  requests_per_hour INTEGER NOT NULL DEFAULT 10,
+  
+  -- Metadata
+  metadata JSONB DEFAULT '{}',
+  
+  -- Audit fields
+  created_at TIMESTAMP WITH TIME ZONE DEFAULT CURRENT_TIMESTAMP,
+  updated_at TIMESTAMP WITH TIME ZONE DEFAULT CURRENT_TIMESTAMP,
+  deleted_at TIMESTAMP WITH TIME ZONE,
+  
+  -- Indexes
+  CONSTRAINT tier_rate_limit CHECK (
+    (tier = 'bronze' AND requests_per_hour = 10) OR
+    (tier = 'silver' AND requests_per_hour = 30) OR
+    (tier = 'gold' AND requests_per_hour = 60) OR
+    (tier = 'platinum' AND requests_per_hour = 120)
+  )
+);
+
+CREATE INDEX idx_users_email ON users(email) WHERE deleted_at IS NULL;
+CREATE INDEX idx_users_kajabi_id ON users(kajabi_user_id) WHERE deleted_at IS NULL;
+CREATE INDEX idx_users_tier ON users(tier) WHERE deleted_at IS NULL;
+```
+
+### **2. sessions**
+OAuth2 session management
+```sql
+CREATE TABLE sessions (
+  session_id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
+  user_id UUID NOT NULL REFERENCES users(user_id) ON DELETE CASCADE,
+  access_token VARCHAR(255) UNIQUE NOT NULL,
+  refresh_token VARCHAR(255) UNIQUE,
+  
+  -- OAuth2 data
+  token_type VARCHAR(50) DEFAULT 'Bearer',
+  expires_at TIMESTAMP WITH TIME ZONE NOT NULL,
+  scope VARCHAR(255) DEFAULT 'analyze',
+  
+  -- Tracking
+  ip_address INET,
+  user_agent TEXT,
+  last_used_at TIMESTAMP WITH TIME ZONE,
+  
+  -- Audit fields
+  created_at TIMESTAMP WITH TIME ZONE DEFAULT CURRENT_TIMESTAMP,
+  revoked_at TIMESTAMP WITH TIME ZONE
+);
+
+CREATE INDEX idx_sessions_user_id ON sessions(user_id) WHERE revoked_at IS NULL;
+CREATE INDEX idx_sessions_access_token ON sessions(access_token) WHERE revoked_at IS NULL;
+CREATE INDEX idx_sessions_expires_at ON sessions(expires_at) WHERE revoked_at IS NULL;
+```
+
+### **3. content_modules**
+Stores all coaching content with JSONB
+```sql
+CREATE TABLE content_modules (
+  module_id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
+  title VARCHAR(500) NOT NULL,
+  content_type VARCHAR(50) NOT NULL CHECK (content_type IN ('methodology', 'framework', 'playbook', 'principle', 'reference')),
+  topic VARCHAR(100) NOT NULL,
+  
+  -- Flexible content structure
+  content JSONB NOT NULL,
+  /* Expected structure:
+  {
+    "overview": "High-level description",
+    "when_to_use": "Situational triggers",
+    "key_concepts": ["concept1", "concept2"],
+    "implementation": {
+      "steps": [
+        {"step": 1, "action": "...", "details": "..."},
+        {"step": 2, "action": "...", "details": "..."}
+      ]
+    },
+    "examples": ["example1", "example2"],
+    "common_mistakes": ["mistake1", "mistake2"],
+    "success_metrics": ["metric1", "metric2"]
+  }
+  */
+  
+  -- Search and filtering
+  keywords TEXT[], -- Array of keywords for search
+  difficulty_level VARCHAR(20) CHECK (difficulty_level IN ('beginner', 'intermediate', 'advanced')),
+  
+  -- Quality and tracking
+  quality_score NUMERIC(3,1) CHECK (quality_score >= 0 AND quality_score <= 10),
+  usage_count INTEGER DEFAULT 0,
+  last_used_at TIMESTAMP WITH TIME ZONE,
+  
+  -- Source tracking
+  created_by_email VARCHAR(255),
+  source_file_name VARCHAR(500),
+  source_file_id VARCHAR(255), -- Google Drive file ID
+  
+  -- Metadata
+  metadata JSONB DEFAULT '{}',
+  
+  -- Audit fields
+  created_at TIMESTAMP WITH TIME ZONE DEFAULT CURRENT_TIMESTAMP,
+  updated_at TIMESTAMP WITH TIME ZONE DEFAULT CURRENT_TIMESTAMP,
+  deleted_at TIMESTAMP WITH TIME ZONE
+);
+
+CREATE INDEX idx_content_modules_type ON content_modules(content_type) WHERE deleted_at IS NULL;
+CREATE INDEX idx_content_modules_topic ON content_modules(topic) WHERE deleted_at IS NULL;
+CREATE INDEX idx_content_modules_keywords ON content_modules USING GIN(keywords) WHERE deleted_at IS NULL;
+CREATE INDEX idx_content_modules_content ON content_modules USING GIN(content) WHERE deleted_at IS NULL;
+CREATE INDEX idx_content_modules_quality ON content_modules(quality_score DESC) WHERE deleted_at IS NULL;
+```
+
+### **4. usage_logs**
+Comprehensive tracking for analytics and billing
+```sql
+CREATE TABLE usage_logs (
+  log_id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
+  user_id UUID NOT NULL REFERENCES users(user_id),
+  session_id UUID REFERENCES sessions(session_id),
+  
+  -- Request details
+  endpoint VARCHAR(255) NOT NULL,
+  method VARCHAR(10) NOT NULL,
+  request_id UUID,
+  
+  -- Response tracking
+  response_time_ms INTEGER,
+  status_code INTEGER,
+  error_code VARCHAR(50),
+  error_message TEXT,
+  
+  -- AI usage (simplified for single-pass)
+  model_used VARCHAR(50) DEFAULT 'gpt-4o-mini',
+  prompt_tokens INTEGER,
+  completion_tokens INTEGER,
+  total_tokens INTEGER,
+  cost_usd NUMERIC(10,6),
+  
+  -- Content tracking
+  question TEXT,
+  content_modules_used UUID[], -- Array of module_ids
+  
+  -- Metadata
+  metadata JSONB DEFAULT '{}',
+  
+  -- Timestamp
+  timestamp TIMESTAMP WITH TIME ZONE DEFAULT CURRENT_TIMESTAMP
+);
+
+CREATE INDEX idx_usage_logs_user_id ON usage_logs(user_id);
+CREATE INDEX idx_usage_logs_session_id ON usage_logs(session_id);
+CREATE INDEX idx_usage_logs_timestamp ON usage_logs(timestamp DESC);
+CREATE INDEX idx_usage_logs_endpoint ON usage_logs(endpoint);
+CREATE INDEX idx_usage_logs_cost ON usage_logs(cost_usd) WHERE cost_usd > 0;
+```
+
+### **5. rate_limit_buckets**
+Simple PostgreSQL-based rate limiting
+```sql
+CREATE TABLE rate_limit_buckets (
+  user_id UUID NOT NULL REFERENCES users(user_id) ON DELETE CASCADE,
+  bucket_key VARCHAR(100) NOT NULL DEFAULT 'hourly',
+  request_count INTEGER DEFAULT 0,
+  window_start TIMESTAMP WITH TIME ZONE NOT NULL,
+  window_end TIMESTAMP WITH TIME ZONE NOT NULL,
+  
+  PRIMARY KEY (user_id, bucket_key, window_start)
+);
+
+CREATE INDEX idx_rate_limit_active ON rate_limit_buckets(user_id, window_end) 
+  WHERE window_end > CURRENT_TIMESTAMP;
+
+-- Function to check and increment rate limit
+CREATE OR REPLACE FUNCTION check_rate_limit(
+  p_user_id UUID,
+  p_requests_per_hour INTEGER
+) RETURNS BOOLEAN AS $$
+DECLARE
+  v_current_count INTEGER;
+  v_window_start TIMESTAMP WITH TIME ZONE;
+  v_window_end TIMESTAMP WITH TIME ZONE;
+BEGIN
+  -- Define current hour window
+  v_window_start := DATE_TRUNC('hour', CURRENT_TIMESTAMP);
+  v_window_end := v_window_start + INTERVAL '1 hour';
+  
+  -- Get or create bucket
+  INSERT INTO rate_limit_buckets (user_id, bucket_key, request_count, window_start, window_end)
+  VALUES (p_user_id, 'hourly', 0, v_window_start, v_window_end)
+  ON CONFLICT (user_id, bucket_key, window_start) DO NOTHING;
+  
+  -- Check current count
+  SELECT request_count INTO v_current_count
+  FROM rate_limit_buckets
+  WHERE user_id = p_user_id
+    AND bucket_key = 'hourly'
+    AND window_start = v_window_start;
+  
+  -- If under limit, increment and return true
+  IF v_current_count < p_requests_per_hour THEN
+    UPDATE rate_limit_buckets
+    SET request_count = request_count + 1
+    WHERE user_id = p_user_id
+      AND bucket_key = 'hourly'
+      AND window_start = v_window_start;
+    RETURN TRUE;
+  ELSE
+    RETURN FALSE;
+  END IF;
+END;
+$$ LANGUAGE plpgsql;
+```
+
+## 🔧 UTILITY TABLES
+
+### **6. webhook_events**
+Kajabi webhook processing
+```sql
+CREATE TABLE webhook_events (
+  event_id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
+  source VARCHAR(50) NOT NULL DEFAULT 'kajabi',
+  event_type VARCHAR(100) NOT NULL,
+  
+  -- Webhook data
+  payload JSONB NOT NULL,
+  signature VARCHAR(500),
+  
+  -- Processing
+  processed_at TIMESTAMP WITH TIME ZONE,
+  processing_status VARCHAR(20) DEFAULT 'pending' 
+    CHECK (processing_status IN ('pending', 'processing', 'completed', 'failed')),
+  error_message TEXT,
+  retry_count INTEGER DEFAULT 0,
+  
+  -- Audit
+  received_at TIMESTAMP WITH TIME ZONE DEFAULT CURRENT_TIMESTAMP
+);
+
+CREATE INDEX idx_webhook_events_status ON webhook_events(processing_status) 
+  WHERE processing_status IN ('pending', 'failed');
+CREATE INDEX idx_webhook_events_type ON webhook_events(event_type);
+```
+
+### **7. api_keys**
+For future API key authentication
+```sql
+CREATE TABLE api_keys (
+  key_id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
+  user_id UUID NOT NULL REFERENCES users(user_id) ON DELETE CASCADE,
+  key_hash VARCHAR(64) NOT NULL UNIQUE, -- SHA-256 hash
+  key_prefix VARCHAR(8) NOT NULL, -- First 8 chars for identification
+  name VARCHAR(255),
+  
+  -- Permissions
+  scopes TEXT[] DEFAULT ARRAY['analyze'],
+  rate_limit_override INTEGER,
+  
+  -- Tracking
+  last_used_at TIMESTAMP WITH TIME ZONE,
+  usage_count INTEGER DEFAULT 0,
+  
+  -- Audit
+  created_at TIMESTAMP WITH TIME ZONE DEFAULT CURRENT_TIMESTAMP,
+  expires_at TIMESTAMP WITH TIME ZONE,
+  revoked_at TIMESTAMP WITH TIME ZONE
+);
+
+CREATE INDEX idx_api_keys_hash ON api_keys(key_hash) WHERE revoked_at IS NULL;
+CREATE INDEX idx_api_keys_user ON api_keys(user_id) WHERE revoked_at IS NULL;
+```
+
+## 📈 ANALYTICS VIEWS
+
+### **Daily Usage Summary**
+```sql
+CREATE OR REPLACE VIEW daily_usage_summary AS
+SELECT 
+  DATE(timestamp) as date,
+  COUNT(DISTINCT user_id) as daily_active_users,
+  COUNT(*) as total_requests,
+  SUM(cost_usd) as total_cost,
+  AVG(response_time_ms) as avg_response_time,
+  PERCENTILE_CONT(0.95) WITHIN GROUP (ORDER BY response_time_ms) as p95_response_time,
+  COUNT(*) FILTER (WHERE error_code IS NOT NULL) as error_count
+FROM usage_logs
+GROUP BY DATE(timestamp);
+```
+
+### **User Activity Summary**
+```sql
+CREATE OR REPLACE VIEW user_activity_summary AS
+SELECT 
+  u.user_id,
+  u.email,
+  u.tier,
+  COUNT(ul.log_id) as total_requests,
+  COUNT(ul.log_id) FILTER (WHERE ul.timestamp > NOW() - INTERVAL '30 days') as requests_30d,
+  COUNT(ul.log_id) FILTER (WHERE ul.timestamp > NOW() - INTERVAL '7 days') as requests_7d,
+  MAX(ul.timestamp) as last_active_at,
+  SUM(ul.cost_usd) as total_cost,
+  AVG(ul.response_time_ms) as avg_response_time
+FROM users u
+LEFT JOIN usage_logs ul ON u.user_id = ul.user_id
+WHERE u.deleted_at IS NULL
+GROUP BY u.user_id, u.email, u.tier;
+```
+
+### **Content Performance**
+```sql
+CREATE OR REPLACE VIEW content_performance AS
+SELECT 
+  cm.module_id,
+  cm.title,
+  cm.content_type,
+  cm.topic,
+  cm.quality_score,
+  cm.usage_count,
+  COUNT(DISTINCT ul.user_id) as unique_users,
+  COUNT(ul.log_id) as recent_uses,
+  cm.created_at,
+  cm.last_used_at
+FROM content_modules cm
+LEFT JOIN usage_logs ul ON cm.module_id = ANY(ul.content_modules_used)
+  AND ul.timestamp > NOW() - INTERVAL '30 days'
+WHERE cm.deleted_at IS NULL
+GROUP BY cm.module_id;
+```
+
+## 🛠️ MAINTENANCE QUERIES
+
+### **Clean up expired sessions**
+```sql
+-- Run daily
+DELETE FROM sessions 
+WHERE expires_at < CURRENT_TIMESTAMP 
+  AND revoked_at IS NULL;
+```
+
+### **Update content usage counts**
+```sql
+-- Run hourly
+UPDATE content_modules cm
+SET 
+  usage_count = subq.total_uses,
+  last_used_at = subq.last_used
+FROM (
+  SELECT 
+    unnest(content_modules_used) as module_id,
+    COUNT(*) as total_uses,
+    MAX(timestamp) as last_used
+  FROM usage_logs
+  GROUP BY unnest(content_modules_used)
+) subq
+WHERE cm.module_id = subq.module_id;
+```
+
+### **Archive old rate limit buckets**
+```sql
+-- Run weekly
+DELETE FROM rate_limit_buckets 
+WHERE window_end < CURRENT_TIMESTAMP - INTERVAL '7 days';
+```
+
+## 🚀 MIGRATION SCRIPTS
+
+### **Initial Setup**
+```sql
+-- Run once to set up database
+BEGIN;
+
+-- Create all tables in order
+-- 1. Users table
+-- 2. Sessions table
+-- 3. Content modules table
+-- 4. Usage logs table
+-- 5. Rate limit buckets table
+-- 6. Webhook events table
+-- 7. API keys table
+
+-- Create views
+-- ... (all views)
+
+-- Create initial admin user (optional)
+INSERT INTO users (email, kajabi_user_id, tier, requests_per_hour)
+VALUES ('admin@uysp.com', 'admin', 'platinum', 120);
+
+COMMIT;
+```
+
+### **Sample Data for Testing**
+```sql
+-- Insert sample content modules
+INSERT INTO content_modules (title, content_type, topic, content, keywords, quality_score)
+VALUES 
+  ('BLUE Price Objection Framework', 'framework', 'objection_handling', 
+   '{"overview": "Handle price objections effectively", "steps": [{"step": 1, "action": "Budget inquiry"}]}',
+   ARRAY['price', 'objection', 'budget'], 9.0),
+  
+  ('Discovery Call Playbook', 'playbook', 'discovery', 
+   '{"overview": "Run effective discovery calls", "when_to_use": "First customer meeting"}',
+   ARRAY['discovery', 'qualification', 'needs'], 8.5);
+```
+
+## 📊 PERFORMANCE OPTIMIZATION
+
+### **Critical Indexes**
+```sql
+-- Most important for MVP performance
+CREATE INDEX CONCURRENTLY idx_usage_logs_user_timestamp 
+  ON usage_logs(user_id, timestamp DESC);
+
+CREATE INDEX CONCURRENTLY idx_content_search 
+  ON content_modules USING GIN(to_tsvector('english', title || ' ' || array_to_string(keywords, ' ')));
+```
+
+### **Query Optimization**
+```sql
+-- Example optimized rate limit check
+EXPLAIN ANALYZE
+SELECT check_rate_limit('user-uuid-here'::uuid, 30);
+```
+
+This simplified database schema provides everything needed for the MVP while maintaining flexibility for future growth. The single-pass architecture significantly reduces complexity in the usage tracking and removes the need for complex join tables or caching mechanisms.

@@ -1,0 +1,290 @@
+{
+  "nodes": [
+    {
+      "parameters": {
+        "httpMethod": "POST",
+        "path": "/lead-intake-benchmark",
+        "responseMode": "lastNode",
+        "options": {}
+      },
+      "id": "webhook-1",
+      "name": "Lead Intake Webhook",
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 1,
+      "position": [200, 300]
+    },
+    {
+      "parameters": {
+        "jsCode": "// Field normalization logic\nconst input = $input.first().json;\n\n// Email normalization - check multiple possible field names\nconst email = input.email || input.Email || input.EMAIL || input.email_address || '';\n\n// Name normalization - split full name or use existing first/last\nlet first_name = input.first_name || input.firstName || '';\nlet last_name = input.last_name || input.lastName || '';\n\n// If no first/last name but we have full name or name, split it\nif (!first_name && !last_name) {\n  const fullName = input.name || input.full_name || input.fullName || '';\n  const nameParts = fullName.trim().split(/\\s+/);\n  if (nameParts.length >= 2) {\n    first_name = nameParts[0];\n    last_name = nameParts.slice(1).join(' ');\n  } else if (nameParts.length === 1) {\n    first_name = nameParts[0];\n  }\n}\n\n// Boolean coercion for contacted field\nlet contacted = false;\nif (input.contacted !== undefined) {\n  const contactedValue = String(input.contacted).toLowerCase();\n  contacted = ['yes', 'true', '1', 'y'].includes(contactedValue);\n}\n\n// Phone normalization\nlet phone = input.phone || input.Phone || input.phone_number || '';\nlet is_international = false;\n\nif (phone) {\n  // Strip punctuation and spaces\n  phone = phone.replace(/[^+\\d]/g, '');\n  \n  // Check if international (starts with + but not +1)\n  if (phone.startsWith('+')) {\n    is_international = !phone.startsWith('+1');\n  }\n}\n\n// Company field\nconst company = input.company || input.Company || input.company_name || '';\n\n// Return normalized data\nreturn {\n  email: email,\n  first_name: first_name,\n  last_name: last_name,\n  company: company,\n  phone: phone,\n  is_international: is_international,\n  contacted: contacted,\n  normalization_version: 'v0.1',\n  // Preserve original data for reference\n  original_data: input\n};"
+      },
+      "id": "normalize-1",
+      "name": "Normalize Fields",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [400, 300]
+    },
+    {
+      "parameters": {
+        "jsCode": "// Read TEST_MODE from environment\nconst test_mode = $env.TEST_MODE || 'true';\n\n// Pass through all data and add test_mode flag\nreturn {\n  ...$input.first().json,\n  test_mode: test_mode\n};"
+      },
+      "id": "settings-1",
+      "name": "Settings Check",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [600, 300]
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict"
+          },
+          "conditions": [
+            {
+              "id": "international-check",
+              "leftValue": "={{ $json.is_international }}",
+              "rightValue": true,
+              "operator": {
+                "type": "boolean",
+                "operation": "equals"
+              }
+            }
+          ]
+        },
+        "combineOperation": "any"
+      },
+      "id": "international-route-1",
+      "name": "International Phone Route",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2,
+      "position": [800, 300]
+    },
+    {
+      "parameters": {
+        "jsCode": "// Return human review response for international phones\nreturn {\n  human_review: true,\n  reason: 'International phone route',\n  lead_data: $input.first().json\n};"
+      },
+      "id": "human-review-1",
+      "name": "Human Review Response",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [1000, 200]
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict"
+          },
+          "conditions": [
+            {
+              "id": "test-mode-check",
+              "leftValue": "={{ $json.test_mode }}",
+              "rightValue": "true",
+              "operator": {
+                "type": "string",
+                "operation": "equals"
+              }
+            }
+          ]
+        },
+        "combineOperation": "any"
+      },
+      "id": "test-mode-1",
+      "name": "Test Mode Check",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2,
+      "position": [1000, 400]
+    },
+    {
+      "parameters": {
+        "jsCode": "// Return stub score for test mode\nreturn {\n  score: 75,\n  reasons: ['stub'],\n  test_mode: true,\n  lead_data: $input.first().json\n};"
+      },
+      "id": "test-stub-1",
+      "name": "Test Mode Stub",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [1200, 300]
+    },
+    {
+      "parameters": {
+        "resource": "chat",
+        "operation": "create",
+        "model": "gpt-4",
+        "messages": {
+          "values": [
+            {
+              "role": "system",
+              "content": "Return strictly JSON: {\"score\": number, \"reasons\": [string]}. Score leads 0-100 based on qualification criteria."
+            },
+            {
+              "role": "user",
+              "content": "=Evaluate this lead:\nEmail: {{ $json.email }}\nName: {{ $json.first_name }} {{ $json.last_name }}\nCompany: {{ $json.company }}\nPhone: {{ $json.phone }}\nInternational: {{ $json.is_international }}\nContacted: {{ $json.contacted }}\n\nProvide a qualification score and reasons."
+            }
+          ]
+        },
+        "options": {
+          "temperature": 0.1
+        }
+      },
+      "id": "openai-1",
+      "name": "LLM Scoring",
+      "type": "n8n-nodes-base.openAi",
+      "typeVersion": 1,
+      "position": [1200, 500],
+      "credentials": {
+        "openAiApi": {
+          "id": "openai-cred",
+          "name": "OpenAI API"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "jsCode": "// Parse LLM response and format final output\nconst inputData = $input.first().json;\nlet llmResponse;\n\ntry {\n  // Get the LLM response content\n  const responseContent = inputData.choices?.[0]?.message?.content || inputData.message?.content || '';\n  \n  // Try to parse JSON from response\n  llmResponse = JSON.parse(responseContent);\n  \n  // Validate required fields\n  if (typeof llmResponse.score !== 'number' || !Array.isArray(llmResponse.reasons)) {\n    throw new Error('Invalid LLM response format');\n  }\n  \n} catch (error) {\n  // Fallback if JSON parsing fails\n  llmResponse = {\n    score: 50,\n    reasons: ['LLM response parsing failed', error.message]\n  };\n}\n\n// Return final scored response\nreturn {\n  score: llmResponse.score,\n  reasons: llmResponse.reasons,\n  test_mode: false,\n  lead_data: inputData.original_data || inputData\n};"
+      },
+      "id": "final-score-1",
+      "name": "Final Score Response",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [1400, 500]
+    },
+    {
+      "parameters": {
+        "jsCode": "// Consolidate all possible responses into final JSON\nconst input = $input.first().json;\n\n// Return the input as-is since it's already properly formatted\n// from either Human Review, Test Stub, or Final Score nodes\nreturn input;"
+      },
+      "id": "consolidate-1",
+      "name": "Consolidate Response",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [1600, 400]
+    }
+  ],
+  "connections": {
+    "Lead Intake Webhook": {
+      "main": [
+        [
+          {
+            "node": "Normalize Fields",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Normalize Fields": {
+      "main": [
+        [
+          {
+            "node": "Settings Check",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Settings Check": {
+      "main": [
+        [
+          {
+            "node": "International Phone Route",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "International Phone Route": {
+      "main": [
+        [
+          {
+            "node": "Human Review Response",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Test Mode Check",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Human Review Response": {
+      "main": [
+        [
+          {
+            "node": "Consolidate Response",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Test Mode Check": {
+      "main": [
+        [
+          {
+            "node": "Test Mode Stub",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "LLM Scoring",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Test Mode Stub": {
+      "main": [
+        [
+          {
+            "node": "Consolidate Response",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "LLM Scoring": {
+      "main": [
+        [
+          {
+            "node": "Final Score Response",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Final Score Response": {
+      "main": [
+        [
+          {
+            "node": "Consolidate Response",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  }
+}
+
+
+
+
+
+
+
+
+

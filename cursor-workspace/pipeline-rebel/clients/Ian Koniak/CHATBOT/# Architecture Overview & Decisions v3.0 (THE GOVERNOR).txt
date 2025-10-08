@@ -1,0 +1,333 @@
+# Architecture Overview & Decisions v3.0 (THE GOVERNOR)
+
+**Supreme Authority**: Master Clean Specification  
+**Implementation Authority**: Architecture Overview & Decisions v3.0
+
+**Document Purpose**: This document serves as THE GOVERNOR for all technical decisions in the UYSP AI Coach Platform. All architectural choices, technology selections, and implementation patterns are defined here with absolute authority. This v3.0 represents the simplified single-pass MVP architecture.
+
+## 🚀 ARCHITECTURAL PHILOSOPHY - SIMPLIFIED MVP
+
+The UYSP AI Coach Platform MVP is built on **radical simplicity** that prioritizes:
+
+- **Single-Pass AI Analysis**: GPT-4o-mini provides comprehensive analysis for Custom GPTs
+- **PostgreSQL Everything**: Single database for all data operations and analytics
+- **Google Drive Content Pipeline**: Revolutionary file-drop content management via n8n
+- **OAuth2 Session Tracking**: Comprehensive user journey analytics
+- **Cost-Optimized Operations**: 96% cost reduction while maintaining quality
+- **MVP Scale Target**: 100-200 concurrent users with room to grow
+
+## 🎯 MVP ARCHITECTURE 
+
+### **Single-Pass Analysis Architecture:**
+- ✅ **Single-Pass Analysis (GPT-4o-mini only)**
+- ✅ **Custom GPT handles final response formatting**
+- ✅ **Cost per request: $0.001**
+- ✅ **Development time: 60-80 hours**
+
+### **Simplified Benefits:**
+- 60-80 hour development (vs 100-120 hours)
+- 96% operational cost reduction
+- Faster response times (~1.5s vs ~3s)
+- Simpler error handling and maintenance
+- No complex orchestration required
+
+## 🚫 FORBIDDEN TECHNOLOGIES (UNCHANGED)
+
+These technologies remain **absolutely prohibited**:
+
+### **Zero Tolerance Technologies:**
+- ❌ **Redis** (caching, rate limiting, sessions)
+- ❌ **Circuit Breakers** (state-based resilience patterns with OPEN/CLOSED/HALF-OPEN states)
+- ❌ **RAG Systems** (Retrieval Augmented Generation)
+- ❌ **Vector Databases** (ChromaDB, Pinecone, Weaviate)
+- ❌ **Microservices Architecture**
+- ❌ **Docker/Kubernetes** 
+- ❌ **Response Caching** (including for MVP)
+- ❌ **Message Queues** (RabbitMQ, Kafka)
+- ❌ **Scheduled Jobs/Cron** (n8n handles all automation)
+
+**Note**: Simple retry with exponential backoff is ALLOWED. Circuit Breakers (with state management) are FORBIDDEN.
+
+## ✅ APPROVED TECHNOLOGY STACK (SIMPLIFIED)
+
+### **Backend & Database:**
+- ✅ **Node.js 18+** with Express.js framework
+- ✅ **PostgreSQL 15+** with JSONB for all data operations
+- ✅ **pgcrypto extension** for UUID generation
+
+### **AI & Content:**
+- ✅ **OpenAI API** (GPT-4o-mini exclusively for MVP)
+- ✅ **Google Drive API** for content creator file drops
+- ✅ **n8n Cloud** for ALL workflow automation
+
+### **Authentication & Deployment:**
+- ✅ **OAuth2** with comprehensive session tracking
+- ✅ **Replit** as production deployment platform
+- ✅ **Kajabi** for user management and billing
+
+## 🎯 SIMPLIFIED SINGLE-PASS PATTERN
+
+### **Single-Pass AI Analysis (MANDATORY FOR MVP)**
+```javascript
+// MVP Pattern - Must be implemented exactly as specified
+async function generateAnalysis(userQuestion, userId) {
+  // Single Pass: GPT-4o-mini provides comprehensive analysis
+  const analysis = await openai.createCompletion({
+    model: 'gpt-4o-mini',
+    messages: [
+      {
+        role: 'system',
+        content: `You are analyzing business questions for AI coaching.
+                  Provide COMPREHENSIVE analysis using this EXACT format:
+
+                  ## 🎯 SITUATION ANALYSIS
+                  [Detailed analysis of the user's situation]
+
+                  ## 📋 APPLICABLE METHODOLOGIES
+                  [List ALL relevant methodologies with brief descriptions]
+
+                  ## 🚀 IMPLEMENTATION STEPS
+                  [Specific, actionable steps numbered 1-N]
+
+                  ## ⚠️ COMMON PITFALLS
+                  [Key mistakes to avoid]
+
+                  ## 💡 KEY INSIGHT
+                  [One powerful takeaway]
+
+                  Be EXTREMELY thorough. Include ALL relevant information.
+                  Your output feeds directly to the user's AI assistant.`
+      },
+      {
+        role: 'user',
+        content: userQuestion
+      }
+    ],
+    temperature: 0.3,
+    max_tokens: 3000
+  });
+
+  // Track usage and costs
+  await trackUsage(userId, analysis.usage);
+  
+  return analysis.choices[0].message.content;
+}
+```
+
+### **PostgreSQL-Only Session Management**
+```javascript
+// PostgreSQL connection configuration - REQUIRED settings
+const pool = new Pool({
+  connectionString: process.env.DATABASE_URL,
+  max: 50, // REQUIRED: Connection pool size for 100-200 users
+  idleTimeoutMillis: 30000,
+  connectionTimeoutMillis: 2000,
+  ssl: {
+    rejectUnauthorized: true // REQUIRED: Production SSL
+  }
+});
+
+// All session data in PostgreSQL - NO Redis
+async function createSession(userId) {
+  const session = await pool.query(`
+    INSERT INTO sessions (user_id, token, expires_at)
+    VALUES ($1, $2, NOW() + INTERVAL '24 hours')
+    RETURNING *
+  `, [userId, generateToken()]);
+  
+  return session.rows[0];
+}
+```
+
+## 💰 SIMPLIFIED COST STRUCTURE
+
+### **MVP Cost Per Request:**
+- **Single Pass (GPT-4o-mini)**: ~2,000 tokens total = ~$0.001
+- **Infrastructure**: Negligible per request
+- **Total Cost**: **$0.001 per request** (96% reduction)
+
+### **Monthly Economics (500 users):**
+```javascript
+const mvpEconomics = {
+  // Costs
+  apiCosts: 500 * 30 * 0.001, // $15/month
+  infrastructure: 100, // $100/month
+  totalCosts: 115, // $115/month
+  
+  // Revenue (unchanged)
+  avgRevenuePerUser: 107, // Weighted average
+  totalRevenue: 53500, // 500 users
+  
+  // Margins
+  grossMargin: 99.8, // % (vs 98.7% before)
+  netMargin: 97.8 // % after infrastructure
+};
+```
+
+## 🏗️ MVP IMPLEMENTATION PATTERNS
+
+### **Simplified Error Handling:**
+```javascript
+// ✅ APPROVED: Simple retry with exponential backoff (NOT a circuit breaker)
+async function callOpenAI(messages, retries = 3) {
+  let lastError;
+  
+  for (let i = 0; i < retries; i++) {
+    try {
+      return await openai.createCompletion({
+        model: 'gpt-4o-mini',
+        messages,
+        temperature: 0.3,
+        max_tokens: 3000
+      });
+    } catch (error) {
+      lastError = error;
+      
+      // Don't retry on client errors (4xx)
+      if (error.response?.status >= 400 && error.response?.status < 500) {
+        throw error;
+      }
+      
+      // Exponential backoff for retryable errors
+      if (i < retries - 1) {
+        const delay = Math.min(1000 * Math.pow(2, i), 10000); // Max 10 seconds
+        await new Promise(resolve => setTimeout(resolve, delay));
+      }
+    }
+  }
+  
+  throw lastError;
+}
+```
+
+### **Rate Limiting (PostgreSQL-Only):**
+```javascript
+// Simplified rate limiting for MVP
+async function checkRateLimit(userId) {
+  const result = await db.query(`
+    WITH rate_check AS (
+      SELECT COUNT(*) as request_count
+      FROM usage_logs
+      WHERE user_id = $1
+        AND timestamp > NOW() - INTERVAL '1 hour'
+    )
+    SELECT 
+      request_count,
+      CASE 
+        WHEN u.tier = 'bronze' THEN 10
+        WHEN u.tier = 'silver' THEN 30
+        WHEN u.tier = 'gold' THEN 60
+        WHEN u.tier = 'platinum' THEN 120
+      END as rate_limit
+    FROM rate_check, users u
+    WHERE u.user_id = $1
+  `, [userId]);
+
+  const { request_count, rate_limit } = result.rows[0];
+  
+  if (request_count >= rate_limit) {
+    throw new Error('Rate limit exceeded');
+  }
+}
+```
+
+## 🔒 SECURITY REQUIREMENTS (UNCHANGED)
+
+- OAuth2 authentication for all API endpoints
+- PostgreSQL Row Level Security (RLS)
+- HTTPS only, no HTTP fallback
+- API key rotation every 90 days
+- Comprehensive request logging
+
+## 📊 MVP MONITORING (SIMPLIFIED)
+
+```javascript
+// Basic health monitoring for MVP
+const healthChecks = {
+  database: async () => {
+    const result = await db.query('SELECT 1');
+    return { status: 'healthy', latency: result.duration };
+  },
+  
+  openai: async () => {
+    const start = Date.now();
+    await openai.models.list();
+    return { status: 'healthy', latency: Date.now() - start };
+  },
+  
+  costs: async () => {
+    const result = await db.query(`
+      SELECT 
+        COUNT(*) as daily_requests,
+        COUNT(*) * 0.001 as daily_cost
+      FROM usage_logs
+      WHERE timestamp > NOW() - INTERVAL '24 hours'
+    `);
+    return result.rows[0];
+  }
+};
+```
+
+## 🎯 QUALITY CONTROL VIA CUSTOM GPT
+
+### **Custom GPT Configuration Template:**
+```
+You are an expert business coach powered by UYSP methodologies.
+
+RESPONSE QUALITY STANDARDS:
+- Always structure responses with clear sections
+- Provide specific, actionable advice
+- Include relevant examples
+- End with one powerful follow-up question
+
+METHODOLOGY HANDLING:
+When you receive analysis mentioning specific methodologies:
+- Expand on them naturally in conversation
+- Don't just list them - integrate into advice
+- Make concepts practical and applicable
+
+TONE AND STYLE:
+- Professional but conversational
+- Empathetic and understanding
+- Focus on outcomes, not theory
+- Build confidence through clarity
+```
+
+## 🚀 MVP DEVELOPMENT PRIORITIES
+
+1. **Core API** (20 hours)
+   - Single endpoint: `/api/v1/analyze`
+   - OAuth2 authentication
+   - PostgreSQL session management
+
+2. **Content Management** (15 hours)
+   - n8n workflow for Google Drive
+   - Basic content structuring
+   - PostgreSQL storage with JSONB
+
+3. **User Management** (10 hours)
+   - Kajabi webhook integration
+   - Tier-based rate limiting
+   - Usage tracking
+
+4. **Monitoring** (5 hours)
+   - Basic health checks
+   - Cost tracking
+   - Simple alerting
+
+5. **Documentation** (10 hours)
+   - Custom GPT setup guide
+   - API documentation
+   - Troubleshooting guide
+
+**Total MVP: 60 hours**
+
+## 📋 MVP SUCCESS CRITERIA
+
+- Response time < 2 seconds (p95)
+- Cost per request < $0.002
+- User satisfaction > 4.0/5
+- Zero critical errors in first week
+- 100+ successful requests/day
+
+This simplified architecture delivers maximum value with minimum complexity, perfect for rapid MVP deployment and iteration.

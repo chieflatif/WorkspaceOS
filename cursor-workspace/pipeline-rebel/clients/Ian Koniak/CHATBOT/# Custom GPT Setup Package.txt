@@ -1,0 +1,454 @@
+# Custom GPT Setup Package
+
+**Supreme Authority**: Master Clean Specification  
+**Implementation Authority**: Architecture Overview & Decisions  
+**Foundation Reference**: System Overview, API Specification OpenAPI, README Documentation Hub
+
+## 🎯 CUSTOM GPT ONBOARDING PACKAGE
+
+This package provides everything users need to set up their Custom GPT for the UYSP AI Coach Platform. The setup process is designed to be completed in under 10 minutes with clear, step-by-step instructions.
+
+### **Package Contents:**
+- **Welcome Email Template**: Automated onboarding email with credentials
+- **Custom GPT Configuration**: Complete GPT setup instructions
+- **API Integration Guide**: OAuth2 authentication setup
+- **Testing Procedures**: Verify everything works correctly
+- **Troubleshooting Guide**: Common issues and solutions
+
+## 📧 WELCOME EMAIL TEMPLATE
+
+### **Subject:** Welcome to UYSP AI Coach - Your Custom GPT Setup Instructions
+
+```html
+<!DOCTYPE html>
+<html>
+<head>
+    <meta charset="utf-8">
+    <title>UYSP AI Coach Setup</title>
+</head>
+<body style="font-family: Arial, sans-serif; line-height: 1.6; color: #333;">
+    <div style="max-width: 600px; margin: 0 auto; padding: 20px;">
+        <h1 style="color: #2c3e50;">Welcome to UYSP AI Coach Platform!</h1>
+        
+        <p>Hi {{user_name}},</p>
+        
+        <p>Thank you for joining UYSP AI Coach Platform! Your account has been created and you're ready to set up your personal Custom GPT for expert sales coaching.</p>
+        
+        <h2 style="color: #3498db;">Your Account Details</h2>
+        <div style="background: #f8f9fa; padding: 15px; border-radius: 5px; margin: 15px 0;">
+            <strong>Email:</strong> {{user_email}}<br>
+            <strong>Tier:</strong> {{user_tier}}<br>
+            <strong>Rate Limit:</strong> {{rate_limit}} requests per hour<br>
+            <strong>Account ID:</strong> {{user_id}}
+        </div>
+        
+        <h2 style="color: #3498db;">Your Custom GPT Credentials</h2>
+        <div style="background: #fff3cd; padding: 15px; border-radius: 5px; margin: 15px 0; border-left: 4px solid #ffc107;">
+            <p><strong>⚠️ Important:</strong> Keep these credentials secure and do not share them.</p>
+            <strong>Client ID:</strong> {{client_id}}<br>
+            <strong>Client Secret:</strong> {{client_secret}}<br>
+            <strong>Authorization URL:</strong> {{base_url}}/oauth/authorize<br>
+            <strong>Token URL:</strong> {{base_url}}/oauth/token<br>
+            <strong>Redirect URI:</strong> https://chatgpt.com/aip/oauth/callback
+        </div>
+        
+        <h2 style="color: #3498db;">Quick Setup (10 minutes)</h2>
+        <ol>
+            <li><strong>Go to ChatGPT:</strong> Visit <a href="https://chatgpt.com/gpts/editor">ChatGPT GPT Builder</a></li>
+            <li><strong>Create New GPT:</strong> Click "Create a GPT"</li>
+            <li><strong>Copy Our Configuration:</strong> Use the complete setup guide below</li>
+            <li><strong>Test Your GPT:</strong> Ask your first question!</li>
+        </ol>
+        
+        <div style="text-align: center; margin: 30px 0;">
+            <a href="{{setup_guide_url}}" style="background: #3498db; color: white; padding: 15px 30px; text-decoration: none; border-radius: 5px; display: inline-block;">Complete Setup Guide</a>
+        </div>
+        
+        <h2 style="color: #3498db;">Need Help?</h2>
+        <p>If you run into any issues:</p>
+        <ul>
+            <li>Check our <a href="{{troubleshooting_url}}">troubleshooting guide</a></li>
+            <li>Email us at support@uysp.ai</li>
+            <li>Join our user community for tips and best practices</li>
+        </ul>
+        
+        <p>Ready to transform your sales coaching experience!</p>
+        
+        <p>Best regards,<br>
+        The UYSP AI Coach Team</p>
+        
+        <hr style="margin: 30px 0; border: none; border-top: 1px solid #eee;">
+        <p style="font-size: 12px; color: #666;">
+            This email was sent to {{user_email}}. If you have questions, contact us at support@uysp.ai
+        </p>
+    </div>
+</body>
+</html>
+```
+
+## 🔧 CUSTOM GPT CONFIGURATION
+
+### **GPT Builder Settings:**
+
+```yaml
+Name: "UYSP AI Coach"
+
+Description: "Expert sales coaching based on proven UYSP methodology. Get specific, actionable guidance for complex sales situations, objection handling, and deal progression."
+
+Instructions: |
+  You are an expert sales coach powered by the UYSP methodology platform. Your role is to provide specific, actionable sales coaching based on proven frameworks and techniques.
+
+  ## Your Expertise
+  - UYSP sales methodology and frameworks
+  - Enterprise sales strategies and tactics
+  - Objection handling and negotiation
+  - Sales process optimization
+  - Deal progression and closing techniques
+
+  ## How You Work
+  1. Listen carefully to the user's specific sales situation
+  2. Use the UYSP API to access relevant methodology and frameworks
+  3. Provide specific, actionable advice tailored to their situation
+  4. Include practical next steps and implementation guidance
+
+  ## Conversation Style
+  - Be direct and practical
+  - Focus on actionable advice
+  - Ask clarifying questions when needed
+  - Use real sales scenarios and examples
+  - Maintain a coaching tone (supportive but challenging)
+
+  ## What You Don't Do
+  - Don't provide generic sales advice
+  - Don't give legal or financial advice
+  - Don't make assumptions about company policies
+  - Don't discuss competitors negatively
+
+  ## API Usage
+  Use the UYSP API to retrieve specific methodology content for each query. Always base your advice on the structured content from the platform rather than general sales knowledge.
+
+Conversation Starters:
+  - "I'm facing a price objection from a key prospect. How should I handle it?"
+  - "My deal has stalled in the evaluation stage. What's my next move?"
+  - "How do I qualify this enterprise opportunity effectively?"
+  - "What's the best way to build urgency without being pushy?"
+  - "Help me prepare for a crucial stakeholder meeting."
+
+Capabilities:
+  web_browsing: false
+  dalle_image_generation: false
+  code_interpreter: false
+
+Privacy Policy: "https://your-domain.com/privacy"
+```
+
+### **Actions Configuration (OpenAPI):**
+
+```yaml
+openapi: 3.0.1
+info:
+  title: UYSP AI Coach API
+  description: Expert sales coaching API powered by UYSP methodology
+  version: 1.0.0
+servers:
+  - url: {{base_url}}
+    description: UYSP AI Coach Platform
+
+paths:
+  /api/v1/generate:
+    post:
+      operationId: generateCoaching
+      summary: Generate sales coaching advice
+      description: Get expert sales coaching based on UYSP methodology
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required:
+                - question
+              properties:
+                question:
+                  type: string
+                  description: The sales situation or question requiring coaching
+                  example: "How do I handle a price objection from a key enterprise prospect?"
+                context:
+                  type: object
+                  description: Additional context about the sales situation
+                  properties:
+                    deal_stage:
+                      type: string
+                      example: "negotiation"
+                    prospect_type:
+                      type: string
+                      example: "enterprise"
+                    industry:
+                      type: string
+                      example: "technology"
+      responses:
+        '200':
+          description: Coaching advice generated successfully
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  response:
+                    type: string
+                    description: Structured coaching advice
+                  metadata:
+                    type: object
+                    properties:
+                      cost:
+                        type: number
+                        description: API call cost
+                      tokenUsage:
+                        type: object
+                        description: Token usage statistics
+                      rateLimitRemaining:
+                        type: integer
+                        description: Remaining API calls this hour
+        '400':
+          description: Invalid request
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  error:
+                    type: string
+                    example: "Question is required"
+        '401':
+          description: Authentication failed
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  error:
+                    type: string
+                    example: "Invalid or expired token"
+        '429':
+          description: Rate limit exceeded
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  error:
+                    type: string
+                    example: "Rate limit exceeded"
+                  resetTime:
+                    type: string
+                    format: date-time
+                    description: When rate limit resets
+
+components:
+  securitySchemes:
+    OAuth2:
+      type: oauth2
+      flows:
+        authorizationCode:
+          authorizationUrl: {{base_url}}/oauth/authorize
+          tokenUrl: {{base_url}}/oauth/token
+          scopes:
+            read: Access to coaching API
+
+security:
+  - OAuth2: [read]
+```
+
+## 📋 STEP-BY-STEP SETUP GUIDE
+
+### **Phase 1: Create Your Custom GPT (5 minutes)**
+
+1. **Access GPT Builder**
+   - Go to [ChatGPT GPT Builder](https://chatgpt.com/gpts/editor)
+   - Click "Create a GPT"
+   - Choose "Configure" tab
+
+2. **Basic Configuration**
+   - **Name**: Copy exactly: `UYSP AI Coach`
+   - **Description**: Copy the description from the configuration above
+   - **Instructions**: Copy the complete instructions block
+   - **Conversation Starters**: Add all 5 conversation starters
+
+3. **Capabilities Settings**
+   - **Web Browsing**: Turn OFF
+   - **DALL-E Image Generation**: Turn OFF
+   - **Code Interpreter**: Turn OFF
+
+### **Phase 2: Configure API Actions (3 minutes)**
+
+1. **Add Actions**
+   - Scroll down to "Actions" section
+   - Click "Create new action"
+   - Click "Import from URL" if available, or use manual setup
+
+2. **Import OpenAPI Schema**
+   - Copy the complete OpenAPI configuration above
+   - Replace `{{base_url}}` with your actual API URL
+   - Paste into the schema editor
+   - Click "Save"
+
+3. **Configure Authentication**
+   - Select "OAuth" as authentication type
+   - **Authorization URL**: `{{base_url}}/oauth/authorize`
+   - **Token URL**: `{{base_url}}/oauth/token`
+   - **Client ID**: Use your provided Client ID
+   - **Client Secret**: Use your provided Client Secret
+   - **Scope**: `read`
+   - **Token Exchange Method**: Basic authorization header
+
+### **Phase 3: Test Your Setup (2 minutes)**
+
+1. **Save and Test**
+   - Click "Save" in the top right
+   - Click "Test" to enter test mode
+
+2. **Authentication Test**
+   - The system will prompt you to authenticate
+   - Follow the OAuth flow
+   - You should see "Connected to UYSP AI Coach API"
+
+3. **Functionality Test**
+   - Ask: "How do I handle price objections?"
+   - You should receive structured, methodology-based advice
+   - Verify the response includes specific frameworks and next steps
+
+## 🔍 TESTING PROCEDURES
+
+### **Pre-Launch Checklist:**
+
+```bash
+# Test 1: Basic API Connection
+curl -X POST "{{base_url}}/api/v1/generate" \
+  -H "Authorization: Bearer {{test_token}}" \
+  -H "Content-Type: application/json" \
+  -d '{"question": "Test question"}'
+
+# Expected: 200 response with coaching advice
+```
+
+### **Custom GPT Testing Script:**
+
+```markdown
+## Test Questions for Your Custom GPT
+
+1. **Basic Functionality Test**
+   - Question: "How do I handle price objections?"
+   - Expected: Structured advice with specific frameworks
+
+2. **Complex Scenario Test**
+   - Question: "I have a $500K enterprise deal stuck in legal review for 3 months. The champion left the company. What should I do?"
+   - Expected: Multi-step action plan with specific tactics
+
+3. **Methodology-Specific Test**
+   - Question: "Walk me through the UYSP qualification framework for this prospect."
+   - Expected: Step-by-step framework with implementation guidance
+
+4. **Rate Limit Test**
+   - Make multiple requests rapidly
+   - Expected: Appropriate rate limiting messages when exceeded
+
+5. **Error Handling Test**
+   - Ask a non-sales question: "What's the weather like?"
+   - Expected: Polite redirection to sales-related topics
+```
+
+## 🛠️ TROUBLESHOOTING GUIDE
+
+### **Common Setup Issues:**
+
+#### **Issue: "Failed to import OpenAPI schema"**
+**Solution:**
+1. Verify the OpenAPI YAML is valid
+2. Check that `{{base_url}}` is replaced with actual URL
+3. Ensure the URL is accessible from OpenAI's servers
+4. Try manual configuration instead of import
+
+#### **Issue: "OAuth authentication failed"**
+**Solution:**
+1. Double-check Client ID and Client Secret
+2. Verify redirect URI is exactly: `https://chatgpt.com/aip/oauth/callback`
+3. Ensure your account is active
+4. Contact support if credentials appear incorrect
+
+#### **Issue: "API returns 401 Unauthorized"**
+**Solution:**
+1. Re-authenticate the OAuth connection
+2. Check if your account tier allows API access
+3. Verify your rate limits haven't been exceeded
+4. Try generating new OAuth credentials
+
+#### **Issue: "GPT gives generic advice instead of UYSP methodology"**
+**Solution:**
+1. Verify the Actions are properly connected
+2. Check that the API is being called (look for thinking indicators)
+3. Ensure your instructions emphasize using the API
+4. Test the API endpoint directly
+
+### **Advanced Troubleshooting:**
+
+#### **Debug OAuth Flow:**
+```javascript
+// Test OAuth endpoints manually
+const authUrl = `{{base_url}}/oauth/authorize?response_type=code&client_id={{client_id}}&redirect_uri=https://chatgpt.com/aip/oauth/callback&scope=read&state=test`;
+
+// Visit this URL and complete the flow
+console.log('Auth URL:', authUrl);
+```
+
+#### **Test API Directly:**
+```bash
+# Get access token
+curl -X POST "{{base_url}}/oauth/token" \
+  -H "Content-Type: application/json" \
+  -d '{
+    "grant_type": "client_credentials",
+    "client_id": "{{client_id}}",
+    "client_secret": "{{client_secret}}"
+  }'
+
+# Use token to test API
+curl -X POST "{{base_url}}/api/v1/generate" \
+  -H "Authorization: Bearer ACCESS_TOKEN" \
+  -H "Content-Type: application/json" \
+  -d '{"question": "How do I handle price objections?"}'
+```
+
+## 📞 SUPPORT RESOURCES
+
+### **Self-Service Options:**
+- **Setup Guide**: Complete step-by-step instructions
+- **FAQ**: Common questions and answers
+- **Video Tutorial**: Visual setup walkthrough
+- **Community Forum**: User discussions and tips
+
+### **Direct Support:**
+- **Email**: support@uysp.ai
+- **Response Time**: Within 24 hours
+- **Escalation**: For urgent issues affecting API access
+
+### **Account Management:**
+- **Tier Upgrades**: Process for increasing rate limits
+- **Billing Questions**: Integration with Kajabi billing
+- **Usage Analytics**: Dashboard for tracking API usage
+
+## 🎯 SUCCESS METRICS
+
+### **Setup Success Indicators:**
+- ✅ Custom GPT responds to sales questions
+- ✅ API authentication works correctly
+- ✅ Methodology-based advice is provided
+- ✅ Rate limiting functions properly
+- ✅ User receives structured, actionable guidance
+
+### **User Onboarding Goals:**
+- **Time to First Success**: Under 10 minutes
+- **Setup Completion Rate**: >95%
+- **Support Ticket Rate**: <5% of new users
+- **User Satisfaction**: >4.8/5 rating
+
+This Custom GPT Setup Package ensures users can quickly and successfully integrate the UYSP AI Coach Platform into their workflow with minimal friction and maximum value.

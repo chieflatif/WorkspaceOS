@@ -1,0 +1,98 @@
+{
+  "version": "0.1",
+  "projectId": "H4VRaaZhd8VKQANf",
+  "airtable": { "baseId": "appLQ9oeCLC3Haizt" },
+  "credentials": {
+    "gmail": "Google Gmail (Primary)",
+    "calendar": "Google Calendar (Primary)",
+    "airtable": "Airtable API Token",
+    "instantly": "HTTP Header Auth - Instantly",
+    "heyreach": "HTTP Header Auth - Heyreach"
+  },
+  "workflows": [
+    {
+      "name": "Gmail Contact Intake + Activity Log",
+      "trigger": { "type": "cron", "schedule": "hourly" },
+      "nodes": [
+        { "type": "Gmail", "operation": "search", "query": "new external threads last 24h" },
+        { "type": "Airtable", "operation": "upsert", "table": "Contacts" },
+        { "type": "Airtable", "operation": "create", "table": "Activities" }
+      ],
+      "acceptance": ["contact_upserted", "activity_logged"]
+    },
+    {
+      "name": "Daily Pipeline Digest + Follow-ups",
+      "trigger": { "type": "cron", "schedule": "0 8 * * *" },
+      "nodes": [
+        { "type": "Airtable", "operation": "query", "table": "Deals", "filters": ["overdue", "today"] },
+        { "type": "Airtable", "operation": "aggregate", "tables": ["Deals", "Contacts", "Payments"] },
+        { "type": "Gmail", "operation": "send", "template": "daily_digest" }
+      ],
+      "acceptance": ["digest_sent", "followups_computed"]
+    },
+    {
+      "name": "Google Calendar Meeting Sync",
+      "trigger": { "type": "cron", "schedule": "hourly" },
+      "nodes": [
+        { "type": "Google Calendar", "operation": "list", "window": "30d" },
+        { "type": "Airtable", "operation": "find", "table": "Contacts", "by": "email" },
+        { "type": "Airtable", "operation": "update_or_create", "table": "Deals" },
+        { "type": "Airtable", "operation": "create", "table": "Activities" }
+      ],
+      "acceptance": ["meeting_activity_created", "deal_updated"]
+    },
+    {
+      "name": "Instantly Enrollment",
+      "trigger": { "type": "cron", "schedule": "hourly" },
+      "nodes": [
+        { "type": "Airtable", "operation": "query", "table": "Contacts", "filters": ["ICP>=70", "Status=Qualified", "Instantly Campaign is empty"] },
+        { "type": "HTTP Request", "operation": "POST", "credential": "instantly", "endpoint": "add_to_campaign" },
+        { "type": "Airtable", "operation": "update", "table": "Contacts", "fields": ["Instantly Campaign", "Email Sequence Started", "Status"] }
+      ],
+      "acceptance": ["campaign_set", "timestamp_set"]
+    },
+    {
+      "name": "Heyreach Enrollment",
+      "trigger": { "type": "cron", "schedule": "hourly" },
+      "nodes": [
+        { "type": "Airtable", "operation": "query", "table": "Contacts", "filters": ["Type=B2B", "ICP>=70", "LinkedIn not empty", "Heyreach Campaign is empty"] },
+        { "type": "HTTP Request", "operation": "POST", "credential": "heyreach", "endpoint": "add_to_campaign" },
+        { "type": "Airtable", "operation": "update", "table": "Contacts", "fields": ["Heyreach Campaign", "LinkedIn Campaign Started"] }
+      ],
+      "acceptance": ["campaign_set", "timestamp_set"]
+    },
+    {
+      "name": "Instantly Webhook Handler",
+      "trigger": { "type": "webhook", "secret": "instantly_webhook_secret" },
+      "nodes": [
+        { "type": "Airtable", "operation": "find", "table": "Contacts", "by": "Email" },
+        { "type": "Airtable", "operation": "create", "table": "Activities" },
+        { "type": "Airtable", "operation": "update", "table": "Contacts", "fields": ["Status", "Lead Quality", "Last Contact"] }
+      ],
+      "acceptance": ["activity_logged", "engagement_updated"]
+    },
+    {
+      "name": "Heyreach Webhook Handler",
+      "trigger": { "type": "webhook", "secret": "heyreach_webhook_secret" },
+      "nodes": [
+        { "type": "Airtable", "operation": "find", "table": "Contacts", "by": "LinkedIn" },
+        { "type": "Airtable", "operation": "create", "table": "Activities" },
+        { "type": "Airtable", "operation": "update", "table": "Contacts", "fields": ["LinkedIn Connected"] }
+      ],
+      "acceptance": ["activity_logged", "connection_flag_set"]
+    },
+    {
+      "name": "(Optional) Meeting Transcript → AI Summary",
+      "trigger": { "type": "cron", "schedule": "daily" },
+      "nodes": [
+        { "type": "Gmail", "operation": "search", "query": "meeting transcript attachments last 24h" },
+        { "type": "LLM", "operation": "summarize", "provider": "OpenAI" },
+        { "type": "Airtable", "operation": "update", "table": "Activities", "fields": ["Notes", "Key Takeaways", "Next Steps", "Pain Points"] }
+      ],
+      "acceptance": ["summary_fields_populated"]
+    }
+  ]
+}
+
+
+

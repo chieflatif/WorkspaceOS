@@ -1,0 +1,684 @@
+# Content Management System Guide
+
+**Supreme Authority**: Master Clean Specification  
+**Implementation Authority**: Architecture Overview & Decisions  
+**Foundation Reference**: Architecture Overview & Decisions, Database Schema Reference, System Overview
+
+## 🎯 AI-POWERED CONTENT MANAGEMENT
+
+The UYSP AI Coach Platform features a revolutionary content management system that allows content creators to simply drop files in Google Drive and have AI automatically process, structure, and validate the content for use in the two-pass generation system.
+
+### **Core Features:**
+- **Google Drive File Drop**: Content creators upload any file format
+- **AI Processing**: GPT-4 automatically structures content
+- **Constitutional Validation**: Content follows approved schemas exactly
+- **JSONB Storage**: Flexible storage in PostgreSQL
+- **Usage Tracking**: Complete analytics on content performance
+
+## 🔄 CONTENT WORKFLOW PIPELINE
+
+### **Step 1: File Drop (Google Drive)**
+
+Content creators drop files in their designated Google Drive folder:
+
+```javascript
+// ✅ APPROVED: Google Drive integration patterns
+class GoogleDriveWatcher {
+  constructor() {
+    this.driveService = google.drive({ version: 'v3' });
+  }
+
+  async watchFolder(folderId, webhookUrl) {
+    const watchRequest = {
+      id: crypto.randomUUID(),
+      type: 'web_hook',
+      address: webhookUrl,
+      token: process.env.GOOGLE_DRIVE_WEBHOOK_TOKEN
+    };
+
+    const response = await this.driveService.files.watch({
+      fileId: folderId,
+      requestBody: watchRequest
+    });
+
+    return response.data;
+  }
+
+  async processNewFile(fileId) {
+    // Get file metadata
+    const fileMetadata = await this.driveService.files.get({
+      fileId: fileId,
+      fields: 'id,name,mimeType,size,createdTime,modifiedTime'
+    });
+
+    // Download file content
+    const fileContent = await this.driveService.files.get({
+      fileId: fileId,
+      alt: 'media'
+    });
+
+    return {
+      metadata: fileMetadata.data,
+      content: fileContent.data
+    };
+  }
+}
+```
+
+### **Step 2: n8n Automation Detection**
+
+n8n workflow automatically detects new files and triggers processing:
+
+```javascript
+// ✅ APPROVED: n8n webhook handling
+app.post('/webhooks/google-drive', async (req, res) => {
+  try {
+    const { fileId, fileName, mimeType } = req.body;
+    
+    // Validate webhook authenticity
+    const expectedToken = process.env.GOOGLE_DRIVE_WEBHOOK_TOKEN;
+    const receivedToken = req.headers['x-webhook-token'];
+    
+    if (receivedToken !== expectedToken) {
+      throw new AuthenticationError('Invalid webhook token');
+    }
+
+    // Process file asynchronously
+    await processContentFile(fileId, fileName, mimeType);
+    
+    res.status(200).json({ status: 'accepted', fileId });
+  } catch (error) {
+    console.error('Webhook processing error:', error);
+    res.status(500).json({ error: 'Webhook processing failed' });
+  }
+});
+```
+
+### **Step 3: AI Content Processing**
+
+GPT-4 processes the content and structures it according to constitutional requirements:
+
+```javascript
+// ✅ APPROVED: AI content processing
+class ContentProcessor {
+  constructor() {
+    this.openai = new OpenAI({ apiKey: process.env.OPENAI_API_KEY });
+  }
+
+  async processContent(fileContent, fileName, mimeType) {
+    // Extract text from various file formats
+    const extractedText = await this.extractText(fileContent, mimeType);
+    
+    // AI processing with GPT-4
+    const structuredContent = await this.structureContent(extractedText, fileName);
+    
+    // Validate against constitutional requirements
+    const validatedContent = this.validateContent(structuredContent);
+    
+    return validatedContent;
+  }
+
+  async extractText(fileContent, mimeType) {
+    const extractors = {
+      'application/pdf': this.extractFromPDF,
+      'application/vnd.openxmlformats-officedocument.wordprocessingml.document': this.extractFromDocx,
+      'text/plain': this.extractFromText,
+      'application/vnd.ms-powerpoint': this.extractFromPPT,
+      'application/vnd.openxmlformats-officedocument.presentationml.presentation': this.extractFromPPTX
+    };
+
+    const extractor = extractors[mimeType];
+    if (!extractor) {
+      throw new ValidationError(`Unsupported file type: ${mimeType}`);
+    }
+
+    return await extractor.call(this, fileContent);
+  }
+
+  async structureContent(text, fileName) {
+    const prompt = `
+You are an expert content structurer for the UYSP AI Coach Platform. 
+Transform the following content into the required JSON format.
+
+CONSTITUTIONAL REQUIREMENTS:
+- content_type must be one of: 'methodology', 'playbook', 'principle', 'reference', 'framework'
+- content must be valid JSONB with structured sections
+- keywords must be an array of relevant search terms
+- quality_score must be 0-10 based on clarity and actionability
+
+Content to structure:
+Title: ${fileName}
+Text: ${text}
+
+Return valid JSON with this exact structure:
+{
+  "topic": "extracted topic",
+  "title": "clear, descriptive title",
+  "content_type": "one of the required types",
+  "content": {
+    "summary": "executive summary",
+    "sections": [
+      {
+        "title": "section title",
+        "content": "section content",
+        "actionable_insights": ["insight 1", "insight 2"]
+      }
+    ],
+    "key_takeaways": ["takeaway 1", "takeaway 2"],
+    "implementation_steps": ["step 1", "step 2"]
+  },
+  "keywords": ["keyword1", "keyword2", "keyword3"],
+  "quality_score": 8
+}
+`;
+
+    const response = await this.openai.chat.completions.create({
+      model: 'gpt-4o',
+      messages: [{ role: 'user', content: prompt }],
+      temperature: 0.3,
+      response_format: { type: 'json_object' }
+    });
+
+    return JSON.parse(response.choices[0].message.content);
+  }
+
+  validateContent(content) {
+    // Validate content_type against constitutional enum
+    const validTypes = ['methodology', 'playbook', 'principle', 'reference', 'framework'];
+    if (!validTypes.includes(content.content_type)) {
+      throw new ValidationError(`Invalid content_type. Must be one of: ${validTypes.join(', ')}`);
+    }
+
+    // Validate quality_score
+    if (content.quality_score < 0 || content.quality_score > 10) {
+      throw new ValidationError('quality_score must be between 0 and 10');
+    }
+
+    // Validate required fields
+    const requiredFields = ['topic', 'title', 'content_type', 'content', 'keywords'];
+    for (const field of requiredFields) {
+      if (!content[field]) {
+        throw new ValidationError(`Missing required field: ${field}`);
+      }
+    }
+
+    return content;
+  }
+}
+```
+
+### **Step 4: Constitutional Storage**
+
+Store processed content in PostgreSQL using the constitutional schema:
+
+```javascript
+// ✅ APPROVED: Content storage following Database Schema Reference
+class ContentStorage {
+  async storeContent(processedContent, sourceFileId, createdBy) {
+    const query = `
+      INSERT INTO content_modules (
+        topic, title, content_type, content, keywords,
+        quality_score, created_by, source_file_id, is_active
+      ) VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9)
+      RETURNING module_id, created_at
+    `;
+
+    try {
+      const result = await pool.query(query, [
+        processedContent.topic,
+        processedContent.title,
+        processedContent.content_type,
+        JSON.stringify(processedContent.content),
+        processedContent.keywords,
+        processedContent.quality_score,
+        createdBy,
+        sourceFileId,
+        true
+      ]);
+
+      return result.rows[0];
+    } catch (error) {
+      if (error.code === '23505') {
+        throw new ValidationError('Content with this title already exists');
+      }
+      if (error.code === '23514') {
+        throw new ValidationError('Content violates database constraints');
+      }
+      throw error;
+    }
+  }
+
+  async updateContent(moduleId, updates) {
+    const allowedUpdates = ['title', 'content', 'keywords', 'quality_score', 'is_active'];
+    const updateFields = [];
+    const values = [];
+    let paramIndex = 1;
+
+    for (const [field, value] of Object.entries(updates)) {
+      if (allowedUpdates.includes(field)) {
+        updateFields.push(`${field} = $${paramIndex}`);
+        values.push(field === 'content' ? JSON.stringify(value) : value);
+        paramIndex++;
+      }
+    }
+
+    if (updateFields.length === 0) {
+      throw new ValidationError('No valid fields to update');
+    }
+
+    updateFields.push(`updated_at = CURRENT_TIMESTAMP`);
+    values.push(moduleId);
+
+    const query = `
+      UPDATE content_modules 
+      SET ${updateFields.join(', ')}
+      WHERE module_id = $${paramIndex}
+      RETURNING module_id, updated_at
+    `;
+
+    const result = await pool.query(query, values);
+    return result.rows[0];
+  }
+}
+```
+
+## 📊 CONTENT RETRIEVAL SYSTEM
+
+### **Content Search and Retrieval:**
+
+```javascript
+// ✅ APPROVED: Content retrieval patterns
+class ContentRetrieval {
+  async findRelevantContent(query, contentTypes = null, limit = 10) {
+    let sql = `
+      SELECT 
+        module_id, topic, title, content_type, content, 
+        keywords, quality_score, usage_count, last_used
+      FROM content_modules
+      WHERE is_active = true
+    `;
+    const params = [];
+    let paramIndex = 1;
+
+    // Add search conditions
+    if (query) {
+      sql += ` AND (
+        topic ILIKE $${paramIndex} OR 
+        title ILIKE $${paramIndex} OR 
+        $${paramIndex + 1} = ANY(keywords)
+      )`;
+      params.push(`%${query}%`, query);
+      paramIndex += 2;
+    }
+
+    // Add content type filter
+    if (contentTypes && contentTypes.length > 0) {
+      sql += ` AND content_type = ANY($${paramIndex})`;
+      params.push(contentTypes);
+      paramIndex++;
+    }
+
+    // Order by relevance and quality
+    sql += ` ORDER BY quality_score DESC, usage_count DESC, created_at DESC`;
+    
+    // Add limit
+    sql += ` LIMIT $${paramIndex}`;
+    params.push(limit);
+
+    const result = await pool.query(sql, params);
+    
+    return result.rows.map(row => ({
+      ...row,
+      content: JSON.parse(row.content)
+    }));
+  }
+
+  async getContentById(moduleId) {
+    const query = `
+      SELECT 
+        module_id, topic, title, content_type, content,
+        keywords, quality_score, usage_count, last_used,
+        created_by, source_file_id, created_at, updated_at
+      FROM content_modules
+      WHERE module_id = $1 AND is_active = true
+    `;
+
+    const result = await pool.query(query, [moduleId]);
+    
+    if (result.rows.length === 0) {
+      throw new ValidationError('Content module not found');
+    }
+
+    const content = result.rows[0];
+    content.content = JSON.parse(content.content);
+    return content;
+  }
+
+  async updateUsageStats(moduleId) {
+    const query = `
+      UPDATE content_modules 
+      SET usage_count = usage_count + 1,
+          last_used = CURRENT_TIMESTAMP
+      WHERE module_id = $1
+    `;
+
+    await pool.query(query, [moduleId]);
+  }
+}
+```
+
+### **Content Analytics:**
+
+```javascript
+// ✅ APPROVED: Content performance analytics
+class ContentAnalytics {
+  async getContentPerformance(startDate, endDate) {
+    const query = `
+      SELECT 
+        cm.module_id,
+        cm.title,
+        cm.content_type,
+        cm.topic,
+        cm.quality_score,
+        cm.usage_count,
+        cm.last_used,
+        COUNT(ul.log_id) as recent_usage,
+        AVG(ul.response_time_ms) as avg_response_time
+      FROM content_modules cm
+      LEFT JOIN usage_logs ul ON cm.module_id = ANY(
+        string_to_array(ul.metadata->>'content_modules_used', ',')::uuid[]
+      )
+      AND ul.created_at BETWEEN $1 AND $2
+      WHERE cm.is_active = true
+      GROUP BY cm.module_id, cm.title, cm.content_type, cm.topic, 
+               cm.quality_score, cm.usage_count, cm.last_used
+      ORDER BY recent_usage DESC, cm.quality_score DESC
+    `;
+
+    const result = await pool.query(query, [startDate, endDate]);
+    return result.rows;
+  }
+
+  async getContentTypeDistribution() {
+    const query = `
+      SELECT 
+        content_type,
+        COUNT(*) as count,
+        AVG(quality_score) as avg_quality,
+        SUM(usage_count) as total_usage
+      FROM content_modules
+      WHERE is_active = true
+      GROUP BY content_type
+      ORDER BY count DESC
+    `;
+
+    const result = await pool.query(query);
+    return result.rows;
+  }
+
+  async getTopPerformingContent(limit = 20) {
+    const query = `
+      SELECT 
+        module_id, title, content_type, topic,
+        quality_score, usage_count, last_used
+      FROM content_modules
+      WHERE is_active = true
+      ORDER BY usage_count DESC, quality_score DESC
+      LIMIT $1
+    `;
+
+    const result = await pool.query(query, [limit]);
+    return result.rows;
+  }
+}
+```
+
+## 🎯 CONTENT QUALITY MANAGEMENT
+
+### **Quality Scoring System:**
+
+```javascript
+// ✅ APPROVED: Content quality assessment
+class ContentQuality {
+  async assessContentQuality(content) {
+    let score = 5; // Base score
+
+    // Check content structure
+    if (content.content && content.content.sections) {
+      score += 1; // Well-structured content
+      
+      // Check for actionable insights
+      const hasActionableInsights = content.content.sections.some(
+        section => section.actionable_insights && section.actionable_insights.length > 0
+      );
+      if (hasActionableInsights) score += 1;
+    }
+
+    // Check for implementation steps
+    if (content.content.implementation_steps && content.content.implementation_steps.length > 0) {
+      score += 1;
+    }
+
+    // Check keyword relevance
+    if (content.keywords && content.keywords.length >= 3) {
+      score += 1;
+    }
+
+    // Check content length and depth
+    const contentText = JSON.stringify(content.content);
+    if (contentText.length > 1000) score += 1; // Substantial content
+
+    // Ensure score is within bounds
+    return Math.min(Math.max(score, 0), 10);
+  }
+
+  async flagLowQualityContent(threshold = 3) {
+    const query = `
+      SELECT module_id, title, quality_score
+      FROM content_modules
+      WHERE quality_score <= $1 AND is_active = true
+      ORDER BY quality_score ASC, usage_count ASC
+    `;
+
+    const result = await pool.query(query, [threshold]);
+    return result.rows;
+  }
+
+  async updateQualityScore(moduleId, newScore) {
+    if (newScore < 0 || newScore > 10) {
+      throw new ValidationError('Quality score must be between 0 and 10');
+    }
+
+    const query = `
+      UPDATE content_modules 
+      SET quality_score = $1, updated_at = CURRENT_TIMESTAMP
+      WHERE module_id = $2
+      RETURNING module_id, quality_score
+    `;
+
+    const result = await pool.query(query, [newScore, moduleId]);
+    return result.rows[0];
+  }
+}
+```
+
+## 🔧 CONTENT MANAGEMENT API ENDPOINTS
+
+### **Content CRUD Operations:**
+
+```javascript
+// ✅ APPROVED: Content management endpoints
+app.get('/api/v1/content/search', authenticate, async (req, res, next) => {
+  try {
+    const { q: query, type: contentTypes, limit = 10 } = req.query;
+    
+    const contentRetrieval = new ContentRetrieval();
+    const results = await contentRetrieval.findRelevantContent(
+      query, 
+      contentTypes ? contentTypes.split(',') : null, 
+      parseInt(limit)
+    );
+
+    res.json({
+      results,
+      count: results.length,
+      query: { query, contentTypes, limit }
+    });
+  } catch (error) {
+    next(error);
+  }
+});
+
+app.get('/api/v1/content/:moduleId', authenticate, async (req, res, next) => {
+  try {
+    const { moduleId } = req.params;
+    
+    const contentRetrieval = new ContentRetrieval();
+    const content = await contentRetrieval.getContentById(moduleId);
+    
+    // Update usage stats
+    await contentRetrieval.updateUsageStats(moduleId);
+
+    res.json(content);
+  } catch (error) {
+    next(error);
+  }
+});
+
+app.post('/api/v1/content', authenticate, async (req, res, next) => {
+  try {
+    const contentData = req.body;
+    
+    // Validate content structure
+    const processor = new ContentProcessor();
+    const validatedContent = processor.validateContent(contentData);
+    
+    // Store content
+    const storage = new ContentStorage();
+    const result = await storage.storeContent(
+      validatedContent, 
+      null, // No source file for manual uploads
+      req.user.user_id
+    );
+
+    res.status(201).json(result);
+  } catch (error) {
+    next(error);
+  }
+});
+
+app.put('/api/v1/content/:moduleId', authenticate, async (req, res, next) => {
+  try {
+    const { moduleId } = req.params;
+    const updates = req.body;
+    
+    const storage = new ContentStorage();
+    const result = await storage.updateContent(moduleId, updates);
+
+    res.json(result);
+  } catch (error) {
+    next(error);
+  }
+});
+```
+
+### **Content Analytics Endpoints:**
+
+```javascript
+// ✅ APPROVED: Content analytics endpoints
+app.get('/api/v1/content/analytics/performance', authenticate, async (req, res, next) => {
+  try {
+    const { startDate, endDate } = req.query;
+    
+    const analytics = new ContentAnalytics();
+    const performance = await analytics.getContentPerformance(
+      new Date(startDate),
+      new Date(endDate)
+    );
+
+    res.json({ performance, period: { startDate, endDate } });
+  } catch (error) {
+    next(error);
+  }
+});
+
+app.get('/api/v1/content/analytics/distribution', authenticate, async (req, res, next) => {
+  try {
+    const analytics = new ContentAnalytics();
+    const distribution = await analytics.getContentTypeDistribution();
+
+    res.json({ distribution });
+  } catch (error) {
+    next(error);
+  }
+});
+
+app.get('/api/v1/content/analytics/top-performing', authenticate, async (req, res, next) => {
+  try {
+    const { limit = 20 } = req.query;
+    
+    const analytics = new ContentAnalytics();
+    const topContent = await analytics.getTopPerformingContent(parseInt(limit));
+
+    res.json({ topContent, limit: parseInt(limit) });
+  } catch (error) {
+    next(error);
+  }
+});
+```
+
+## 📋 CONTENT MODERATION
+
+### **Content Validation Rules:**
+
+```javascript
+// ✅ APPROVED: Content moderation patterns
+class ContentModerator {
+  async validateContentCompliance(content) {
+    const violations = [];
+
+    // Check for constitutional content type
+    const validTypes = ['methodology', 'playbook', 'principle', 'reference', 'framework'];
+    if (!validTypes.includes(content.content_type)) {
+      violations.push(`Invalid content_type: ${content.content_type}`);
+    }
+
+    // Check content structure
+    if (!content.content || typeof content.content !== 'object') {
+      violations.push('Content must be a structured object');
+    }
+
+    // Check for minimum content quality
+    if (!content.content.summary || content.content.summary.length < 50) {
+      violations.push('Summary must be at least 50 characters');
+    }
+
+    // Check keywords
+    if (!content.keywords || content.keywords.length < 2) {
+      violations.push('At least 2 keywords are required');
+    }
+
+    return {
+      isValid: violations.length === 0,
+      violations
+    };
+  }
+
+  async moderateContent(moduleId) {
+    const contentRetrieval = new ContentRetrieval();
+    const content = await contentRetrieval.getContentById(moduleId);
+    
+    const validation = await this.validateContentCompliance(content);
+    
+    if (!validation.isValid) {
+      // Mark content as inactive if validation fails
+      const storage = new ContentStorage();
+      await storage.updateContent(moduleId, { is_active: false });
+    }
+
+    return validation;
+  }
+}
+```
+
+This Content Management System Guide provides a complete framework for AI-powered content processing that follows all constitutional requirements and integrates seamlessly with the Google Drive + n8n + PostgreSQL architecture.

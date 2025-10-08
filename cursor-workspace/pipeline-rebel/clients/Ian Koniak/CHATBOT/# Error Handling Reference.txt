@@ -1,0 +1,609 @@
+# Error Handling Reference
+
+**Supreme Authority**: Master Clean Specification  
+**Implementation Authority**: Architecture Overview & Decisions  
+**Foundation Reference**: Architecture Overview & Decisions, Development Implementation Guide, API Specification OpenAPI
+
+## 🎯 CONSTITUTIONAL ERROR HANDLING
+
+This reference defines the approved error handling patterns for the UYSP AI Coach Platform. All error handling must follow these constitutional patterns and **NEVER** use forbidden technologies like Circuit Breakers.
+
+### **Core Principles:**
+- **Simple Retry with Exponential Backoff**: Constitutional pattern for transient failures
+- **Fail Fast**: Immediate failure for permanent errors
+- **Comprehensive Logging**: All errors logged for monitoring and debugging
+- **User-Friendly Messages**: Clear error messages for end users
+- **Zero Forbidden Technologies**: No Circuit Breakers, caching, or external resilience patterns
+
+## 🚫 FORBIDDEN ERROR PATTERNS
+
+**NEVER IMPLEMENT**:
+- ❌ **Circuit Breakers** (application-level resilience patterns)
+- ❌ **Bulkhead Patterns** (resource isolation)
+- ❌ **Timeout Cascades** (complex timeout chaining)
+- ❌ **Retry Queues** (external queue systems)
+- ❌ **External Monitoring Services** (use PostgreSQL logging only)
+
+## ✅ APPROVED ERROR HANDLING PATTERNS
+
+### **Constitutional Retry Pattern:**
+
+```javascript
+// ✅ APPROVED: Simple retry with exponential backoff
+async function withRetry(operation, maxAttempts = 3, baseDelay = 1000) {
+  let lastError;
+  
+  for (let attempt = 1; attempt <= maxAttempts; attempt++) {
+    try {
+      return await operation();
+    } catch (error) {
+      lastError = error;
+      
+      // Don't retry on permanent errors
+      if (isPermanentError(error)) {
+        throw error;
+      }
+      
+      // Exit if last attempt
+      if (attempt === maxAttempts) {
+        break;
+      }
+      
+      // Exponential backoff with jitter
+      const delay = Math.min(baseDelay * Math.pow(2, attempt - 1), 10000);
+      const jitter = Math.random() * 0.1 * delay;
+      await new Promise(resolve => setTimeout(resolve, delay + jitter));
+    }
+  }
+  
+  throw new Error(`Operation failed after ${maxAttempts} attempts: ${lastError.message}`);
+}
+
+// Helper function to identify permanent errors
+function isPermanentError(error) {
+  const permanentStatusCodes = [400, 401, 403, 404, 422, 429];
+  return permanentStatusCodes.includes(error.status) || 
+         error.code === 'ENOTFOUND' ||
+         error.code === 'ECONNREFUSED';
+}
+```
+
+### **OpenAI API Error Handling:**
+
+```javascript
+// ✅ APPROVED: OpenAI-specific error handling
+class OpenAIErrorHandler {
+  async handleOpenAIRequest(requestFn) {
+    return withRetry(async () => {
+      try {
+        return await requestFn();
+      } catch (error) {
+        // Transform OpenAI errors to standard format
+        if (error.response) {
+          const openaiError = new Error(error.response.data?.error?.message || 'OpenAI API error');
+          openaiError.status = error.response.status;
+          openaiError.code = error.response.data?.error?.code;
+          openaiError.type = 'OPENAI_API_ERROR';
+          throw openaiError;
+        }
+        
+        // Network errors
+        if (error.code === 'ECONNRESET' || error.code === 'ETIMEDOUT') {
+          const networkError = new Error('Network error connecting to OpenAI');
+          networkError.status = 503;
+          networkError.type = 'NETWORK_ERROR';
+          throw networkError;
+        }
+        
+        throw error;
+      }
+    }, 3, 2000);
+  }
+}
+```
+
+### **Database Error Handling:**
+
+```javascript
+// ✅ APPROVED: PostgreSQL error handling
+class DatabaseErrorHandler {
+  async handleDatabaseOperation(operation) {
+    return withRetry(async () => {
+      try {
+        return await operation();
+      } catch (error) {
+        // PostgreSQL-specific error handling
+        if (error.code === '23505') {
+          // Unique constraint violation
+          const duplicateError = new Error('Duplicate record detected');
+          duplicateError.status = 409;
+          duplicateError.type = 'DUPLICATE_ERROR';
+          throw duplicateError;
+        }
+        
+        if (error.code === '23503') {
+          // Foreign key constraint violation
+          const foreignKeyError = new Error('Referenced record not found');
+          foreignKeyError.status = 404;
+          foreignKeyError.type = 'FOREIGN_KEY_ERROR';
+          throw foreignKeyError;
+        }
+        
+        if (error.code === '23502') {
+          // Not null constraint violation
+          const notNullError = new Error('Required field is missing');
+          notNullError.status = 400;
+          notNullError.type = 'VALIDATION_ERROR';
+          throw notNullError;
+        }
+        
+        // Connection errors (retryable)
+        if (error.code === 'ECONNRESET' || error.code === 'ECONNREFUSED') {
+          const connectionError = new Error('Database connection error');
+          connectionError.status = 503;
+          connectionError.type = 'DATABASE_CONNECTION_ERROR';
+          throw connectionError;
+        }
+        
+        // Generic database error
+        const dbError = new Error('Database operation failed');
+        dbError.status = 500;
+        dbError.type = 'DATABASE_ERROR';
+        dbError.originalError = error;
+        throw dbError;
+      }
+    }, 2, 1000);
+  }
+}
+```
+
+### **OAuth2 Error Handling:**
+
+```javascript
+// ✅ APPROVED: OAuth2 error handling
+class OAuth2ErrorHandler {
+  handleAuthorizationError(error) {
+    const errorMap = {
+      'invalid_request': {
+        status: 400,
+        message: 'Invalid authorization request',
+        redirect: true
+      },
+      'unauthorized_client': {
+        status: 401,
+        message: 'Client not authorized',
+        redirect: true
+      },
+      'access_denied': {
+        status: 403,
+        message: 'Access denied by user',
+        redirect: true
+      },
+      'unsupported_response_type': {
+        status: 400,
+        message: 'Unsupported response type',
+        redirect: true
+      },
+      'invalid_scope': {
+        status: 400,
+        message: 'Invalid scope requested',
+        redirect: true
+      },
+      'server_error': {
+        status: 500,
+        message: 'Authorization server error',
+        redirect: true
+      },
+      'temporarily_unavailable': {
+        status: 503,
+        message: 'Authorization server temporarily unavailable',
+        redirect: true
+      }
+    };
+
+    const errorInfo = errorMap[error.code] || {
+      status: 500,
+      message: 'Unknown authorization error',
+      redirect: true
+    };
+
+    return {
+      error: error.code,
+      error_description: errorInfo.message,
+      status: errorInfo.status,
+      shouldRedirect: errorInfo.redirect
+    };
+  }
+
+  handleTokenError(error) {
+    const errorMap = {
+      'invalid_request': {
+        status: 400,
+        message: 'Invalid token request'
+      },
+      'invalid_client': {
+        status: 401,
+        message: 'Invalid client credentials'
+      },
+      'invalid_grant': {
+        status: 400,
+        message: 'Invalid authorization grant'
+      },
+      'unauthorized_client': {
+        status: 401,
+        message: 'Client not authorized for this grant type'
+      },
+      'unsupported_grant_type': {
+        status: 400,
+        message: 'Unsupported grant type'
+      },
+      'invalid_scope': {
+        status: 400,
+        message: 'Invalid scope'
+      }
+    };
+
+    const errorInfo = errorMap[error.code] || {
+      status: 500,
+      message: 'Unknown token error'
+    };
+
+    return {
+      error: error.code,
+      error_description: errorInfo.message,
+      status: errorInfo.status
+    };
+  }
+}
+```
+
+## 🎯 STANDARD ERROR CODES
+
+### **HTTP Status Codes:**
+
+```javascript
+// ✅ APPROVED: Standard HTTP status codes
+const HTTP_STATUS = {
+  // Success
+  OK: 200,
+  CREATED: 201,
+  ACCEPTED: 202,
+  NO_CONTENT: 204,
+  
+  // Client Errors
+  BAD_REQUEST: 400,
+  UNAUTHORIZED: 401,
+  FORBIDDEN: 403,
+  NOT_FOUND: 404,
+  METHOD_NOT_ALLOWED: 405,
+  CONFLICT: 409,
+  UNPROCESSABLE_ENTITY: 422,
+  TOO_MANY_REQUESTS: 429,
+  
+  // Server Errors
+  INTERNAL_SERVER_ERROR: 500,
+  NOT_IMPLEMENTED: 501,
+  BAD_GATEWAY: 502,
+  SERVICE_UNAVAILABLE: 503,
+  GATEWAY_TIMEOUT: 504
+};
+```
+
+### **Application Error Types:**
+
+```javascript
+// ✅ APPROVED: Application-specific error types
+const ERROR_TYPES = {
+  VALIDATION_ERROR: 'VALIDATION_ERROR',
+  AUTHENTICATION_ERROR: 'AUTHENTICATION_ERROR',
+  AUTHORIZATION_ERROR: 'AUTHORIZATION_ERROR',
+  RATE_LIMIT_ERROR: 'RATE_LIMIT_ERROR',
+  OPENAI_API_ERROR: 'OPENAI_API_ERROR',
+  DATABASE_ERROR: 'DATABASE_ERROR',
+  NETWORK_ERROR: 'NETWORK_ERROR',
+  CONFIGURATION_ERROR: 'CONFIGURATION_ERROR',
+  BUSINESS_LOGIC_ERROR: 'BUSINESS_LOGIC_ERROR'
+};
+```
+
+## 🛡️ GLOBAL ERROR HANDLER
+
+### **Express.js Error Middleware:**
+
+```javascript
+// ✅ APPROVED: Global error handling middleware
+function globalErrorHandler(error, req, res, next) {
+  // Log error with context
+  console.error('Global Error Handler:', {
+    error: {
+      message: error.message,
+      stack: error.stack,
+      type: error.type,
+      code: error.code,
+      status: error.status
+    },
+    request: {
+      method: req.method,
+      url: req.url,
+      headers: req.headers,
+      body: req.body,
+      user: req.user?.user_id,
+      sessionId: req.session?.session_id,
+      ip: req.ip,
+      userAgent: req.get('User-Agent')
+    },
+    timestamp: new Date().toISOString()
+  });
+
+  // Log to database for analytics
+  logErrorToDatabase(error, req).catch(console.error);
+
+  // Determine response
+  const status = error.status || 500;
+  const response = {
+    error: {
+      type: error.type || 'UNKNOWN_ERROR',
+      message: getPublicErrorMessage(error),
+      code: error.code,
+      requestId: req.id,
+      timestamp: new Date().toISOString()
+    }
+  };
+
+  // Add debug info in development
+  if (process.env.NODE_ENV === 'development') {
+    response.error.stack = error.stack;
+    response.error.originalError = error.originalError;
+  }
+
+  res.status(status).json(response);
+}
+
+// Helper function to get public error messages
+function getPublicErrorMessage(error) {
+  const publicMessages = {
+    'VALIDATION_ERROR': 'Invalid input data',
+    'AUTHENTICATION_ERROR': 'Authentication failed',
+    'AUTHORIZATION_ERROR': 'Access denied',
+    'RATE_LIMIT_ERROR': 'Rate limit exceeded',
+    'OPENAI_API_ERROR': 'AI service temporarily unavailable',
+    'DATABASE_ERROR': 'Data operation failed',
+    'NETWORK_ERROR': 'Network connection error',
+    'CONFIGURATION_ERROR': 'Service configuration error',
+    'BUSINESS_LOGIC_ERROR': 'Business rule violation'
+  };
+
+  return publicMessages[error.type] || 'An unexpected error occurred';
+}
+```
+
+### **Database Error Logging:**
+
+```javascript
+// ✅ APPROVED: Error logging to PostgreSQL
+async function logErrorToDatabase(error, req) {
+  try {
+    const query = `
+      INSERT INTO error_logs (
+        error_type, error_message, error_stack, error_code,
+        request_method, request_url, request_headers, request_body,
+        user_id, session_id, ip_address, user_agent,
+        created_at
+      ) VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10, $11, $12, $13)
+    `;
+
+    await pool.query(query, [
+      error.type || 'UNKNOWN_ERROR',
+      error.message,
+      error.stack,
+      error.code,
+      req.method,
+      req.url,
+      JSON.stringify(req.headers),
+      JSON.stringify(req.body),
+      req.user?.user_id,
+      req.session?.session_id,
+      req.ip,
+      req.get('User-Agent'),
+      new Date()
+    ]);
+  } catch (loggingError) {
+    console.error('Failed to log error to database:', loggingError);
+  }
+}
+```
+
+## 🔍 ERROR MONITORING
+
+### **Health Check Error Handling:**
+
+```javascript
+// ✅ APPROVED: Health check with error details
+app.get('/health', async (req, res) => {
+  const health = {
+    status: 'healthy',
+    timestamp: new Date().toISOString(),
+    checks: {}
+  };
+
+  try {
+    // Database health check
+    const dbStart = Date.now();
+    await pool.query('SELECT 1');
+    health.checks.database = {
+      status: 'healthy',
+      responseTime: Date.now() - dbStart
+    };
+
+    // OpenAI health check
+    const openaiStart = Date.now();
+    await new OpenAI({ apiKey: process.env.OPENAI_API_KEY }).models.list();
+    health.checks.openai = {
+      status: 'healthy',
+      responseTime: Date.now() - openaiStart
+    };
+
+    res.json(health);
+  } catch (error) {
+    health.status = 'unhealthy';
+    health.error = {
+      type: error.type || 'HEALTH_CHECK_ERROR',
+      message: error.message,
+      component: error.component || 'unknown'
+    };
+    
+    res.status(503).json(health);
+  }
+});
+```
+
+### **Error Metrics Collection:**
+
+```javascript
+// ✅ APPROVED: Simple error metrics
+let errorMetrics = {
+  totalErrors: 0,
+  errorsByType: {},
+  errorsByStatus: {},
+  recentErrors: []
+};
+
+function collectErrorMetrics(error) {
+  errorMetrics.totalErrors++;
+  
+  // By type
+  const errorType = error.type || 'UNKNOWN_ERROR';
+  errorMetrics.errorsByType[errorType] = (errorMetrics.errorsByType[errorType] || 0) + 1;
+  
+  // By status
+  const status = error.status || 500;
+  errorMetrics.errorsByStatus[status] = (errorMetrics.errorsByStatus[status] || 0) + 1;
+  
+  // Recent errors (keep last 100)
+  errorMetrics.recentErrors.unshift({
+    type: errorType,
+    message: error.message,
+    timestamp: new Date().toISOString()
+  });
+  
+  if (errorMetrics.recentErrors.length > 100) {
+    errorMetrics.recentErrors.pop();
+  }
+}
+
+// Metrics endpoint
+app.get('/metrics/errors', (req, res) => {
+  res.json(errorMetrics);
+});
+```
+
+## 🎯 CUSTOM ERROR CLASSES
+
+### **Application-Specific Errors:**
+
+```javascript
+// ✅ APPROVED: Custom error classes
+class ValidationError extends Error {
+  constructor(message, field = null) {
+    super(message);
+    this.name = 'ValidationError';
+    this.type = 'VALIDATION_ERROR';
+    this.status = 400;
+    this.field = field;
+  }
+}
+
+class AuthenticationError extends Error {
+  constructor(message = 'Authentication failed') {
+    super(message);
+    this.name = 'AuthenticationError';
+    this.type = 'AUTHENTICATION_ERROR';
+    this.status = 401;
+  }
+}
+
+class AuthorizationError extends Error {
+  constructor(message = 'Access denied') {
+    super(message);
+    this.name = 'AuthorizationError';
+    this.type = 'AUTHORIZATION_ERROR';
+    this.status = 403;
+  }
+}
+
+class RateLimitError extends Error {
+  constructor(message = 'Rate limit exceeded', resetTime = null) {
+    super(message);
+    this.name = 'RateLimitError';
+    this.type = 'RATE_LIMIT_ERROR';
+    this.status = 429;
+    this.resetTime = resetTime;
+  }
+}
+
+class OpenAIError extends Error {
+  constructor(message, openaiCode = null) {
+    super(message);
+    this.name = 'OpenAIError';
+    this.type = 'OPENAI_API_ERROR';
+    this.status = 503;
+    this.openaiCode = openaiCode;
+  }
+}
+```
+
+## 🔧 IMPLEMENTATION EXAMPLES
+
+### **API Endpoint with Error Handling:**
+
+```javascript
+// ✅ APPROVED: Complete endpoint with error handling
+app.post('/api/v1/generate', authenticate, async (req, res, next) => {
+  try {
+    const { question } = req.body;
+    
+    // Validation
+    if (!question || typeof question !== 'string') {
+      throw new ValidationError('Question is required and must be a string', 'question');
+    }
+    
+    if (question.length > 1000) {
+      throw new ValidationError('Question is too long (max 1000 characters)', 'question');
+    }
+    
+    // Rate limiting
+    const rateCheck = await rateLimiter.checkRateLimit(req.user.user_id, req.user.tier);
+    if (!rateCheck.allowed) {
+      throw new RateLimitError('Rate limit exceeded', rateCheck.resetTime);
+    }
+    
+    // Generate response with error handling
+    const result = await new OpenAIErrorHandler().handleOpenAIRequest(async () => {
+      return await twoPassGenerator.generateResponse(question, req.user.user_id);
+    });
+    
+    // Update session with error handling
+    await new DatabaseErrorHandler().handleDatabaseOperation(async () => {
+      await sessionManager.updateSessionActivity(
+        req.session.session_id,
+        1,
+        result.tokenUsage.firstPass.total_tokens + result.tokenUsage.secondPass.total_tokens
+      );
+    });
+    
+    res.json({
+      response: result.response,
+      metadata: {
+        cost: result.totalCost,
+        tokenUsage: result.tokenUsage,
+        rateLimitRemaining: rateCheck.remaining
+      }
+    });
+    
+  } catch (error) {
+    next(error);
+  }
+});
+```
+
+This Error Handling Reference provides comprehensive, constitutional error handling patterns that avoid all forbidden technologies while ensuring robust, production-ready error management for the UYSP AI Coach Platform.

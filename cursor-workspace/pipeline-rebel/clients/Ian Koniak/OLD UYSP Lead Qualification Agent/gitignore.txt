@@ -1,0 +1,53 @@
+.gitignore
+# UYSP .gitignore
+
+# Node.js
+node_modules/
+npm-debug.log
+yarn-error.log
+
+# n8n specific
+n8n_data/
+.credentials/
+
+# Logs
+logs/
+*.log
+
+# Environment variables
+.env
+.env.local
+.env.development
+.env.test
+.env.production
+
+# Temporary files
+tmp/
+temp/
+
+# Build outputs
+dist/
+build/
+
+# OS files
+.DS_Store
+Thumbs.db
+
+# Editor files
+.vscode/
+.idea/
+*.swp
+*.swo
+
+# MCP server configs (if sensitive)
+mcp-config.json
+
+# Test artifacts
+coverage/
+test-reports/
+
+# Airtable backups
+airtable-backup-*.json
+
+# Cursor specific
+.cursor/

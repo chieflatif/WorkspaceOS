@@ -1,0 +1,776 @@
+# User Management & Analytics Guide
+
+**Supreme Authority**: Master Clean Specification  
+**Implementation Authority**: Architecture Overview & Decisions  
+**Foundation Reference**: Database Schema Reference, System Overview, API Specification OpenAPI
+
+## 🎯 USER LIFECYCLE MANAGEMENT
+
+This guide provides comprehensive user management and analytics capabilities for the UYSP AI Coach Platform. All user operations follow constitutional requirements and leverage PostgreSQL for complete user journey tracking and analytics.
+
+### **Core Management Principles:**
+- **Complete User Journey Tracking**: Every interaction logged and analyzed
+- **Tier-Based Management**: Bronze, Silver, Gold, Platinum tier optimization
+- **Constitutional Data Storage**: All user data in PostgreSQL with JSONB
+- **Real-Time Analytics**: Live user behavior and performance insights
+- **Privacy Compliance**: Secure user data handling and management
+
+## 🚫 FORBIDDEN USER MANAGEMENT TECHNOLOGIES
+
+**NEVER USE**:
+- ❌ **External Analytics Services** (Google Analytics, Mixpanel, Amplitude)
+- ❌ **Redis User Sessions** (use PostgreSQL session tracking only)
+- ❌ **Third-Party CRM Systems** (use PostgreSQL user management)
+- ❌ **External User Tracking** (cookies, browser fingerprinting beyond OAuth)
+- ❌ **Message Queue User Events** (use direct PostgreSQL logging)
+- ❌ **Microservice User Services** (monolithic user management only)
+
+## ✅ APPROVED USER MANAGEMENT ARCHITECTURE
+
+### **Constitutional User Management Stack:**
+
+```javascript
+// ✅ APPROVED: Complete user management system
+const userManagementConfig = {
+  data_storage: {
+    primary: 'PostgreSQL users table',
+    sessions: 'PostgreSQL oauth_sessions table',
+    analytics: 'PostgreSQL usage_logs table',
+    preferences: 'JSONB in users.metadata'
+  },
+  
+  tier_management: {
+    tiers: ['bronze', 'silver', 'gold', 'platinum'],
+    limits: {
+      bronze: { requests_per_hour: 10, max_tokens: 50000 },
+      silver: { requests_per_hour: 30, max_tokens: 150000 },
+      gold: { requests_per_hour: 60, max_tokens: 300000 },
+      platinum: { requests_per_hour: 120, max_tokens: 600000 }
+    }
+  },
+  
+  analytics_tracking: {
+    session_tracking: 'Complete OAuth session analytics',
+    usage_tracking: 'Every API request logged',
+    cost_tracking: 'Token usage and cost per request',
+    performance_tracking: 'Response times and success rates'
+  }
+};
+```
+
+## 👥 USER LIFECYCLE OPERATIONS
+
+### **User Creation and Onboarding:**
+
+```javascript
+// ✅ APPROVED: Complete user creation workflow
+class UserManager {
+  async createUser(userData) {
+    const userCreation = await pool.query(`
+      INSERT INTO users (
+        email, password_hash, tier, kajabi_customer_id, 
+        name, company, metadata
+      ) VALUES ($1, $2, $3, $4, $5, $6, $7)
+      RETURNING user_id, email, tier, created_at
+    `, [
+      userData.email,
+      userData.password_hash,
+      userData.tier || 'bronze',
+      userData.kajabi_customer_id,
+      userData.name,
+      userData.company,
+      JSON.stringify(userData.metadata || {})
+    ]);
+
+    const user = userCreation.rows[0];
+
+    // Create OAuth client for Custom GPT
+    const oauthClient = await this.createOAuthClient(user.user_id, userData.name);
+
+    // Log user creation
+    await this.logUserEvent(user.user_id, 'USER_CREATED', {
+      tier: user.tier,
+      source: userData.source || 'kajabi'
+    });
+
+    // Trigger onboarding workflow via n8n
+    await this.triggerOnboarding(user, oauthClient);
+
+    return { user, oauthClient };
+  }
+
+  async createOAuthClient(userId, userName) {
+    const clientData = {
+      client_id: crypto.randomUUID(),
+      client_secret: crypto.randomBytes(32).toString('hex'),
+      client_name: `Custom GPT for ${userName}`,
+      redirect_uris: ['https://chatgpt.com/aip/oauth/callback']
+    };
+
+    await pool.query(`
+      INSERT INTO oauth_clients (
+        client_id, client_secret, client_name, redirect_uris, created_by
+      ) VALUES ($1, $2, $3, $4, $5)
+    `, [
+      clientData.client_id,
+      clientData.client_secret,
+      clientData.client_name,
+      JSON.stringify(clientData.redirect_uris),
+      userId
+    ]);
+
+    return clientData;
+  }
+
+  async triggerOnboarding(user, oauthClient) {
+    // Send welcome email via n8n
+    await fetch(process.env.N8N_ONBOARDING_WEBHOOK, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({
+        user,
+        oauthClient,
+        action: 'send_welcome_email'
+      })
+    });
+  }
+}
+```
+
+### **User Profile Management:**
+
+```javascript
+// ✅ APPROVED: User profile operations
+class UserProfileManager {
+  async getUserProfile(userId) {
+    const profile = await pool.query(`
+      SELECT 
+        u.user_id, u.email, u.tier, u.name, u.company,
+        u.created_at, u.last_login, u.is_active, u.metadata,
+        COUNT(s.session_id) as total_sessions,
+        SUM(s.request_count) as total_requests,
+        SUM(s.total_tokens) as total_tokens
+      FROM users u
+      LEFT JOIN oauth_sessions s ON u.user_id = s.user_id
+      WHERE u.user_id = $1
+      GROUP BY u.user_id
+    `, [userId]);
+
+    if (profile.rows.length === 0) {
+      throw new Error('User not found');
+    }
+
+    const user = profile.rows[0];
+    
+    // Get recent activity
+    const recentActivity = await pool.query(`
+      SELECT 
+        endpoint, method, created_at, response_status,
+        tokens_used, cost_usd, response_time_ms
+      FROM usage_logs
+      WHERE user_id = $1
+      ORDER BY created_at DESC
+      LIMIT 20
+    `, [userId]);
+
+    // Get tier usage statistics
+    const tierUsage = await this.getTierUsage(userId);
+
+    return {
+      profile: user,
+      recentActivity: recentActivity.rows,
+      tierUsage
+    };
+  }
+
+  async updateUserProfile(userId, updates) {
+    const allowedUpdates = ['name', 'company', 'metadata'];
+    const updateFields = [];
+    const values = [];
+    let paramIndex = 1;
+
+    for (const [field, value] of Object.entries(updates)) {
+      if (allowedUpdates.includes(field)) {
+        updateFields.push(`${field} = $${paramIndex}`);
+        values.push(field === 'metadata' ? JSON.stringify(value) : value);
+        paramIndex++;
+      }
+    }
+
+    if (updateFields.length === 0) {
+      throw new Error('No valid fields to update');
+    }
+
+    updateFields.push(`updated_at = CURRENT_TIMESTAMP`);
+    values.push(userId);
+
+    const result = await pool.query(`
+      UPDATE users 
+      SET ${updateFields.join(', ')}
+      WHERE user_id = $${paramIndex}
+      RETURNING user_id, name, company, metadata, updated_at
+    `, values);
+
+    // Log profile update
+    await this.logUserEvent(userId, 'PROFILE_UPDATED', { updates });
+
+    return result.rows[0];
+  }
+
+  async getTierUsage(userId) {
+    const usage = await pool.query(`
+      SELECT 
+        u.tier,
+        COUNT(rl.request_count) as current_hour_requests,
+        SUM(ul.tokens_used) as tokens_this_month,
+        AVG(ul.response_time_ms) as avg_response_time
+      FROM users u
+      LEFT JOIN rate_limit_buckets rl ON u.user_id = rl.user_id 
+        AND rl.window_start = date_trunc('hour', NOW())
+      LEFT JOIN usage_logs ul ON u.user_id = ul.user_id
+        AND ul.created_at > date_trunc('month', NOW())
+      WHERE u.user_id = $1
+      GROUP BY u.tier
+    `, [userId]);
+
+    const tierLimits = {
+      bronze: { requests_per_hour: 10, max_tokens: 50000 },
+      silver: { requests_per_hour: 30, max_tokens: 150000 },
+      gold: { requests_per_hour: 60, max_tokens: 300000 },
+      platinum: { requests_per_hour: 120, max_tokens: 600000 }
+    };
+
+    const userUsage = usage.rows[0];
+    const limits = tierLimits[userUsage?.tier] || tierLimits.bronze;
+
+    return {
+      tier: userUsage?.tier,
+      usage: {
+        requests_this_hour: userUsage?.current_hour_requests || 0,
+        requests_remaining: limits.requests_per_hour - (userUsage?.current_hour_requests || 0),
+        tokens_this_month: userUsage?.tokens_this_month || 0,
+        tokens_remaining: limits.max_tokens - (userUsage?.tokens_this_month || 0),
+        avg_response_time: userUsage?.avg_response_time || 0
+      },
+      limits
+    };
+  }
+}
+```
+
+### **Tier Management System:**
+
+```javascript
+// ✅ APPROVED: Constitutional tier management
+class TierManager {
+  async upgradeTier(userId, newTier, reason) {
+    const validTiers = ['bronze', 'silver', 'gold', 'platinum'];
+    if (!validTiers.includes(newTier)) {
+      throw new Error('Invalid tier');
+    }
+
+    const currentUser = await pool.query(`
+      SELECT tier FROM users WHERE user_id = $1
+    `, [userId]);
+
+    if (currentUser.rows.length === 0) {
+      throw new Error('User not found');
+    }
+
+    const oldTier = currentUser.rows[0].tier;
+
+    // Update user tier
+    await pool.query(`
+      UPDATE users 
+      SET tier = $1, updated_at = CURRENT_TIMESTAMP
+      WHERE user_id = $2
+    `, [newTier, userId]);
+
+    // Log tier change
+    await this.logUserEvent(userId, 'TIER_UPGRADED', {
+      oldTier,
+      newTier,
+      reason
+    });
+
+    // Reset rate limiting for new tier
+    await pool.query(`
+      DELETE FROM rate_limit_buckets WHERE user_id = $1
+    `, [userId]);
+
+    // Send tier upgrade notification via n8n
+    await this.notifyTierUpgrade(userId, oldTier, newTier);
+
+    return { oldTier, newTier, upgradedAt: new Date() };
+  }
+
+  async recommendTierUpgrade(userId) {
+    // Analyze usage patterns for tier recommendations
+    const usage = await pool.query(`
+      SELECT 
+        COUNT(*) as total_requests,
+        AVG(tokens_used) as avg_tokens,
+        COUNT(*) FILTER (WHERE response_status = 429) as rate_limited_requests,
+        DATE_TRUNC('week', created_at) as week
+      FROM usage_logs
+      WHERE user_id = $1
+        AND created_at > NOW() - INTERVAL '4 weeks'
+      GROUP BY DATE_TRUNC('week', created_at)
+      ORDER BY week DESC
+    `, [userId]);
+
+    const user = await pool.query(`
+      SELECT tier FROM users WHERE user_id = $1
+    `, [userId]);
+
+    const currentTier = user.rows[0]?.tier;
+    const tierLimits = {
+      bronze: 10, silver: 30, gold: 60, platinum: 120
+    };
+
+    // Calculate average weekly usage
+    const avgWeeklyRequests = usage.rows.length > 0 
+      ? usage.rows.reduce((sum, week) => sum + parseInt(week.total_requests), 0) / usage.rows.length
+      : 0;
+
+    const avgHourlyRequests = avgWeeklyRequests / (7 * 24);
+    const rateLimitedPercentage = usage.rows.length > 0
+      ? usage.rows.reduce((sum, week) => sum + parseInt(week.rate_limited_requests), 0) / 
+        usage.rows.reduce((sum, week) => sum + parseInt(week.total_requests), 0)
+      : 0;
+
+    let recommendedTier = currentTier;
+    let reasoning = [];
+
+    if (avgHourlyRequests > tierLimits[currentTier] * 0.8) {
+      // Using 80% of current tier limit
+      const nextTiers = { bronze: 'silver', silver: 'gold', gold: 'platinum' };
+      recommendedTier = nextTiers[currentTier] || 'platinum';
+      reasoning.push('High usage approaching tier limits');
+    }
+
+    if (rateLimitedPercentage > 0.1) {
+      // More than 10% rate limited
+      const nextTiers = { bronze: 'silver', silver: 'gold', gold: 'platinum' };
+      recommendedTier = nextTiers[currentTier] || 'platinum';
+      reasoning.push('Frequent rate limiting detected');
+    }
+
+    return {
+      currentTier,
+      recommendedTier,
+      shouldUpgrade: recommendedTier !== currentTier,
+      reasoning,
+      usage: {
+        avgHourlyRequests: Math.round(avgHourlyRequests * 100) / 100,
+        rateLimitedPercentage: Math.round(rateLimitedPercentage * 10000) / 100
+      }
+    };
+  }
+
+  async notifyTierUpgrade(userId, oldTier, newTier) {
+    await fetch(process.env.N8N_TIER_UPGRADE_WEBHOOK, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({
+        userId,
+        oldTier,
+        newTier,
+        timestamp: new Date()
+      })
+    });
+  }
+}
+```
+
+## 📊 USER ANALYTICS SYSTEM
+
+### **Real-Time User Analytics:**
+
+```javascript
+// ✅ APPROVED: Constitutional user analytics
+class UserAnalytics {
+  async getUserEngagementMetrics(timeframe = '30 days') {
+    const metrics = await pool.query(`
+      SELECT 
+        DATE(created_at) as date,
+        COUNT(DISTINCT user_id) as daily_active_users,
+        COUNT(*) as total_requests,
+        SUM(tokens_used) as total_tokens,
+        SUM(cost_usd) as total_cost,
+        AVG(response_time_ms) as avg_response_time,
+        COUNT(*) FILTER (WHERE response_status >= 400) as error_requests
+      FROM usage_logs
+      WHERE created_at > NOW() - INTERVAL '${timeframe}'
+      GROUP BY DATE(created_at)
+      ORDER BY date DESC
+    `);
+
+    return metrics.rows;
+  }
+
+  async getTierDistribution() {
+    const distribution = await pool.query(`
+      SELECT 
+        tier,
+        COUNT(*) as user_count,
+        COUNT(*) FILTER (WHERE last_login > NOW() - INTERVAL '7 days') as active_users,
+        COUNT(*) FILTER (WHERE last_login > NOW() - INTERVAL '30 days') as monthly_active_users,
+        AVG(EXTRACT(EPOCH FROM (NOW() - created_at))/86400) as avg_days_since_signup
+      FROM users
+      WHERE is_active = true
+      GROUP BY tier
+      ORDER BY 
+        CASE tier 
+          WHEN 'bronze' THEN 1 
+          WHEN 'silver' THEN 2 
+          WHEN 'gold' THEN 3 
+          WHEN 'platinum' THEN 4 
+        END
+    `);
+
+    return distribution.rows;
+  }
+
+  async getUserRetentionAnalysis() {
+    const retention = await pool.query(`
+      WITH user_cohorts AS (
+        SELECT 
+          user_id,
+          DATE_TRUNC('month', created_at) as cohort_month,
+          created_at
+        FROM users
+        WHERE created_at > NOW() - INTERVAL '12 months'
+      ),
+      user_activities AS (
+        SELECT 
+          ul.user_id,
+          DATE_TRUNC('month', ul.created_at) as activity_month
+        FROM usage_logs ul
+        JOIN user_cohorts uc ON ul.user_id = uc.user_id
+        WHERE ul.created_at > NOW() - INTERVAL '12 months'
+        GROUP BY ul.user_id, DATE_TRUNC('month', ul.created_at)
+      )
+      SELECT 
+        uc.cohort_month,
+        COUNT(DISTINCT uc.user_id) as cohort_size,
+        COUNT(DISTINCT ua.user_id) FILTER (WHERE ua.activity_month = uc.cohort_month) as month_0,
+        COUNT(DISTINCT ua.user_id) FILTER (WHERE ua.activity_month = uc.cohort_month + INTERVAL '1 month') as month_1,
+        COUNT(DISTINCT ua.user_id) FILTER (WHERE ua.activity_month = uc.cohort_month + INTERVAL '2 months') as month_2,
+        COUNT(DISTINCT ua.user_id) FILTER (WHERE ua.activity_month = uc.cohort_month + INTERVAL '3 months') as month_3
+      FROM user_cohorts uc
+      LEFT JOIN user_activities ua ON uc.user_id = ua.user_id
+      GROUP BY uc.cohort_month
+      ORDER BY uc.cohort_month DESC
+    `);
+
+    return retention.rows;
+  }
+
+  async getUsagePatterns() {
+    const patterns = await pool.query(`
+      SELECT 
+        EXTRACT(HOUR FROM created_at) as hour_of_day,
+        EXTRACT(DOW FROM created_at) as day_of_week,
+        COUNT(*) as request_count,
+        AVG(response_time_ms) as avg_response_time,
+        COUNT(DISTINCT user_id) as unique_users
+      FROM usage_logs
+      WHERE created_at > NOW() - INTERVAL '30 days'
+      GROUP BY 
+        EXTRACT(HOUR FROM created_at),
+        EXTRACT(DOW FROM created_at)
+      ORDER BY day_of_week, hour_of_day
+    `);
+
+    return patterns.rows;
+  }
+
+  async getContentPerformanceByUser() {
+    const performance = await pool.query(`
+      SELECT 
+        cm.content_type,
+        cm.topic,
+        COUNT(ul.log_id) as usage_count,
+        COUNT(DISTINCT ul.user_id) as unique_users,
+        AVG(ul.response_time_ms) as avg_response_time,
+        AVG(ul.tokens_used) as avg_tokens
+      FROM content_modules cm
+      LEFT JOIN usage_logs ul ON ul.metadata->>'content_modules_used' LIKE '%' || cm.module_id::text || '%'
+      WHERE cm.is_active = true
+        AND ul.created_at > NOW() - INTERVAL '30 days'
+      GROUP BY cm.content_type, cm.topic
+      ORDER BY usage_count DESC
+    `);
+
+    return performance.rows;
+  }
+}
+```
+
+### **User Behavior Analytics:**
+
+```javascript
+// ✅ APPROVED: User behavior tracking and analysis
+class UserBehaviorAnalytics {
+  async trackUserSession(userId, sessionData) {
+    await pool.query(`
+      INSERT INTO user_sessions (
+        user_id, session_start, ip_address, user_agent, 
+        referrer, initial_action, metadata
+      ) VALUES ($1, $2, $3, $4, $5, $6, $7)
+    `, [
+      userId,
+      sessionData.start,
+      sessionData.ip,
+      sessionData.userAgent,
+      sessionData.referrer,
+      sessionData.initialAction,
+      JSON.stringify(sessionData.metadata || {})
+    ]);
+  }
+
+  async analyzeUserJourney(userId) {
+    const journey = await pool.query(`
+      SELECT 
+        endpoint,
+        method,
+        response_status,
+        response_time_ms,
+        tokens_used,
+        cost_usd,
+        created_at,
+        metadata
+      FROM usage_logs
+      WHERE user_id = $1
+      ORDER BY created_at ASC
+      LIMIT 100
+    `, [userId]);
+
+    // Analyze patterns
+    const analysis = {
+      totalRequests: journey.rows.length,
+      avgResponseTime: journey.rows.reduce((sum, req) => sum + req.response_time_ms, 0) / journey.rows.length,
+      totalCost: journey.rows.reduce((sum, req) => sum + parseFloat(req.cost_usd || 0), 0),
+      totalTokens: journey.rows.reduce((sum, req) => sum + parseInt(req.tokens_used || 0), 0),
+      errorRate: journey.rows.filter(req => req.response_status >= 400).length / journey.rows.length,
+      mostUsedEndpoints: this.getMostUsedEndpoints(journey.rows),
+      timePatterns: this.getTimePatterns(journey.rows)
+    };
+
+    return {
+      journey: journey.rows,
+      analysis
+    };
+  }
+
+  getMostUsedEndpoints(requests) {
+    const endpointCounts = requests.reduce((acc, req) => {
+      acc[req.endpoint] = (acc[req.endpoint] || 0) + 1;
+      return acc;
+    }, {});
+
+    return Object.entries(endpointCounts)
+      .sort(([,a], [,b]) => b - a)
+      .slice(0, 5)
+      .map(([endpoint, count]) => ({ endpoint, count }));
+  }
+
+  getTimePatterns(requests) {
+    const hourCounts = requests.reduce((acc, req) => {
+      const hour = new Date(req.created_at).getHours();
+      acc[hour] = (acc[hour] || 0) + 1;
+      return acc;
+    }, {});
+
+    return Object.entries(hourCounts)
+      .map(([hour, count]) => ({ hour: parseInt(hour), count }))
+      .sort((a, b) => a.hour - b.hour);
+  }
+}
+```
+
+## 📈 USER INSIGHTS & REPORTING
+
+### **Advanced User Insights:**
+
+```javascript
+// ✅ APPROVED: User insights generation
+class UserInsights {
+  async generateUserHealthScore(userId) {
+    const metrics = await pool.query(`
+      SELECT 
+        u.tier,
+        u.created_at,
+        u.last_login,
+        COUNT(ul.log_id) as total_requests,
+        AVG(ul.response_time_ms) as avg_response_time,
+        COUNT(ul.log_id) FILTER (WHERE ul.response_status >= 400) as error_requests,
+        COUNT(ul.log_id) FILTER (WHERE ul.response_status = 429) as rate_limited_requests,
+        SUM(ul.cost_usd) as total_cost,
+        COUNT(DISTINCT DATE(ul.created_at)) as active_days
+      FROM users u
+      LEFT JOIN usage_logs ul ON u.user_id = ul.user_id
+        AND ul.created_at > NOW() - INTERVAL '30 days'
+      WHERE u.user_id = $1
+      GROUP BY u.user_id, u.tier, u.created_at, u.last_login
+    `, [userId]);
+
+    const data = metrics.rows[0];
+    
+    // Calculate health score (0-100)
+    let healthScore = 100;
+    
+    // Engagement score (40% weight)
+    const daysSinceLastLogin = (Date.now() - new Date(data.last_login)) / (1000 * 60 * 60 * 24);
+    const engagementScore = Math.max(0, 40 - (daysSinceLastLogin * 2));
+    
+    // Performance score (30% weight)
+    const avgResponseTime = data.avg_response_time || 0;
+    const performanceScore = Math.max(0, 30 - Math.max(0, (avgResponseTime - 2000) / 100));
+    
+    // Reliability score (20% weight)
+    const errorRate = data.error_requests / Math.max(1, data.total_requests);
+    const reliabilityScore = Math.max(0, 20 - (errorRate * 100));
+    
+    // Usage efficiency score (10% weight)
+    const rateLimitRate = data.rate_limited_requests / Math.max(1, data.total_requests);
+    const efficiencyScore = Math.max(0, 10 - (rateLimitRate * 50));
+    
+    healthScore = engagementScore + performanceScore + reliabilityScore + efficiencyScore;
+    
+    return {
+      healthScore: Math.round(healthScore),
+      breakdown: {
+        engagement: Math.round(engagementScore),
+        performance: Math.round(performanceScore),
+        reliability: Math.round(reliabilityScore),
+        efficiency: Math.round(efficiencyScore)
+      },
+      metrics: data,
+      recommendations: this.generateRecommendations(healthScore, data)
+    };
+  }
+
+  generateRecommendations(healthScore, metrics) {
+    const recommendations = [];
+    
+    if (healthScore < 50) {
+      recommendations.push({
+        type: 'engagement',
+        priority: 'high',
+        message: 'User engagement is low. Consider reaching out with personalized content.',
+        action: 'send_engagement_email'
+      });
+    }
+    
+    if (metrics.avg_response_time > 3000) {
+      recommendations.push({
+        type: 'performance',
+        priority: 'medium',
+        message: 'User experiencing slow response times. Monitor system performance.',
+        action: 'optimize_performance'
+      });
+    }
+    
+    const errorRate = metrics.error_requests / Math.max(1, metrics.total_requests);
+    if (errorRate > 0.1) {
+      recommendations.push({
+        type: 'reliability',
+        priority: 'high',
+        message: 'High error rate detected. Check for technical issues.',
+        action: 'investigate_errors'
+      });
+    }
+    
+    return recommendations;
+  }
+}
+```
+
+### **User Management API Endpoints:**
+
+```javascript
+// ✅ APPROVED: User management API endpoints
+app.get('/api/v1/admin/users', authenticate, async (req, res) => {
+  try {
+    const { tier, status, limit = 50, offset = 0 } = req.query;
+    
+    let query = `
+      SELECT 
+        u.user_id, u.email, u.name, u.tier, u.created_at,
+        u.last_login, u.is_active,
+        COUNT(s.session_id) as total_sessions,
+        SUM(s.request_count) as total_requests
+      FROM users u
+      LEFT JOIN oauth_sessions s ON u.user_id = s.user_id
+      WHERE 1=1
+    `;
+    
+    const params = [];
+    let paramIndex = 1;
+    
+    if (tier) {
+      query += ` AND u.tier = $${paramIndex}`;
+      params.push(tier);
+      paramIndex++;
+    }
+    
+    if (status) {
+      query += ` AND u.is_active = $${paramIndex}`;
+      params.push(status === 'active');
+      paramIndex++;
+    }
+    
+    query += ` GROUP BY u.user_id ORDER BY u.created_at DESC LIMIT $${paramIndex} OFFSET $${paramIndex + 1}`;
+    params.push(parseInt(limit), parseInt(offset));
+    
+    const users = await pool.query(query, params);
+    
+    res.json({
+      users: users.rows,
+      pagination: {
+        limit: parseInt(limit),
+        offset: parseInt(offset),
+        total: users.rowCount
+      }
+    });
+  } catch (error) {
+    res.status(500).json({ error: 'Failed to fetch users' });
+  }
+});
+
+app.get('/api/v1/admin/analytics/overview', authenticate, async (req, res) => {
+  try {
+    const analytics = new UserAnalytics();
+    
+    const overview = {
+      engagement: await analytics.getUserEngagementMetrics(),
+      tiers: await analytics.getTierDistribution(),
+      retention: await analytics.getUserRetentionAnalysis(),
+      patterns: await analytics.getUsagePatterns(),
+      content: await analytics.getContentPerformanceByUser()
+    };
+    
+    res.json(overview);
+  } catch (error) {
+    res.status(500).json({ error: 'Failed to generate analytics overview' });
+  }
+});
+
+app.post('/api/v1/admin/users/:userId/tier-upgrade', authenticate, async (req, res) => {
+  try {
+    const { userId } = req.params;
+    const { newTier, reason } = req.body;
+    
+    const tierManager = new TierManager();
+    const result = await tierManager.upgradeTier(userId, newTier, reason);
+    
+    res.json(result);
+  } catch (error) {
+    res.status(400).json({ error: error.message });
+  }
+});
+```
+
+This User Management & Analytics Guide provides comprehensive user lifecycle management and analytics capabilities that maintain constitutional compliance while delivering deep insights into user behavior, engagement, and platform performance.

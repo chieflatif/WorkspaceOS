@@ -1,0 +1,551 @@
+# Quick Start Guide
+
+**Supreme Authority**: Master Clean Specification  
+**Implementation Authority**: Architecture Overview & Decisions  
+**Foundation Reference**: README Documentation Hub, API Specification OpenAPI, Development Implementation Guide
+
+## 🎯 QUICK START OVERVIEW
+
+This guide provides immediate access to common commands, API endpoints, and development workflows for the UYSP AI Coach Platform. All commands follow the constitutional framework established by the Phase 1 Foundation Documents.
+
+### **Platform Quick Facts:**
+- **Technology Stack**: Node.js + Express + PostgreSQL + OpenAI
+- **Deployment**: Replit production environment
+- **Authentication**: OAuth2 with comprehensive session tracking
+- **AI Generation**: Two-pass system (GPT-4o-mini + GPT-4o)
+- **Rate Limits**: Bronze (10/hr), Silver (30/hr), Gold (60/hr), Platinum (120/hr)
+
+## 🚀 DEVELOPMENT COMMANDS
+
+### **Project Setup:**
+
+```bash
+# Clone and initialize project
+git clone https://github.com/your-repo/uysp-ai-coach-platform.git
+cd uysp-ai-coach-platform
+
+# Install dependencies
+npm install
+
+# Set up environment variables
+cp .env.example .env
+# Edit .env with your configuration
+
+# Run database migrations
+npm run db:migrate
+
+# Start development server
+npm run dev
+
+# Start production server
+npm start
+```
+
+### **Database Commands:**
+
+```bash
+# Run migrations
+npm run db:migrate
+
+# Reset database (development only)
+npm run db:reset
+
+# Create new migration
+npm run db:create-migration
+
+# Database backup
+npm run db:backup
+
+# Database restore
+npm run db:restore backup.sql
+```
+
+### **Testing Commands:**
+
+```bash
+# Run all tests
+npm test
+
+# Run unit tests
+npm run test:unit
+
+# Run integration tests
+npm run test:integration
+
+# Run with coverage
+npm run test:coverage
+
+# Run load tests
+npm run test:load
+```
+
+## 🔑 API ENDPOINTS QUICK REFERENCE
+
+### **Authentication Endpoints:**
+
+```bash
+# Authorization URL
+GET /oauth/authorize
+  ?response_type=code
+  &client_id=CLIENT_ID
+  &redirect_uri=REDIRECT_URI
+  &scope=read
+  &state=STATE
+
+# Token exchange
+POST /oauth/token
+Content-Type: application/json
+{
+  "grant_type": "authorization_code",
+  "code": "AUTHORIZATION_CODE",
+  "client_id": "CLIENT_ID",
+  "client_secret": "CLIENT_SECRET",
+  "redirect_uri": "REDIRECT_URI"
+}
+
+# Refresh token
+POST /oauth/token
+Content-Type: application/json
+{
+  "grant_type": "refresh_token",
+  "refresh_token": "REFRESH_TOKEN"
+}
+```
+
+### **Core API Endpoints:**
+
+```bash
+# Generate AI response
+POST /api/v1/generate
+Authorization: Bearer ACCESS_TOKEN
+Content-Type: application/json
+{
+  "question": "How do I handle price objections in enterprise sales?"
+}
+
+# Get user profile
+GET /api/v1/user/profile
+Authorization: Bearer ACCESS_TOKEN
+
+# Update user profile
+PUT /api/v1/user/profile
+Authorization: Bearer ACCESS_TOKEN
+Content-Type: application/json
+{
+  "name": "John Doe",
+  "company": "Tech Corp"
+}
+
+# Get usage statistics
+GET /api/v1/user/usage
+Authorization: Bearer ACCESS_TOKEN
+
+# Health check
+GET /health
+
+# Metrics
+GET /metrics
+```
+
+## 🛠️ DEVELOPMENT WORKFLOWS
+
+### **Feature Development Process:**
+
+```bash
+# 1. Create feature branch
+git checkout -b feature/new-feature
+
+# 2. Implement feature following constitutional requirements
+# - Use only approved technologies
+# - Follow database schema exactly
+# - Implement proper error handling (no Circuit Breakers)
+
+# 3. Test implementation
+npm test
+npm run test:integration
+
+# 4. Verify constitutional compliance
+npm run lint:constitutional
+
+# 5. Commit and push
+git add .
+git commit -m "feat: implement new feature following constitutional requirements"
+git push origin feature/new-feature
+
+# 6. Create pull request for review
+```
+
+### **Database Development:**
+
+```bash
+# Create new migration
+npm run db:create-migration add_new_feature
+
+# Edit migration file in migrations/
+# migrations/001_add_new_feature.sql
+
+# Run migration
+npm run db:migrate
+
+# Rollback if needed
+npm run db:rollback
+
+# Check database status
+npm run db:status
+```
+
+### **Testing Workflow:**
+
+```bash
+# Test specific feature
+npm test -- --grep "feature name"
+
+# Test API endpoints
+npm run test:api
+
+# Test database operations
+npm run test:db
+
+# Test OAuth flow
+npm run test:oauth
+
+# Load test endpoints
+npm run test:load --endpoint=/api/v1/generate
+```
+
+## 📱 CUSTOM GPT INTEGRATION
+
+### **Custom GPT Setup Instructions:**
+
+```javascript
+// Custom GPT Configuration
+{
+  "name": "UYSP AI Coach",
+  "description": "Expert sales coaching based on UYSP methodology",
+  "instructions": "You are an expert sales coach powered by UYSP methodology. Use the API to provide specific, actionable guidance for sales professionals.",
+  "conversation_starters": [
+    "How do I handle price objections?",
+    "What's the best way to qualify enterprise prospects?",
+    "How should I structure my sales presentation?",
+    "What are the key metrics I should track?"
+  ],
+  "capabilities": {
+    "web_browsing": false,
+    "dalle": false,
+    "code_interpreter": false
+  },
+  "actions": {
+    "type": "open_api",
+    "url": "https://your-replit-url.com/api/openapi.json"
+  }
+}
+```
+
+### **OAuth2 Setup for Custom GPT:**
+
+```bash
+# 1. Create OAuth client
+curl -X POST https://your-replit-url.com/admin/oauth/clients \
+  -H "Content-Type: application/json" \
+  -d '{
+    "client_name": "Custom GPT Client",
+    "redirect_uris": ["https://chatgpt.com/auth/callback"]
+  }'
+
+# 2. Configure Custom GPT with returned credentials
+# client_id: [from response]
+# client_secret: [from response]
+# authorization_url: https://your-replit-url.com/oauth/authorize
+# token_url: https://your-replit-url.com/oauth/token
+```
+
+## 🔍 TROUBLESHOOTING QUICK FIXES
+
+### **Common Issues:**
+
+```bash
+# Database connection issues
+# Check connection string
+echo $DATABASE_URL
+
+# Test database connection
+npm run db:test
+
+# OpenAI API issues
+# Check API key
+echo $OPENAI_API_KEY
+
+# Test OpenAI connection
+npm run test:openai
+
+# OAuth2 authentication issues
+# Check token validity
+curl -H "Authorization: Bearer TOKEN" https://your-replit-url.com/api/v1/user/profile
+
+# Rate limiting issues
+# Check current rate limits
+curl -H "Authorization: Bearer TOKEN" https://your-replit-url.com/api/v1/user/usage
+
+# Application not starting
+# Check logs
+npm run logs
+
+# Check environment variables
+npm run env:check
+```
+
+### **Performance Issues:**
+
+```bash
+# Check application metrics
+curl https://your-replit-url.com/metrics
+
+# Monitor database performance
+npm run db:monitor
+
+# Check memory usage
+npm run system:monitor
+
+# Analyze slow queries
+npm run db:slow-queries
+```
+
+## 📊 MONITORING COMMANDS
+
+### **System Monitoring:**
+
+```bash
+# Check application health
+curl https://your-replit-url.com/health
+
+# View application metrics
+curl https://your-replit-url.com/metrics
+
+# Monitor database connections
+npm run db:connections
+
+# Check rate limit status
+npm run rate-limits:status
+
+# View error logs
+npm run logs:errors
+
+# Monitor OpenAI usage
+npm run openai:usage
+```
+
+### **User Management:**
+
+```bash
+# Create new user
+npm run user:create --email=user@example.com --tier=silver
+
+# Update user tier
+npm run user:update --email=user@example.com --tier=gold
+
+# View user stats
+npm run user:stats --email=user@example.com
+
+# List all users
+npm run user:list
+
+# Deactivate user
+npm run user:deactivate --email=user@example.com
+```
+
+## 🔐 SECURITY COMMANDS
+
+### **Token Management:**
+
+```bash
+# Rotate OAuth2 secrets
+npm run oauth:rotate-secrets
+
+# Revoke user tokens
+npm run oauth:revoke --user-id=USER_ID
+
+# Clean expired tokens
+npm run oauth:cleanup
+
+# List active sessions
+npm run oauth:sessions
+
+# Force logout user
+npm run oauth:logout --user-id=USER_ID
+```
+
+### **Security Checks:**
+
+```bash
+# Run security audit
+npm audit
+
+# Check for constitutional compliance
+npm run compliance:check
+
+# Verify forbidden technologies
+npm run security:forbidden-tech-scan
+
+# Check database security
+npm run db:security-check
+
+# Validate API security
+npm run api:security-test
+```
+
+## 🎯 PRODUCTION COMMANDS
+
+### **Deployment:**
+
+```bash
+# Deploy to production
+npm run deploy:production
+
+# Deploy to staging
+npm run deploy:staging
+
+# Check deployment status
+npm run deploy:status
+
+# Rollback deployment
+npm run deploy:rollback
+
+# View deployment logs
+npm run deploy:logs
+```
+
+### **Maintenance:**
+
+```bash
+# Clean expired sessions
+npm run maintenance:cleanup-sessions
+
+# Archive old usage logs
+npm run maintenance:archive-logs
+
+# Optimize database
+npm run maintenance:optimize-db
+
+# Update content modules
+npm run maintenance:update-content
+
+# Generate usage reports
+npm run reports:usage --month=2024-01
+```
+
+## 📈 ANALYTICS COMMANDS
+
+### **Usage Analytics:**
+
+```bash
+# Generate usage report
+npm run analytics:usage --start-date=2024-01-01 --end-date=2024-01-31
+
+# View top users
+npm run analytics:top-users
+
+# Cost analysis
+npm run analytics:costs
+
+# API endpoint usage
+npm run analytics:endpoints
+
+# Error rate analysis
+npm run analytics:errors
+```
+
+### **Business Intelligence:**
+
+```bash
+# Revenue metrics
+npm run bi:revenue --month=2024-01
+
+# User growth metrics
+npm run bi:growth
+
+# Content performance
+npm run bi:content-performance
+
+# Tier distribution
+npm run bi:tier-distribution
+
+# Churn analysis
+npm run bi:churn
+```
+
+## 🔄 BACKUP & RECOVERY
+
+### **Backup Commands:**
+
+```bash
+# Full database backup
+npm run backup:full
+
+# Incremental backup
+npm run backup:incremental
+
+# Backup to cloud storage
+npm run backup:cloud
+
+# List available backups
+npm run backup:list
+
+# Verify backup integrity
+npm run backup:verify
+```
+
+### **Recovery Commands:**
+
+```bash
+# Restore from backup
+npm run restore:from-backup --backup-id=BACKUP_ID
+
+# Point-in-time recovery
+npm run restore:point-in-time --timestamp=2024-01-15T10:30:00Z
+
+# Restore specific tables
+npm run restore:tables --tables=users,oauth_sessions --backup-id=BACKUP_ID
+
+# Test recovery procedure
+npm run restore:test --backup-id=BACKUP_ID
+```
+
+## 🎓 DEVELOPMENT REFERENCES
+
+### **Constitutional Compliance:**
+
+```bash
+# Check forbidden technologies
+grep -r "redis\|circuit.*breaker\|rag\|vector.*database" src/
+# Should return no results
+
+# Verify approved technologies only
+npm run compliance:technology-check
+
+# Database schema compliance
+npm run compliance:schema-check
+
+# API compliance check
+npm run compliance:api-check
+```
+
+### **Code Quality:**
+
+```bash
+# Lint code
+npm run lint
+
+# Format code
+npm run format
+
+# Type check
+npm run type-check
+
+# Run all quality checks
+npm run quality:check
+
+# Pre-commit hooks
+npm run pre-commit
+```
+
+This Quick Start Guide provides immediate access to all essential commands and workflows for the UYSP AI Coach Platform development, ensuring constitutional compliance and production-ready quality at every step.

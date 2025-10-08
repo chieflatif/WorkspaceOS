@@ -1,0 +1,764 @@
+# Business Intelligence & Reporting
+
+**Supreme Authority**: Master Clean Specification  
+**Implementation Authority**: Architecture Overview & Decisions  
+**Foundation Reference**: System Overview, User Management & Analytics Guide, Operations Guide
+
+## 🎯 BUSINESS INTELLIGENCE FRAMEWORK
+
+This guide provides comprehensive business intelligence and reporting capabilities for the UYSP AI Coach Platform. All BI operations follow constitutional requirements and leverage PostgreSQL for complete business analytics and insights generation.
+
+### **Core BI Principles:**
+- **Real-Time Business Metrics**: Live dashboard of key business indicators
+- **Constitutional Data Analytics**: All BI data sourced from PostgreSQL exclusively
+- **Cost & Revenue Tracking**: Complete financial performance monitoring
+- **Growth Analytics**: User acquisition, retention, and expansion metrics
+- **Operational Intelligence**: Platform performance and efficiency insights
+
+## 🚫 FORBIDDEN BI TECHNOLOGIES
+
+**NEVER USE**:
+- ❌ **External BI Tools** (Tableau, PowerBI, Looker)
+- ❌ **Data Warehouses** (Snowflake, BigQuery, Redshift)
+- ❌ **ETL Pipelines** (Airflow, Fivetran, Stitch)
+- ❌ **Analytics Services** (Google Analytics, Mixpanel)
+- ❌ **Business Intelligence SaaS** (ChartIO, Sisense)
+- ❌ **External Reporting APIs** (third-party analytics)
+
+## ✅ APPROVED BI ARCHITECTURE
+
+### **Constitutional BI Stack:**
+
+```javascript
+// ✅ APPROVED: Complete business intelligence system
+const businessIntelligenceConfig = {
+  data_source: {
+    primary: 'PostgreSQL with JSONB analytics',
+    real_time: 'Live database queries',
+    historical: 'PostgreSQL time-series data',
+    aggregation: 'Materialized views for performance'
+  },
+  
+  reporting_engine: {
+    dashboard: 'Real-time API endpoints',
+    exports: 'CSV/JSON generation from PostgreSQL',
+    automation: 'n8n scheduled reports',
+    visualization: 'Chart.js frontend rendering'
+  },
+  
+  key_metrics: {
+    revenue: 'User tier revenue calculation',
+    costs: 'OpenAI usage cost tracking',
+    users: 'Complete user lifecycle analytics',
+    performance: 'Platform efficiency metrics'
+  }
+};
+```
+
+## 📊 EXECUTIVE DASHBOARD METRICS
+
+### **Real-Time Business Dashboard:**
+
+```javascript
+// ✅ APPROVED: Executive dashboard data generation
+class ExecutiveDashboard {
+  async generateDashboard(dateRange = '30 days') {
+    const dashboard = {
+      timestamp: new Date(),
+      period: dateRange,
+      financial: await this.getFinancialMetrics(dateRange),
+      growth: await this.getGrowthMetrics(dateRange),
+      operational: await this.getOperationalMetrics(dateRange),
+      user: await this.getUserMetrics(dateRange),
+      content: await this.getContentMetrics(dateRange)
+    };
+
+    return dashboard;
+  }
+
+  async getFinancialMetrics(dateRange) {
+    // Revenue calculation based on user tiers
+    const revenue = await pool.query(`
+      WITH tier_pricing AS (
+        SELECT 
+          'bronze' as tier, 6.00 as monthly_price UNION ALL
+        SELECT 'silver' as tier, 15.00 as monthly_price UNION ALL  
+        SELECT 'gold' as tier, 30.00 as monthly_price UNION ALL
+        SELECT 'platinum' as tier, 60.00 as monthly_price
+      )
+      SELECT 
+        tp.tier,
+        COUNT(u.user_id) as user_count,
+        tp.monthly_price,
+        COUNT(u.user_id) * tp.monthly_price as monthly_revenue,
+        COUNT(u.user_id) FILTER (WHERE u.created_at > NOW() - INTERVAL '${dateRange}') as new_users_revenue
+      FROM tier_pricing tp
+      LEFT JOIN users u ON tp.tier = u.tier AND u.is_active = true
+      GROUP BY tp.tier, tp.monthly_price
+      ORDER BY tp.monthly_price DESC
+    `);
+
+    // Cost calculation from usage logs
+    const costs = await pool.query(`
+      SELECT 
+        SUM(cost_usd) as total_openai_costs,
+        COUNT(*) as total_requests,
+        SUM(cost_usd) / COUNT(*) as avg_cost_per_request,
+        SUM(tokens_used) as total_tokens_used
+      FROM usage_logs
+      WHERE created_at > NOW() - INTERVAL '${dateRange}'
+    `);
+
+    const revenueData = revenue.rows;
+    const costData = costs.rows[0];
+    
+    const totalRevenue = revenueData.reduce((sum, tier) => sum + parseFloat(tier.monthly_revenue || 0), 0);
+    const totalCosts = parseFloat(costData.total_openai_costs || 0);
+    
+    return {
+      revenue: {
+        total_monthly_revenue: totalRevenue,
+        revenue_by_tier: revenueData,
+        average_revenue_per_user: totalRevenue / revenueData.reduce((sum, tier) => sum + parseInt(tier.user_count), 0)
+      },
+      costs: {
+        total_operational_costs: totalCosts,
+        cost_per_request: parseFloat(costData.avg_cost_per_request || 0),
+        total_tokens: parseInt(costData.total_tokens_used || 0),
+        total_requests: parseInt(costData.total_requests || 0)
+      },
+      profitability: {
+        gross_profit: totalRevenue - totalCosts,
+        profit_margin: totalRevenue > 0 ? ((totalRevenue - totalCosts) / totalRevenue) * 100 : 0,
+        unit_economics: {
+          revenue_per_request: totalRevenue / parseInt(costData.total_requests || 1),
+          profit_per_request: (totalRevenue - totalCosts) / parseInt(costData.total_requests || 1)
+        }
+      }
+    };
+  }
+
+  async getGrowthMetrics(dateRange) {
+    // User growth analysis
+    const userGrowth = await pool.query(`
+      SELECT 
+        DATE(created_at) as signup_date,
+        COUNT(*) as new_signups,
+        tier,
+        SUM(COUNT(*)) OVER (ORDER BY DATE(created_at)) as cumulative_users
+      FROM users
+      WHERE created_at > NOW() - INTERVAL '${dateRange}'
+      GROUP BY DATE(created_at), tier
+      ORDER BY signup_date DESC
+    `);
+
+    // Retention analysis
+    const retention = await pool.query(`
+      WITH user_cohorts AS (
+        SELECT 
+          user_id,
+          DATE_TRUNC('month', created_at) as cohort_month
+        FROM users
+        WHERE created_at > NOW() - INTERVAL '12 months'
+      ),
+      user_activity AS (
+        SELECT DISTINCT
+          ul.user_id,
+          DATE_TRUNC('month', ul.created_at) as activity_month
+        FROM usage_logs ul
+        WHERE ul.created_at > NOW() - INTERVAL '12 months'
+      )
+      SELECT 
+        uc.cohort_month,
+        COUNT(DISTINCT uc.user_id) as cohort_size,
+        COUNT(DISTINCT ua.user_id) FILTER (
+          WHERE ua.activity_month >= uc.cohort_month + INTERVAL '1 month'
+        ) as retained_month_1,
+        COUNT(DISTINCT ua.user_id) FILTER (
+          WHERE ua.activity_month >= uc.cohort_month + INTERVAL '3 months'
+        ) as retained_month_3
+      FROM user_cohorts uc
+      LEFT JOIN user_activity ua ON uc.user_id = ua.user_id
+      GROUP BY uc.cohort_month
+      ORDER BY uc.cohort_month DESC
+    `);
+
+    // Churn analysis
+    const churn = await pool.query(`
+      SELECT 
+        tier,
+        COUNT(*) as total_users,
+        COUNT(*) FILTER (WHERE last_login < NOW() - INTERVAL '30 days') as churned_users,
+        (COUNT(*) FILTER (WHERE last_login < NOW() - INTERVAL '30 days') * 100.0 / COUNT(*)) as churn_rate
+      FROM users
+      WHERE is_active = true
+      GROUP BY tier
+    `);
+
+    return {
+      user_growth: userGrowth.rows,
+      retention: retention.rows,
+      churn: churn.rows,
+      growth_rate: this.calculateGrowthRate(userGrowth.rows)
+    };
+  }
+
+  async getOperationalMetrics(dateRange) {
+    // Platform performance metrics
+    const performance = await pool.query(`
+      SELECT 
+        DATE(created_at) as date,
+        COUNT(*) as total_requests,
+        AVG(response_time_ms) as avg_response_time,
+        PERCENTILE_CONT(0.95) WITHIN GROUP (ORDER BY response_time_ms) as p95_response_time,
+        COUNT(*) FILTER (WHERE response_status >= 400) as error_requests,
+        COUNT(*) FILTER (WHERE response_status = 429) as rate_limited_requests,
+        SUM(tokens_used) as total_tokens,
+        SUM(cost_usd) as total_cost
+      FROM usage_logs
+      WHERE created_at > NOW() - INTERVAL '${dateRange}'
+      GROUP BY DATE(created_at)
+      ORDER BY date DESC
+    `);
+
+    // System health metrics
+    const health = await pool.query(`
+      SELECT 
+        COUNT(*) as total_connections,
+        COUNT(*) FILTER (WHERE state = 'active') as active_connections,
+        COUNT(*) FILTER (WHERE state = 'idle') as idle_connections
+      FROM pg_stat_activity
+      WHERE datname = current_database()
+    `);
+
+    return {
+      performance: performance.rows,
+      system_health: health.rows[0],
+      efficiency_metrics: {
+        avg_cost_per_request: performance.rows.length > 0 
+          ? performance.rows.reduce((sum, day) => sum + parseFloat(day.total_cost), 0) /
+            performance.rows.reduce((sum, day) => sum + parseInt(day.total_requests), 0)
+          : 0,
+        platform_uptime: await this.calculateUptime(dateRange)
+      }
+    };
+  }
+
+  calculateGrowthRate(growthData) {
+    if (growthData.length < 2) return 0;
+    
+    const latest = growthData[0];
+    const previous = growthData[1];
+    
+    return previous.cumulative_users > 0 
+      ? ((latest.cumulative_users - previous.cumulative_users) / previous.cumulative_users) * 100
+      : 0;
+  }
+
+  async calculateUptime(dateRange) {
+    const healthChecks = await pool.query(`
+      SELECT 
+        COUNT(*) as total_checks,
+        COUNT(*) FILTER (WHERE response_status = 200) as successful_checks
+      FROM usage_logs
+      WHERE endpoint = '/health'
+        AND created_at > NOW() - INTERVAL '${dateRange}'
+    `);
+
+    const data = healthChecks.rows[0];
+    return data.total_checks > 0 
+      ? (data.successful_checks / data.total_checks) * 100
+      : 100;
+  }
+}
+```
+
+## 📈 FINANCIAL REPORTING
+
+### **Revenue Analytics System:**
+
+```javascript
+// ✅ APPROVED: Financial reporting and analysis
+class FinancialReporting {
+  async generateRevenueReport(period = 'monthly') {
+    const tierPricing = {
+      bronze: 6.00,
+      silver: 15.00,
+      gold: 30.00,
+      platinum: 60.00
+    };
+
+    // Calculate recurring revenue
+    const recurringRevenue = await pool.query(`
+      SELECT 
+        tier,
+        COUNT(*) as user_count,
+        COUNT(*) * CASE 
+          WHEN tier = 'bronze' THEN 6.00
+          WHEN tier = 'silver' THEN 15.00
+          WHEN tier = 'gold' THEN 30.00
+          WHEN tier = 'platinum' THEN 60.00
+        END as monthly_recurring_revenue
+      FROM users
+      WHERE is_active = true
+      GROUP BY tier
+      ORDER BY monthly_recurring_revenue DESC
+    `);
+
+    // Calculate usage-based costs
+    const usageCosts = await pool.query(`
+      SELECT 
+        DATE_TRUNC('${period}', created_at) as period,
+        SUM(cost_usd) as total_costs,
+        COUNT(*) as total_requests,
+        SUM(tokens_used) as total_tokens,
+        COUNT(DISTINCT user_id) as active_users
+      FROM usage_logs
+      WHERE created_at > NOW() - INTERVAL '12 months'
+      GROUP BY DATE_TRUNC('${period}', created_at)
+      ORDER BY period DESC
+    `);
+
+    // Calculate unit economics
+    const unitEconomics = await this.calculateUnitEconomics();
+
+    return {
+      recurring_revenue: recurringRevenue.rows,
+      usage_costs: usageCosts.rows,
+      unit_economics: unitEconomics,
+      summary: {
+        total_mrr: recurringRevenue.rows.reduce((sum, tier) => sum + parseFloat(tier.monthly_recurring_revenue), 0),
+        total_users: recurringRevenue.rows.reduce((sum, tier) => sum + parseInt(tier.user_count), 0),
+        arpu: this.calculateARPU(recurringRevenue.rows)
+      }
+    };
+  }
+
+  async calculateUnitEconomics() {
+    const economics = await pool.query(`
+      WITH tier_metrics AS (
+        SELECT 
+          u.tier,
+          COUNT(DISTINCT u.user_id) as users,
+          COUNT(ul.log_id) as total_requests,
+          SUM(ul.cost_usd) as total_costs,
+          SUM(ul.tokens_used) as total_tokens,
+          CASE u.tier
+            WHEN 'bronze' THEN 6.00
+            WHEN 'silver' THEN 15.00
+            WHEN 'gold' THEN 30.00
+            WHEN 'platinum' THEN 60.00
+          END as monthly_price
+        FROM users u
+        LEFT JOIN usage_logs ul ON u.user_id = ul.user_id
+          AND ul.created_at > NOW() - INTERVAL '30 days'
+        WHERE u.is_active = true
+        GROUP BY u.tier
+      )
+      SELECT 
+        tier,
+        users,
+        monthly_price,
+        total_requests,
+        total_costs,
+        CASE WHEN users > 0 THEN monthly_price ELSE 0 END as revenue_per_user,
+        CASE WHEN users > 0 THEN total_costs / users ELSE 0 END as cost_per_user,
+        CASE WHEN users > 0 THEN (monthly_price - (total_costs / users)) ELSE 0 END as profit_per_user,
+        CASE WHEN total_requests > 0 THEN total_costs / total_requests ELSE 0 END as cost_per_request
+      FROM tier_metrics
+    `);
+
+    return economics.rows;
+  }
+
+  calculateARPU(revenueData) {
+    const totalRevenue = revenueData.reduce((sum, tier) => sum + parseFloat(tier.monthly_recurring_revenue), 0);
+    const totalUsers = revenueData.reduce((sum, tier) => sum + parseInt(tier.user_count), 0);
+    return totalUsers > 0 ? totalRevenue / totalUsers : 0;
+  }
+
+  async generateCostOptimizationReport() {
+    // Analyze cost patterns and optimization opportunities
+    const costAnalysis = await pool.query(`
+      SELECT 
+        endpoint,
+        COUNT(*) as request_count,
+        SUM(cost_usd) as total_cost,
+        AVG(cost_usd) as avg_cost_per_request,
+        SUM(tokens_used) as total_tokens,
+        AVG(tokens_used) as avg_tokens_per_request,
+        AVG(response_time_ms) as avg_response_time
+      FROM usage_logs
+      WHERE created_at > NOW() - INTERVAL '30 days'
+        AND cost_usd > 0
+      GROUP BY endpoint
+      ORDER BY total_cost DESC
+    `);
+
+    // Identify high-cost users
+    const highCostUsers = await pool.query(`
+      SELECT 
+        u.user_id,
+        u.email,
+        u.tier,
+        COUNT(ul.log_id) as total_requests,
+        SUM(ul.cost_usd) as total_cost,
+        AVG(ul.cost_usd) as avg_cost_per_request,
+        SUM(ul.tokens_used) as total_tokens
+      FROM users u
+      JOIN usage_logs ul ON u.user_id = ul.user_id
+      WHERE ul.created_at > NOW() - INTERVAL '30 days'
+      GROUP BY u.user_id, u.email, u.tier
+      HAVING SUM(ul.cost_usd) > 5.00
+      ORDER BY total_cost DESC
+      LIMIT 20
+    `);
+
+    return {
+      cost_by_endpoint: costAnalysis.rows,
+      high_cost_users: highCostUsers.rows,
+      optimization_opportunities: this.identifyOptimizationOpportunities(costAnalysis.rows)
+    };
+  }
+
+  identifyOptimizationOpportunities(costData) {
+    const opportunities = [];
+
+    costData.forEach(endpoint => {
+      if (endpoint.avg_cost_per_request > 0.030) {
+        opportunities.push({
+          type: 'high_cost_endpoint',
+          endpoint: endpoint.endpoint,
+          issue: `Average cost ${endpoint.avg_cost_per_request.toFixed(4)} exceeds target $0.026`,
+          recommendation: 'Optimize token usage or review model selection'
+        });
+      }
+
+      if (endpoint.avg_tokens_per_request > 3000) {
+        opportunities.push({
+          type: 'high_token_usage',
+          endpoint: endpoint.endpoint,
+          issue: `High token usage: ${endpoint.avg_tokens_per_request} tokens per request`,
+          recommendation: 'Review prompt optimization and response length'
+        });
+      }
+
+      if (endpoint.avg_response_time > 5000) {
+        opportunities.push({
+          type: 'performance_cost',
+          endpoint: endpoint.endpoint,
+          issue: `Slow responses may indicate inefficient processing`,
+          recommendation: 'Optimize processing pipeline for cost efficiency'
+        });
+      }
+    });
+
+    return opportunities;
+  }
+}
+```
+
+## 📊 OPERATIONAL REPORTING
+
+### **Platform Performance Reports:**
+
+```javascript
+// ✅ APPROVED: Operational intelligence reporting
+class OperationalReporting {
+  async generatePerformanceReport(dateRange = '7 days') {
+    // System performance metrics
+    const performance = await pool.query(`
+      SELECT 
+        DATE_TRUNC('hour', created_at) as hour,
+        COUNT(*) as requests,
+        AVG(response_time_ms) as avg_response_time,
+        PERCENTILE_CONT(0.95) WITHIN GROUP (ORDER BY response_time_ms) as p95_response_time,
+        PERCENTILE_CONT(0.99) WITHIN GROUP (ORDER BY response_time_ms) as p99_response_time,
+        COUNT(*) FILTER (WHERE response_status >= 400) as errors,
+        COUNT(*) FILTER (WHERE response_status = 429) as rate_limited,
+        COUNT(DISTINCT user_id) as unique_users
+      FROM usage_logs
+      WHERE created_at > NOW() - INTERVAL '${dateRange}'
+      GROUP BY DATE_TRUNC('hour', created_at)
+      ORDER BY hour DESC
+    `);
+
+    // Database performance
+    const dbMetrics = await pool.query(`
+      SELECT 
+        schemaname,
+        tablename,
+        n_tup_ins as inserts,
+        n_tup_upd as updates,
+        n_tup_del as deletes,
+        n_live_tup as live_rows,
+        n_dead_tup as dead_rows,
+        last_vacuum,
+        last_analyze
+      FROM pg_stat_user_tables
+      ORDER BY n_live_tup DESC
+    `);
+
+    // API endpoint performance
+    const endpointMetrics = await pool.query(`
+      SELECT 
+        endpoint,
+        COUNT(*) as total_requests,
+        AVG(response_time_ms) as avg_response_time,
+        PERCENTILE_CONT(0.95) WITHIN GROUP (ORDER BY response_time_ms) as p95_response_time,
+        COUNT(*) FILTER (WHERE response_status >= 400) as error_count,
+        (COUNT(*) FILTER (WHERE response_status >= 400) * 100.0 / COUNT(*)) as error_rate
+      FROM usage_logs
+      WHERE created_at > NOW() - INTERVAL '${dateRange}'
+      GROUP BY endpoint
+      ORDER BY total_requests DESC
+    `);
+
+    return {
+      hourly_performance: performance.rows,
+      database_metrics: dbMetrics.rows,
+      endpoint_performance: endpointMetrics.rows,
+      summary: this.calculatePerformanceSummary(performance.rows)
+    };
+  }
+
+  calculatePerformanceSummary(performanceData) {
+    if (performanceData.length === 0) {
+      return { avg_response_time: 0, error_rate: 0, total_requests: 0 };
+    }
+
+    const totalRequests = performanceData.reduce((sum, hour) => sum + parseInt(hour.requests), 0);
+    const totalErrors = performanceData.reduce((sum, hour) => sum + parseInt(hour.errors), 0);
+    const avgResponseTime = performanceData.reduce((sum, hour) => sum + parseFloat(hour.avg_response_time), 0) / performanceData.length;
+
+    return {
+      total_requests: totalRequests,
+      avg_response_time: Math.round(avgResponseTime),
+      error_rate: totalRequests > 0 ? (totalErrors / totalRequests) * 100 : 0,
+      peak_hour: performanceData.reduce((peak, hour) => 
+        parseInt(hour.requests) > parseInt(peak.requests) ? hour : peak
+      )
+    };
+  }
+
+  async generateContentPerformanceReport() {
+    const contentMetrics = await pool.query(`
+      SELECT 
+        cm.content_type,
+        cm.topic,
+        cm.title,
+        cm.quality_score,
+        cm.usage_count,
+        cm.last_used,
+        COUNT(ul.log_id) as recent_usage,
+        AVG(ul.response_time_ms) as avg_response_time,
+        COUNT(DISTINCT ul.user_id) as unique_users
+      FROM content_modules cm
+      LEFT JOIN usage_logs ul ON ul.metadata->>'content_modules_used' LIKE '%' || cm.module_id::text || '%'
+        AND ul.created_at > NOW() - INTERVAL '30 days'
+      WHERE cm.is_active = true
+      GROUP BY cm.module_id, cm.content_type, cm.topic, cm.title, cm.quality_score, cm.usage_count, cm.last_used
+      ORDER BY recent_usage DESC
+    `);
+
+    return {
+      content_performance: contentMetrics.rows,
+      top_performing: contentMetrics.rows.slice(0, 10),
+      underperforming: contentMetrics.rows.filter(c => c.recent_usage === 0).slice(0, 10)
+    };
+  }
+}
+```
+
+## 📋 AUTOMATED REPORTING SYSTEM
+
+### **Scheduled Report Generation:**
+
+```javascript
+// ✅ APPROVED: Automated reporting via n8n
+class AutomatedReporting {
+  async scheduleReports() {
+    const reportSchedule = {
+      daily: [
+        'executive_dashboard',
+        'performance_summary',
+        'cost_tracking'
+      ],
+      weekly: [
+        'user_analytics',
+        'content_performance',
+        'growth_metrics'
+      ],
+      monthly: [
+        'financial_report',
+        'retention_analysis',
+        'business_review'
+      ]
+    };
+
+    // Trigger reports via n8n webhooks
+    for (const [frequency, reports] of Object.entries(reportSchedule)) {
+      await this.scheduleReportGeneration(frequency, reports);
+    }
+  }
+
+  async generateExecutiveSummary() {
+    const dashboard = new ExecutiveDashboard();
+    const financialReporting = new FinancialReporting();
+    const operationalReporting = new OperationalReporting();
+
+    const summary = {
+      timestamp: new Date(),
+      executive_metrics: await dashboard.generateDashboard(),
+      financial_summary: await financialReporting.generateRevenueReport(),
+      operational_summary: await operationalReporting.generatePerformanceReport(),
+      key_insights: await this.generateKeyInsights()
+    };
+
+    return summary;
+  }
+
+  async generateKeyInsights() {
+    // AI-powered insights generation
+    const insights = [];
+
+    // Growth insights
+    const userGrowth = await pool.query(`
+      SELECT 
+        COUNT(*) as new_users_today,
+        COUNT(*) FILTER (WHERE created_at > NOW() - INTERVAL '7 days') as new_users_week
+      FROM users
+      WHERE created_at > NOW() - INTERVAL '1 day'
+    `);
+
+    if (userGrowth.rows[0].new_users_today > 5) {
+      insights.push({
+        type: 'growth',
+        priority: 'high',
+        message: `Strong user acquisition: ${userGrowth.rows[0].new_users_today} new users today`,
+        trend: 'positive'
+      });
+    }
+
+    // Cost insights
+    const costTrend = await pool.query(`
+      SELECT 
+        AVG(cost_usd) as avg_cost_today,
+        (SELECT AVG(cost_usd) FROM usage_logs WHERE created_at BETWEEN NOW() - INTERVAL '2 days' AND NOW() - INTERVAL '1 day') as avg_cost_yesterday
+      FROM usage_logs
+      WHERE created_at > NOW() - INTERVAL '1 day'
+    `);
+
+    const costChange = (costTrend.rows[0].avg_cost_today - costTrend.rows[0].avg_cost_yesterday) / costTrend.rows[0].avg_cost_yesterday * 100;
+    
+    if (Math.abs(costChange) > 10) {
+      insights.push({
+        type: 'cost',
+        priority: costChange > 0 ? 'medium' : 'low',
+        message: `Cost per request ${costChange > 0 ? 'increased' : 'decreased'} by ${Math.abs(costChange).toFixed(1)}%`,
+        trend: costChange > 0 ? 'negative' : 'positive'
+      });
+    }
+
+    return insights;
+  }
+
+  async exportReportData(reportType, format = 'json') {
+    const generators = {
+      executive_dashboard: () => new ExecutiveDashboard().generateDashboard(),
+      financial_report: () => new FinancialReporting().generateRevenueReport(),
+      performance_report: () => new OperationalReporting().generatePerformanceReport(),
+      user_analytics: () => new UserAnalytics().getUserEngagementMetrics()
+    };
+
+    const data = await generators[reportType]();
+
+    if (format === 'csv') {
+      return this.convertToCSV(data);
+    }
+
+    return data;
+  }
+
+  convertToCSV(data) {
+    // Simple CSV conversion for export functionality
+    if (!Array.isArray(data)) {
+      data = [data];
+    }
+
+    const headers = Object.keys(data[0]);
+    const csvContent = [
+      headers.join(','),
+      ...data.map(row => headers.map(header => JSON.stringify(row[header] || '')).join(','))
+    ].join('\n');
+
+    return csvContent;
+  }
+}
+```
+
+### **Business Intelligence API Endpoints:**
+
+```javascript
+// ✅ APPROVED: BI API endpoints for dashboard integration
+app.get('/api/v1/bi/dashboard', authenticate, async (req, res) => {
+  try {
+    const { period = '30 days' } = req.query;
+    
+    const dashboard = new ExecutiveDashboard();
+    const data = await dashboard.generateDashboard(period);
+    
+    res.json(data);
+  } catch (error) {
+    res.status(500).json({ error: 'Dashboard generation failed' });
+  }
+});
+
+app.get('/api/v1/bi/financial', authenticate, async (req, res) => {
+  try {
+    const { period = 'monthly' } = req.query;
+    
+    const financial = new FinancialReporting();
+    const data = await financial.generateRevenueReport(period);
+    
+    res.json(data);
+  } catch (error) {
+    res.status(500).json({ error: 'Financial report generation failed' });
+  }
+});
+
+app.get('/api/v1/bi/performance', authenticate, async (req, res) => {
+  try {
+    const { dateRange = '7 days' } = req.query;
+    
+    const operational = new OperationalReporting();
+    const data = await operational.generatePerformanceReport(dateRange);
+    
+    res.json(data);
+  } catch (error) {
+    res.status(500).json({ error: 'Performance report generation failed' });
+  }
+});
+
+app.get('/api/v1/bi/export/:reportType', authenticate, async (req, res) => {
+  try {
+    const { reportType } = req.params;
+    const { format = 'json' } = req.query;
+    
+    const automated = new AutomatedReporting();
+    const data = await automated.exportReportData(reportType, format);
+    
+    if (format === 'csv') {
+      res.setHeader('Content-Type', 'text/csv');
+      res.setHeader('Content-Disposition', `attachment; filename="${reportType}.csv"`);
+      res.send(data);
+    } else {
+      res.json(data);
+    }
+  } catch (error) {
+    res.status(500).json({ error: 'Export failed' });
+  }
+});
+```
+
+This Business Intelligence & Reporting guide provides comprehensive business analytics and reporting capabilities that maintain constitutional compliance while delivering real-time insights into revenue, growth, performance, and operational efficiency using only approved PostgreSQL-based analytics.

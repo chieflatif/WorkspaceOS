@@ -1,0 +1,244 @@
+# UYSP Implementation Phases - Clear Boundaries
+
+## Phase 1: MVP Foundation (Month 1)
+
+### ✅ What We ARE Building
+
+#### Core Functionality
+- **Webhook Reception**: Receive leads from Kajabi via Zapier
+- **Lead Processing**: Validate, normalize, deduplicate
+- **Two-Phase Qualification**: 
+  - Phase 1: Company verification (B2B tech)
+  - Phase 2: Person enrichment (sales role)
+- **ICP Scoring**: AI scoring with domain fallback (0-100)
+- **Routing Logic**: Auto-qualify, human review, or archive
+- **One-Way SMS**: Send personalized messages to qualified leads
+- **Compliance**: DND list, TCPA time windows, 10DLC limits
+- **Cost Tracking**: Daily limits with circuit breaker
+- **Basic Metrics**: Leads processed, SMS sent, meetings booked
+
+#### Expected Performance
+- Process 750 leads/week
+- Identify 20% as ICP (150/week)
+- Send 600 SMS/month
+- Book 30 meetings/month (5% conversion)
+- <$5 cost per meeting
+
+### ❌ What We are NOT Building
+
+#### Excluded Features
+- **Two-way SMS conversations** (no AI responses)
+- **Phone number enrichment** (use provided phones only)
+- **Email automation** (stays in Kajabi)
+- **LinkedIn automation** (manual only)
+- **Complex routing** (just 3 paths)
+- **A/B testing** (single template per source)
+- **Real-time dashboards** (daily reports only)
+- **Multi-channel orchestration** (SMS only)
+- **Voice AI** (text only)
+- **Website visitor tracking** (no website integration)
+
+#### Technical Limitations
+- Single n8n instance (no clustering)
+- Basic error handling (retry 3x)
+- Simple caching (90-day TTL)
+- Manual webhook configuration
+- No custom UI/interface
+- No advanced analytics
+
+---
+
+## Phase 2: Scale & Optimize (Month 2)
+
+### 🔄 What We're Adding
+
+#### Database Mining
+- Process 30,000 existing contacts
+- Separate workflow from new leads
+- 500-1,000 contacts/day maximum
+- Priority: Past customers → High engagement → Cold
+- Same SMS templates, different targeting
+
+#### Enhanced Tracking
+- SMS delivery status via webhook
+- True delivery rates (not just sent)
+- Click-through attribution
+- Enhanced daily metrics
+- Processing time tracking
+
+#### Optimization Features
+- Improved error categorization
+- Batch processing efficiency
+- Better timezone detection
+- Template performance data
+- Cost per outcome tracking
+
+### 🚫 Still NOT Building
+- Two-way SMS (wait for Month 3)
+- Email outside Kajabi
+- Voice capabilities
+- Complex multi-touch sequences
+- Predictive scoring
+
+---
+
+## Phase 3: Intelligence Layer (Month 3)
+
+### 🤖 What We're Adding
+
+#### Two-Way SMS Conversations
+- AI-powered responses via Claude
+- BANT qualification
+- Objection handling
+- Meeting scheduling assistance
+- Human escalation for complex cases
+
+#### Advanced Enrichment
+- Phone finding for high-value leads (ICP 85+)
+- LeadMagic → SMARTe waterfall
+- Mobile-only targeting
+- International phone routing
+
+#### Sophisticated Routing
+- Conversation state management
+- Multi-criteria scoring
+- Behavioral triggers
+- Re-engagement campaigns
+
+### 🎯 Performance Targets
+- 50+ meetings/month
+- 7-8% SMS conversion
+- <$3 per meeting
+- 80% automation rate
+
+---
+
+## Phase 4-6: Future Vision (Months 4-6)
+
+### 🚀 Potential Additions (Not Committed)
+
+#### Month 4 Considerations
+- Email automation (outside Kajabi)
+- Website visitor identification (RB2B)
+- LinkedIn automation
+- Unified inbox/dashboard
+
+#### Month 5 Considerations
+- Voice AI (Bland AI)
+- Video messages
+- WhatsApp for international
+- Custom scoring models
+
+#### Month 6 Considerations
+- Full omnichannel orchestration
+- Predictive analytics
+- Custom UI for sales team
+- Advanced reporting
+
+---
+
+## Decision Framework
+
+### When to Add Features
+
+#### Add in Current Phase If:
+- Directly increases meeting bookings
+- Costs <2 hours to implement
+- Uses existing infrastructure
+- Has clear ROI within 30 days
+
+#### Defer to Next Phase If:
+- Requires new integrations
+- Adds system complexity
+- Needs significant testing
+- ROI unclear or >30 days
+
+#### Skip Entirely If:
+- Duplicates existing capability
+- Requires ongoing maintenance
+- Distracts from core SMS focus
+- Client hasn't requested
+
+---
+
+## Success Gates Between Phases
+
+### Phase 1 → Phase 2 Gate
+✓ 30+ meetings/month achieved
+✓ System processes 99%+ leads without error
+✓ Cost per meeting <$5
+✓ Davidson sees clear value
+✓ 10DLC registration complete
+
+### Phase 2 → Phase 3 Gate
+✓ Database mining operational
+✓ 40+ meetings/month achieved
+✓ SMS delivery tracking working
+✓ Clear data on what's working
+✓ Ready for conversation complexity
+
+### Phase 3 → Future Gate
+✓ Two-way SMS proving ROI
+✓ 50+ meetings/month sustained
+✓ System handling 1,000+ leads/week
+✓ Team ready for multichannel
+✓ Budget approved for expansion
+
+---
+
+## Critical Phase 1 Constraints
+
+### Must Have for Launch
+- Webhook receiving leads ✓
+- ICP scoring working ✓
+- SMS sending safely ✓
+- Cost tracking active ✓
+- Compliance enforced ✓
+
+### Can Launch Without
+- Calendly signature validation
+- SMS delivery tracking
+- Phone enrichment
+- Two-way conversations
+- Advanced routing
+
+### Will Break Without
+- TEST_MODE flag
+- Daily cost limits
+- DND list checking
+- Duplicate prevention
+- Error logging
+
+---
+
+## Quick Decision Guide
+
+**"Should this feature be in Phase 1?"**
+
+Ask:
+1. Does it directly enable sending SMS to qualified leads? → YES
+2. Does it ensure compliance/safety? → YES
+3. Does it track critical metrics? → YES
+4. Everything else → NO (defer to Phase 2+)
+
+**"When should we add two-way SMS?"**
+- Not before Month 3
+- After proving one-way works
+- When ready for complexity
+- When SMS response rate >5%
+
+**"What about email automation?"**
+- Not in first 3 months
+- Only if SMS plateaus
+- Requires new infrastructure
+- Ian explicitly said no
+
+---
+
+## Remember
+- **Phase 1 = SMS Automation MVP**
+- **Phase 2 = Scale What Works**
+- **Phase 3 = Add Intelligence**
+- **Phase 4+ = Consider Expansion**
+
+Each phase builds on proven success. No jumping ahead.

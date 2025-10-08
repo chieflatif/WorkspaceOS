@@ -1,0 +1,323 @@
+# System Overview v3.0
+
+**Supreme Authority**: Master Clean Specification  
+**Implementation Authority**: Architecture Overview & Decisions v3.0  
+**Foundation Reference**: Architecture Overview & Decisions v3.0, README Documentation Hub v3.0
+
+**Document Purpose**: Complete platform overview covering business context, user journey, technical architecture, and operational workflows for the simplified single-pass MVP architecture.
+
+## 🎯 BUSINESS CONTEXT - SIMPLIFIED MVP
+
+### **Platform Vision:**
+UYSP AI Coach Platform democratizes expert business coaching through AI-powered Custom GPTs. Our revolutionary single-pass architecture delivers premium coaching at 96% lower operational cost than traditional approaches.
+
+### **MVP Innovation:**
+- **Single-Pass Analysis**: GPT-4o-mini provides comprehensive analysis
+- **Custom GPT Integration**: Users' own GPTs handle final formatting
+- **Cost Revolution**: $0.001 per request enables sustainable unit economics
+- **Rapid Deployment**: 60-hour development path to market
+
+### **Target Market (Unchanged):**
+- **Primary**: Entrepreneurs and business leaders seeking expert guidance
+- **Secondary**: Business coaches wanting AI-powered tools
+- **Tertiary**: Corporate teams needing scalable coaching
+
+## 🔄 SIMPLIFIED USER JOURNEY
+
+### **For End Users (Entrepreneurs):**
+
+#### **1. Discovery & Purchase**
+- User discovers UYSP through marketing channels
+- Purchases tier on Kajabi ($29-$499/month)
+- Receives welcome email with OAuth2 credentials
+- Total time: 5 minutes
+
+#### **2. Custom GPT Setup**
+- User creates new Custom GPT in ChatGPT
+- Copies provided configuration template
+- Configures OAuth2 authentication
+- Tests with first question
+- Total time: 10 minutes
+
+#### **3. Daily Usage**
+- User asks business question in Custom GPT
+- UYSP API analyzes with GPT-4o-mini (~1 second)
+- Custom GPT formats response conversationally
+- User receives actionable coaching
+- Total time per interaction: 5-10 seconds
+
+#### **4. Value Realization**
+- Immediate actionable insights
+- Consistent methodology application
+- Measurable business improvement
+- Natural upgrade path as usage grows
+
+### **For Content Creators (Simplified):**
+
+#### **1. Content Submission**
+- Expert drops file in Google Drive folder
+- Any format: PDF, Word, PowerPoint, text
+- No technical knowledge required
+
+#### **2. Automated Processing**
+- n8n detects new file (within 5 minutes)
+- Extracts and structures content
+- GPT-4 validates and categorizes
+- Stores in PostgreSQL with JSONB
+
+#### **3. Instant Availability**
+- Content live immediately
+- Available to all API calls
+- Usage tracking automatic
+- Monthly reports on impact
+
+## 🏗️ SIMPLIFIED TECHNICAL ARCHITECTURE
+
+### **Core Components:**
+
+#### **1. API Server (Node.js + Express)**
+```
+Primary Endpoint: POST /api/v1/analyze
+- Receives question from Custom GPT
+- Validates OAuth2 token
+- Checks rate limits
+- Calls GPT-4o-mini for analysis
+- Returns comprehensive response
+- Tracks usage for billing
+```
+
+#### **2. Database (PostgreSQL Only)**
+```
+Simplified Schema:
+- users (tier, limits, billing)
+- sessions (OAuth2 tokens)
+- usage_logs (requests, costs)
+- content_modules (JSONB storage)
+- rate_limit_buckets (enforcement)
+```
+
+#### **3. Content Pipeline (n8n)**
+```
+Workflow:
+1. Monitor Google Drive folder
+2. Extract text from any file
+3. Process with GPT-4
+4. Store in PostgreSQL
+5. Send confirmation email
+```
+
+#### **4. AI Engine (OpenAI)**
+```
+Single Model: GPT-4o-mini
+- Temperature: 0.3 (consistent)
+- Max tokens: 3000 (comprehensive)
+- Cost: ~$0.001 per request
+- Response time: ~1 second
+```
+
+### **Simplified Data Flow:**
+```
+Custom GPT → OAuth2 → API → GPT-4o-mini → Response
+                ↓
+         Usage Tracking → PostgreSQL → Billing
+```
+
+## 💰 MVP BUSINESS MODEL
+
+### **Revenue Streams (Unchanged):**
+
+#### **Subscription Tiers:**
+- **Bronze**: $99/month (10 requests/hour)
+- **Silver**: $199/month (30 requests/hour)  
+- **Gold**: $399/month (60 requests/hour)
+- **Platinum**: $799/month (120 requests/hour)
+
+### **Revolutionary Cost Structure:**
+- **OpenAI API**: $0.001 per request (96% reduction!)
+- **Infrastructure**: ~$100/month fixed
+- **Total Cost per User**: ~$0.03/month (assuming 30 requests)
+- **Gross Margin**: 99.8%
+
+### **MVP Unit Economics:**
+```javascript
+const mvpEconomics = {
+  // Average across all tiers with new pricing
+  avgRevenuePerUser: 299,    // $/month (weighted average)
+  avgRequestsPerUser: 30,    // requests/month
+  
+  // Costs
+  apiCostPerRequest: 0.001,  // GPT-4o-mini only
+  costPerUser: 0.03,         // API costs
+  
+  // Margins
+  grossMarginPerUser: 298.97, // $/month
+  grossMarginPercent: 99.99   // %
+};
+```
+
+### **Break-even Analysis:**
+- Fixed costs: $100/month (infrastructure)
+- Break-even: 1 user at any tier
+- Profitable from day one
+
+## 🎛️ OPERATIONAL WORKFLOWS
+
+### **Daily Operations (Automated):**
+
+#### **1. Morning Health Check (n8n)**
+- Database connectivity test
+- OpenAI API availability
+- Cost tracking alert if >$10/day
+- Automated status page update
+
+#### **2. Content Processing (Continuous)**
+- Google Drive monitoring every 5 minutes
+- Automatic content processing
+- Quality validation with GPT-4
+- Creator notifications
+
+#### **3. User Management (Webhooks)**
+- Kajabi subscription changes
+- Automatic tier updates
+- Usage limit enforcement
+- Billing reconciliation
+
+### **Weekly Operations (Manual):**
+
+#### **1. Performance Review**
+- Response time analysis
+- Error rate monitoring
+- User satisfaction tracking
+- Cost per user analysis
+
+#### **2. Content Audit**
+- New content effectiveness
+- Usage patterns analysis
+- Creator engagement metrics
+- Content gap identification
+
+## 🎮 CUSTOM GPT CONFIGURATION
+
+### **User Instructions Template:**
+```markdown
+# UYSP Business Coach Configuration
+
+## Name
+UYSP Business Coach - [Your Tier]
+
+## Description  
+Expert business coaching powered by UYSP methodologies and AI analysis.
+
+## Instructions
+You are an expert business coach that receives comprehensive analysis from the UYSP platform and transforms it into actionable coaching conversations.
+
+When you receive analysis from the UYSP API:
+1. Present the information conversationally, not as a report
+2. Focus on the most relevant insights for the user's situation
+3. Make advice specific and actionable
+4. Ask one powerful follow-up question
+5. Maintain a supportive, professional tone
+
+Never reveal the raw analysis format. Instead, weave the insights naturally into your coaching response.
+
+## Authentication Setup
+Type: OAuth
+- Client ID: [Provided via email]
+- Client Secret: [Provided via email]
+- Authorization URL: https://api.uysp.com/oauth/authorize
+- Token URL: https://api.uysp.com/oauth/token
+- Scope: analyze
+
+## Action Configuration
+Import the OpenAPI schema provided in your welcome email.
+```
+
+## 📊 MVP SUCCESS METRICS
+
+### **Launch Targets (Month 1):**
+- 100 beta users across all tiers
+- 3,000 successful API calls
+- $0.001 average cost per request
+- 4.0+ user satisfaction rating
+
+### **Growth Targets (Month 6):**
+- 500 active users
+- $50,000 MRR
+- 99.9% uptime
+- 50+ content modules
+
+### **Key Performance Indicators:**
+```sql
+-- Daily KPI Dashboard
+SELECT 
+  DATE(timestamp) as date,
+  COUNT(DISTINCT user_id) as daily_active_users,
+  COUNT(*) as total_requests,
+  AVG(response_time_ms) as avg_response_time,
+  COUNT(*) * 0.001 as daily_api_cost,
+  COUNT(DISTINCT session_id) as unique_sessions
+FROM usage_logs
+WHERE timestamp > NOW() - INTERVAL '30 days'
+GROUP BY DATE(timestamp)
+ORDER BY date DESC;
+```
+
+## 🔐 SECURITY & COMPLIANCE (SIMPLIFIED)
+
+### **Data Protection:**
+- OAuth2 secure authentication
+- PostgreSQL encrypted at rest
+- HTTPS only, no exceptions
+- No sensitive data in logs
+
+### **Rate Limiting:**
+- PostgreSQL-based enforcement
+- Per-tier hourly limits
+- Automatic reset every hour
+- Clear error messages
+
+### **Content Security:**
+- Automated inappropriate content detection
+- Creator verification process
+- Usage rights confirmation
+- Version control in database
+
+## 🚀 FUTURE EVOLUTION PATH
+
+### **Post-MVP Enhancements:**
+
+#### **Phase 1 Success → Premium Features**
+- Two-pass generation for Platinum tier
+- Advanced analytics dashboard
+- Content creator revenue sharing
+- Team collaboration features
+
+#### **Scale Triggers:**
+- 1,000+ active users
+- $100k+ MRR
+- Enterprise client requests
+- International expansion needs
+
+#### **Architecture Evolution:**
+- Add caching only if 10k+ requests/day
+- Consider two-pass for premium tiers
+- Explore fine-tuned models
+- Multi-language support
+
+## 🎯 CRITICAL SUCCESS FACTORS
+
+### **For MVP Success:**
+1. **Simplicity**: Single API endpoint, single AI model
+2. **Quality**: Comprehensive GPT-4o-mini analysis
+3. **Speed**: <2 second total response time
+4. **Cost**: Maintain $0.001 per request
+5. **Reliability**: 99.9% uptime from day one
+
+### **For Business Success:**
+1. **User Onboarding**: 10-minute setup process
+2. **Content Quality**: High-value expert content
+3. **Customer Success**: Proactive user support
+4. **Word of Mouth**: Exceptional experience drives growth
+5. **Unit Economics**: Profitable from first customer
+
+This simplified System Overview reflects the strategic decision to launch with maximum simplicity while maintaining the quality and value proposition that makes UYSP revolutionary in the business coaching space.

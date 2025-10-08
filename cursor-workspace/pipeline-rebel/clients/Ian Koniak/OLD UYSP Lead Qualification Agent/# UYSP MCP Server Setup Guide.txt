@@ -1,0 +1,247 @@
+mcp-setup.txt
+# UYSP MCP Server Setup Guide
+
+## Overview
+MCP (Model Context Protocol) servers enable Claude to interact directly with your tools. This guide ensures all MCP servers are properly configured for UYSP development.
+
+## Required MCP Servers
+
+### 1. n8n-mcp Server
+**Purpose**: Read/write access to n8n workflows
+**Capabilities**: 
+- Create and modify workflows
+- Configure nodes
+- Set credentials
+- Test executions
+
+### 2. airtable-mcp Server  
+**Purpose**: Full access to Airtable base
+**Capabilities**:
+- Create tables and fields
+- Read/write records
+- Configure views
+- Set up relationships
+
+### 3. Context7 MCP Server
+**Purpose**: n8n workflow examples and patterns
+**Capabilities**:
+- Retrieve webhook examples
+- Get node configurations
+- Access best practices
+
+### 4. TestSprite MCP Server
+**Purpose**: API and webhook testing
+**Capabilities**:
+- Send test webhooks
+- Mock API responses
+- Simulate delivery callbacks
+
+## Installation & Configuration
+
+### Step 1: Install MCP Servers
+
+**Note**: These are example commands. Actual package names and installation methods may vary based on MCP server availability and your system configuration.
+
+```bash
+# Example installation commands (adjust based on your system)
+npm install -g n8n-mcp
+npm install -g airtable-mcp  
+npm install -g context7-mcp
+npm install -g testsprite-mcp
+
+If npm packages aren't available, check the official MCP documentation or Claude Desktop's MCP server directory for installation instructions.Step 2: Configure Each Servern8n-mcp Configurationjson
+
+{
+  "n8n": {
+    "baseUrl": "https://your-n8n-instance.com",
+    "apiKey": "your-n8n-api-key",
+    "timeout": 30000
+  }
+}
+
+airtable-mcp Configurationjson
+
+{
+  "airtable": {
+    "apiKey": "your-airtable-token",
+    "baseId": "appXXXXXXXXXXXXXX",
+    "timeout": 10000
+  }
+}
+
+Context7 Configurationjson
+
+{
+  "context7": {
+    "apiKey": "if-required",
+    "workspace": "uysp-patterns"
+  }
+}
+
+TestSprite Configurationjson
+
+{
+  "testsprite": {
+    "defaultHeaders": {
+      "X-API-Key": "test-key"
+    },
+    "webhookTimeout": 5000
+  }
+}
+
+Step 3: Start MCP Serversbash
+
+# Start each server (in separate terminals or as services)
+n8n-mcp start
+airtable-mcp start
+context7-mcp start  
+testsprite-mcp start
+
+Testing Each MCP ServerTest 1: n8n-mcp Connection
+
+Tell Claude: "Using n8n-mcp, list all workflows in my instance"
+Expected: List of workflows (may be empty initially)
+
+Test 2: Airtable-mcp Connection
+
+Tell Claude: "Using airtable-mcp, list all tables in base appXXXXXX"
+Expected: List of tables or "No tables found"
+
+Test 3: Context7 Connection
+
+Tell Claude: "Using Context7, show me an n8n webhook node example"
+Expected: Webhook node configuration example
+
+Test 4: TestSprite Connection
+
+Tell Claude: "Using TestSprite, send a test POST to https://httpbin.org/post with {test: true}"
+Expected: Successful response with your data echoed
+
+Common MCP Issues & SolutionsIssue: "MCP server not found"Solutions:Verify server is running (ps aux | grep mcp)
+Check Claude Desktop MCP settings
+Restart MCP server
+Verify path in Claude configuration
+
+Issue: "Authentication failed"Solutions:Verify API keys are correct
+Check key format (no extra spaces)
+Regenerate tokens if needed
+Test credentials directly via API
+
+Issue: "Timeout errors"Solutions:Increase timeout in configuration
+Check network connectivity
+Verify target service is accessible
+Try simpler operation first
+
+Issue: "Permission denied"Solutions:Check API token scopes
+Verify base/workflow access
+Ensure write permissions enabled
+Test with read operation first
+
+MCP Fallback StrategyIf an MCP server fails during development, here's the fallback approach:n8n-mcp FailsTell Claude: "n8n-mcp not working, provide manual steps"
+Use n8n UI directly
+Export workflow JSON for backup
+Alternative: "Generate n8n workflow JSON for import"
+
+airtable-mcp FailsTell Claude: "airtable-mcp not working, provide schema"
+Create tables manually in Airtable
+Use CSV import for bulk fields
+Alternative: "Generate Airtable schema documentation"
+
+Context7 FailsTell Claude: "Use pattern library file instead"
+Reference patterns from local files
+Check n8n documentation directly
+
+TestSprite FailsUse Postman or curl instead
+n8n's built-in webhook test
+Browser developer tools
+
+Development Workflow with MCPTypical Session FlowStart MCP servers (all 4)
+Verify connections (run tests above)
+Load documentation into Claude
+Begin development with confidence
+Use fallbacks if any server fails
+
+Best PracticesTest MCP connections before each session
+Keep servers running throughout development
+Log any connection issues for troubleshooting
+Have fallback approaches ready
+Save work frequently outside MCP
+
+Monitoring MCP HealthQuick Health Check Scriptbash
+
+#!/bin/bash
+echo "Checking MCP Servers..."
+
+# Check if processes are running
+echo -n "n8n-mcp: "
+pgrep -f n8n-mcp > /dev/null && echo "✓ Running" || echo "✗ Not running"
+
+echo -n "airtable-mcp: "
+pgrep -f airtable-mcp > /dev/null && echo "✓ Running" || echo "✗ Not running"
+
+echo -n "context7-mcp: "
+pgrep -f context7-mcp > /dev/null && echo "✓ Running" || echo "✗ Not running"
+
+echo -n "testsprite-mcp: "
+pgrep -f testsprite-mcp > /dev/null && echo "✓ Running" || echo "✗ Not running"
+
+MCP Server LogsCheck logs for issues:bash
+
+# Typical log locations
+~/.mcp/logs/n8n-mcp.log
+~/.mcp/logs/airtable-mcp.log
+~/.mcp/logs/context7-mcp.log
+~/.mcp/logs/testsprite-mcp.log
+
+Claude Desktop MCP ConfigurationAdd to Claude Desktop Settingsjson
+
+{
+  "mcpServers": {
+    "n8n": {
+      "command": "n8n-mcp",
+      "args": ["start"],
+      "env": {
+        "N8N_API_KEY": "your-key"
+      }
+    },
+    "airtable": {
+      "command": "airtable-mcp",
+      "args": ["start"],
+      "env": {
+        "AIRTABLE_API_KEY": "your-key"
+      }
+    },
+    "context7": {
+      "command": "context7-mcp",
+      "args": ["start"]
+    },
+    "testsprite": {
+      "command": "testsprite-mcp",
+      "args": ["start"]
+    }
+  }
+}
+
+Emergency MCP RecoveryIf all MCP servers fail:Continue without MCP:Claude generates JSON/code
+You paste into tools manually
+Still follows same patterns
+Export Everything:
+
+Tell Claude: "Export current n8n workflow as JSON"
+Tell Claude: "Export Airtable schema as CSV"
+Use Web Interfaces:n8n UI for workflow creation
+Airtable UI for schema
+Postman for API testing
+Success VerificationYou're ready when:All 4 MCP servers start without errors
+Each server passes its connection test
+Claude can interact with each service
+You understand fallback approaches
+Health check script shows all ✓
+
+RememberMCP servers are helpers, not requirements
+The patterns work with or without MCP
+Manual fallbacks are always available
+Focus on building, not perfect tooling
+
+MCP makes development faster, but your success doesn't depend on it!
+

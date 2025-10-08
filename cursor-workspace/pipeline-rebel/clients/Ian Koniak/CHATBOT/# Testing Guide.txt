@@ -1,0 +1,804 @@
+# Testing Guide
+
+**Supreme Authority**: Master Clean Specification  
+**Implementation Authority**: Architecture Overview & Decisions  
+**Foundation Reference**: Architecture Overview & Decisions, Database Schema Reference, Development Implementation Guide
+
+## 🎯 CONSTITUTIONAL TESTING FRAMEWORK
+
+This guide provides comprehensive testing procedures for the UYSP AI Coach Platform that ensure constitutional compliance, production readiness, and zero forbidden technologies. All testing follows the approved architectural patterns established in the Phase 1 Foundation Documents.
+
+### **Testing Principles:**
+- **Constitutional Compliance**: Every test verifies adherence to approved technologies
+- **Database Schema Validation**: All database operations tested against constitutional schema
+- **API Specification Compliance**: All endpoints tested against API Specification OpenAPI
+- **Production-Ready Quality**: Tests designed for 500+ concurrent users
+- **Zero Forbidden Technologies**: No Redis, Circuit Breakers, RAG, Vector DBs, etc.
+
+## 🚫 FORBIDDEN TESTING TECHNOLOGIES
+
+**NEVER USE**:
+- ❌ **In-Memory Databases** (Redis for testing)
+- ❌ **Test Message Queues** (RabbitMQ test instances)
+- ❌ **Mock Circuit Breakers** (testing resilience patterns)
+- ❌ **Vector Database Testing** (ChromaDB, Pinecone)
+- ❌ **Container Testing** (Docker test environments)
+- ❌ **Caching Test Libraries** (test-specific caching)
+
+## ✅ APPROVED TESTING STACK
+
+### **Constitutional Test Configuration:**
+
+```javascript
+// ✅ APPROVED: Test environment setup
+{
+  "testing_framework": "Jest",
+  "database": "PostgreSQL test database",
+  "http_testing": "Supertest",
+  "mocking": "Jest built-in mocks",
+  "coverage": "Jest coverage",
+  "integration": "Real PostgreSQL + OpenAI sandbox",
+  "load_testing": "Apache Bench (ab)",
+  "forbidden": [
+    "Redis", "Docker", "Circuit Breaker mocks", "Vector DB tests"
+  ]
+}
+```
+
+### **Test Database Setup:**
+
+```sql
+-- ✅ APPROVED: Test database schema (matches constitutional requirements)
+CREATE DATABASE uysp_test;
+
+-- Use exact same schema as production (constitutional compliance)
+CREATE TABLE IF NOT EXISTS users (
+  user_id UUID DEFAULT gen_random_uuid() PRIMARY KEY,
+  email VARCHAR(255) UNIQUE NOT NULL,
+  password_hash VARCHAR(255) NOT NULL,
+  tier VARCHAR(20) NOT NULL DEFAULT 'bronze' CHECK (tier IN ('bronze', 'silver', 'gold', 'platinum')),
+  kajabi_customer_id VARCHAR(255),
+  name VARCHAR(255),
+  company VARCHAR(255),
+  created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+  updated_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+  last_login TIMESTAMP,
+  is_active BOOLEAN DEFAULT true,
+  metadata JSONB DEFAULT '{}'::jsonb
+);
+
+-- All other tables following Database Schema Reference exactly...
+```
+
+## 🧪 UNIT TESTING PATTERNS
+
+### **Database Operation Tests:**
+
+```javascript
+// ✅ APPROVED: Constitutional database testing
+const { Pool } = require('pg');
+const { SessionManager } = require('../src/services/SessionManager');
+
+describe('SessionManager', () => {
+  let pool;
+  let sessionManager;
+
+  beforeAll(async () => {
+    // Use test database with constitutional schema
+    pool = new Pool({
+      connectionString: process.env.TEST_DATABASE_URL,
+      ssl: false
+    });
+    sessionManager = new SessionManager(pool);
+  });
+
+  afterAll(async () => {
+    await pool.end();
+  });
+
+  beforeEach(async () => {
+    // Clean test data
+    await pool.query('TRUNCATE TABLE oauth_sessions CASCADE');
+    await pool.query('TRUNCATE TABLE users CASCADE');
+    await pool.query('TRUNCATE TABLE oauth_clients CASCADE');
+  });
+
+  describe('createSession', () => {
+    test('should create session with constitutional schema', async () => {
+      // Create test user
+      const userResult = await pool.query(`
+        INSERT INTO users (email, password_hash, tier) 
+        VALUES ($1, $2, $3) 
+        RETURNING user_id
+      `, ['test@example.com', 'hashed_password', 'silver']);
+      
+      const userId = userResult.rows[0].user_id;
+
+      // Create test client
+      const clientResult = await pool.query(`
+        INSERT INTO oauth_clients (client_secret, client_name, redirect_uris) 
+        VALUES ($1, $2, $3) 
+        RETURNING client_id
+      `, ['secret', 'Test Client', ['https://example.com/callback']]);
+      
+      const clientId = clientResult.rows[0].client_id;
+
+      // Test session creation
+      const session = await sessionManager.createSession(
+        userId, 
+        clientId, 
+        'access_token', 
+        'refresh_token'
+      );
+
+      expect(session.session_id).toBeDefined();
+      expect(session.created_at).toBeDefined();
+
+      // Verify constitutional schema compliance
+      const sessionResult = await pool.query(
+        'SELECT * FROM oauth_sessions WHERE session_id = $1',
+        [session.session_id]
+      );
+
+      const storedSession = sessionResult.rows[0];
+      expect(storedSession.user_id).toBe(userId);
+      expect(storedSession.client_id).toBe(clientId);
+      expect(storedSession.request_count).toBe(0);
+      expect(storedSession.total_tokens).toBe(0);
+      expect(storedSession.revoked).toBe(false);
+    });
+
+    test('should enforce constitutional constraints', async () => {
+      // Test that invalid tier is rejected
+      await expect(
+        pool.query(`
+          INSERT INTO users (email, password_hash, tier) 
+          VALUES ($1, $2, $3)
+        `, ['test@example.com', 'hash', 'invalid_tier'])
+      ).rejects.toThrow();
+    });
+  });
+});
+```
+
+### **Content Management Tests:**
+
+```javascript
+// ✅ APPROVED: Content system testing with constitutional validation
+const { ContentManager } = require('../src/services/ContentManager');
+
+describe('ContentManager', () => {
+  let contentManager;
+
+  beforeAll(() => {
+    contentManager = new ContentManager();
+  });
+
+  describe('storeContentModule', () => {
+    test('should validate constitutional content types', async () => {
+      const validContent = {
+        topic: 'Sales Methodology',
+        title: 'Objection Handling Framework',
+        content_type: 'methodology',
+        content: {
+          summary: 'Framework for handling sales objections',
+          sections: [
+            {
+              title: 'Preparation',
+              content: 'Prepare for common objections',
+              actionable_insights: ['Research common objections', 'Prepare responses']
+            }
+          ]
+        },
+        keywords: ['objections', 'sales', 'methodology'],
+        quality_score: 8,
+        created_by: 'test-user-id'
+      };
+
+      const result = await contentManager.storeContentModule(validContent);
+      expect(result.module_id).toBeDefined();
+    });
+
+    test('should reject invalid content types', async () => {
+      const invalidContent = {
+        topic: 'Test',
+        title: 'Test',
+        content_type: 'invalid_type', // Not in constitutional enum
+        content: {},
+        keywords: ['test'],
+        quality_score: 5
+      };
+
+      await expect(
+        contentManager.storeContentModule(invalidContent)
+      ).rejects.toThrow('Invalid content type');
+    });
+
+    test('should validate constitutional enum values', () => {
+      const validTypes = ['methodology', 'playbook', 'principle', 'reference', 'framework'];
+      
+      validTypes.forEach(type => {
+        expect(() => {
+          contentManager.validateContentType(type);
+        }).not.toThrow();
+      });
+
+      expect(() => {
+        contentManager.validateContentType('invalid');
+      }).toThrow();
+    });
+  });
+});
+```
+
+### **OAuth2 Implementation Tests:**
+
+```javascript
+// ✅ APPROVED: OAuth2 constitutional testing
+const { OAuth2Service } = require('../src/services/OAuth2Service');
+
+describe('OAuth2Service', () => {
+  let oauth2Service;
+
+  beforeAll(() => {
+    oauth2Service = new OAuth2Service();
+  });
+
+  describe('generateAuthorizationCode', () => {
+    test('should generate valid authorization code', async () => {
+      const code = await oauth2Service.generateAuthorizationCode(
+        'client-id',
+        'user-id', 
+        'https://example.com/callback',
+        'read',
+        'state123'
+      );
+
+      expect(code).toBeDefined();
+      expect(typeof code).toBe('string');
+      expect(code.length).toBeGreaterThan(0);
+
+      // Verify stored in database with constitutional schema
+      const result = await pool.query(`
+        SELECT * FROM authorization_codes 
+        WHERE code_hash = $1
+      `, [crypto.createHash('sha256').update(code).digest('hex')]);
+
+      expect(result.rows.length).toBe(1);
+      const storedCode = result.rows[0];
+      expect(storedCode.scope).toBe('read');
+      expect(storedCode.state).toBe('state123');
+    });
+  });
+
+  describe('exchangeCodeForTokens', () => {
+    test('should exchange valid code for tokens', async () => {
+      // Setup test data following constitutional schema
+      const clientId = 'test-client-id';
+      const userId = 'test-user-id';
+      const redirectUri = 'https://example.com/callback';
+
+      const code = await oauth2Service.generateAuthorizationCode(
+        clientId, userId, redirectUri, 'read', 'state'
+      );
+
+      const tokens = await oauth2Service.exchangeCodeForTokens(
+        code, clientId, 'client-secret', redirectUri
+      );
+
+      expect(tokens.access_token).toBeDefined();
+      expect(tokens.refresh_token).toBeDefined();
+      expect(tokens.token_type).toBe('Bearer');
+      expect(tokens.expires_in).toBe(7 * 24 * 60 * 60); // Constitutional: 7 days
+      expect(tokens.scope).toBe('read');
+    });
+  });
+});
+```
+
+## 🔄 INTEGRATION TESTING
+
+### **API Endpoint Integration Tests:**
+
+```javascript
+// ✅ APPROVED: Full API integration testing
+const request = require('supertest');
+const app = require('../src/app');
+
+describe('API Integration Tests', () => {
+  let authToken;
+  let testUserId;
+
+  beforeAll(async () => {
+    // Setup test user with constitutional schema
+    const userResult = await pool.query(`
+      INSERT INTO users (email, password_hash, tier) 
+      VALUES ($1, $2, $3) 
+      RETURNING user_id
+    `, ['integration@test.com', 'hash', 'gold']);
+    
+    testUserId = userResult.rows[0].user_id;
+
+    // Get auth token through proper OAuth flow
+    authToken = await getTestAuthToken(testUserId);
+  });
+
+  describe('POST /api/v1/generate', () => {
+    test('should generate AI response following constitutional patterns', async () => {
+      const response = await request(app)
+        .post('/api/v1/generate')
+        .set('Authorization', `Bearer ${authToken}`)
+        .send({
+          question: 'How do I handle price objections?'
+        })
+        .expect(200);
+
+      expect(response.body.response).toBeDefined();
+      expect(response.body.metadata).toBeDefined();
+      expect(response.body.metadata.cost).toBeDefined();
+      expect(response.body.metadata.tokenUsage).toBeDefined();
+      expect(response.body.metadata.rateLimitRemaining).toBeDefined();
+
+      // Verify cost calculation matches constitutional formula
+      const expectedMinCost = 0.020; // Approximate minimum for two-pass
+      const expectedMaxCost = 0.035; // Approximate maximum
+      expect(response.body.metadata.cost).toBeGreaterThan(expectedMinCost);
+      expect(response.body.metadata.cost).toBeLessThan(expectedMaxCost);
+    });
+
+    test('should enforce constitutional rate limiting', async () => {
+      // Test rate limiting for gold tier (60 requests/hour)
+      const promises = [];
+      
+      // Make requests up to the gold tier limit
+      for (let i = 0; i < 61; i++) {
+        promises.push(
+          request(app)
+            .post('/api/v1/generate')
+            .set('Authorization', `Bearer ${authToken}`)
+            .send({ question: `Test question ${i}` })
+        );
+      }
+
+      const responses = await Promise.all(promises);
+      
+      // First 60 should succeed
+      const successfulResponses = responses.filter(r => r.status === 200);
+      const rateLimitedResponses = responses.filter(r => r.status === 429);
+      
+      expect(successfulResponses.length).toBe(60);
+      expect(rateLimitedResponses.length).toBe(1);
+    });
+
+    test('should track usage in constitutional schema', async () => {
+      await request(app)
+        .post('/api/v1/generate')
+        .set('Authorization', `Bearer ${authToken}`)
+        .send({ question: 'Test tracking question' })
+        .expect(200);
+
+      // Verify usage logged in constitutional schema
+      const logResult = await pool.query(`
+        SELECT * FROM usage_logs 
+        WHERE user_id = $1 
+        ORDER BY created_at DESC 
+        LIMIT 1
+      `, [testUserId]);
+
+      expect(logResult.rows.length).toBe(1);
+      const log = logResult.rows[0];
+      expect(log.endpoint).toBe('/api/v1/generate');
+      expect(log.method).toBe('POST');
+      expect(log.tokens_used).toBeGreaterThan(0);
+      expect(log.cost_usd).toBeGreaterThan(0);
+    });
+  });
+
+  describe('OAuth2 Flow Integration', () => {
+    test('should complete full OAuth2 authorization flow', async () => {
+      // Step 1: Authorization request
+      const authResponse = await request(app)
+        .get('/oauth/authorize')
+        .query({
+          response_type: 'code',
+          client_id: 'test-client-id',
+          redirect_uri: 'https://example.com/callback',
+          scope: 'read',
+          state: 'test-state'
+        })
+        .expect(302);
+
+      // Step 2: Token exchange (simulated)
+      const tokenResponse = await request(app)
+        .post('/oauth/token')
+        .send({
+          grant_type: 'authorization_code',
+          code: 'auth-code-from-redirect',
+          client_id: 'test-client-id',
+          client_secret: 'test-client-secret',
+          redirect_uri: 'https://example.com/callback'
+        })
+        .expect(200);
+
+      expect(tokenResponse.body.access_token).toBeDefined();
+      expect(tokenResponse.body.refresh_token).toBeDefined();
+      expect(tokenResponse.body.token_type).toBe('Bearer');
+    });
+  });
+});
+```
+
+## 📊 PERFORMANCE TESTING
+
+### **Load Testing Configuration:**
+
+```bash
+#!/bin/bash
+# ✅ APPROVED: Load testing script using Apache Bench
+
+# Test API endpoint under load
+echo "Testing API generation endpoint..."
+ab -n 1000 -c 10 -H "Authorization: Bearer test-token" \
+   -p test-payload.json -T application/json \
+   http://localhost:3000/api/v1/generate
+
+# Test OAuth token endpoint
+echo "Testing OAuth token endpoint..."
+ab -n 500 -c 5 -p oauth-payload.json -T application/json \
+   http://localhost:3000/oauth/token
+
+# Test health endpoint
+echo "Testing health endpoint..."
+ab -n 2000 -c 20 http://localhost:3000/health
+
+# Constitutional compliance: No Redis, no Circuit Breakers tested
+echo "Load testing complete. All tests use constitutional patterns only."
+```
+
+### **Performance Test Payload:**
+
+```json
+// test-payload.json
+{
+  "question": "How do I handle complex enterprise sales objections effectively?"
+}
+```
+
+```json
+// oauth-payload.json
+{
+  "grant_type": "client_credentials",
+  "client_id": "test-client-id",
+  "client_secret": "test-client-secret"
+}
+```
+
+### **Performance Benchmarks:**
+
+```javascript
+// ✅ APPROVED: Performance testing with constitutional requirements
+describe('Performance Tests', () => {
+  test('should meet constitutional response time requirements', async () => {
+    const startTime = Date.now();
+    
+    const response = await request(app)
+      .post('/api/v1/generate')
+      .set('Authorization', `Bearer ${authToken}`)
+      .send({
+        question: 'Performance test question for response time measurement'
+      });
+    
+    const responseTime = Date.now() - startTime;
+    
+    // Constitutional requirement: <3 seconds for p95
+    expect(responseTime).toBeLessThan(3000);
+    expect(response.status).toBe(200);
+  });
+
+  test('should handle constitutional concurrent user load', async () => {
+    // Test 500+ concurrent users (constitutional requirement)
+    const concurrentRequests = 100; // Scaled for testing
+    const promises = [];
+
+    for (let i = 0; i < concurrentRequests; i++) {
+      promises.push(
+        request(app)
+          .post('/api/v1/generate')
+          .set('Authorization', `Bearer ${authToken}`)
+          .send({ question: `Concurrent test ${i}` })
+      );
+    }
+
+    const results = await Promise.all(promises);
+    const successCount = results.filter(r => r.status === 200).length;
+    
+    // Expect >95% success rate under load
+    expect(successCount / concurrentRequests).toBeGreaterThan(0.95);
+  });
+});
+```
+
+## 🔐 SECURITY TESTING
+
+### **Security Test Suite:**
+
+```javascript
+// ✅ APPROVED: Security testing following constitutional patterns
+describe('Security Tests', () => {
+  describe('Authentication Security', () => {
+    test('should reject invalid tokens', async () => {
+      await request(app)
+        .post('/api/v1/generate')
+        .set('Authorization', 'Bearer invalid-token')
+        .send({ question: 'test' })
+        .expect(401);
+    });
+
+    test('should reject expired tokens', async () => {
+      // Create expired token
+      const expiredToken = await createExpiredTestToken();
+      
+      await request(app)
+        .post('/api/v1/generate')
+        .set('Authorization', `Bearer ${expiredToken}`)
+        .send({ question: 'test' })
+        .expect(401);
+    });
+  });
+
+  describe('Input Validation', () => {
+    test('should validate constitutional content types', async () => {
+      await request(app)
+        .post('/api/v1/content')
+        .set('Authorization', `Bearer ${authToken}`)
+        .send({
+          topic: 'Test',
+          title: 'Test',
+          content_type: 'invalid_type', // Not constitutional
+          content: {},
+          keywords: []
+        })
+        .expect(400);
+    });
+
+    test('should sanitize database inputs', async () => {
+      // SQL injection attempt
+      await request(app)
+        .post('/api/v1/generate')
+        .set('Authorization', `Bearer ${authToken}`)
+        .send({
+          question: "'; DROP TABLE users; --"
+        })
+        .expect(200); // Should not crash, input should be sanitized
+      
+      // Verify users table still exists
+      const result = await pool.query('SELECT COUNT(*) FROM users');
+      expect(result.rows[0].count).toBeGreaterThan(0);
+    });
+  });
+
+  describe('Rate Limiting Security', () => {
+    test('should enforce constitutional tier limits', async () => {
+      // Test bronze tier limit (10 requests/hour)
+      const bronzeToken = await getTestAuthToken(bronzeUserId);
+      
+      const promises = [];
+      for (let i = 0; i < 12; i++) {
+        promises.push(
+          request(app)
+            .post('/api/v1/generate')
+            .set('Authorization', `Bearer ${bronzeToken}`)
+            .send({ question: `Rate limit test ${i}` })
+        );
+      }
+      
+      const responses = await Promise.all(promises);
+      const rateLimited = responses.filter(r => r.status === 429);
+      expect(rateLimited.length).toBeGreaterThan(0);
+    });
+  });
+});
+```
+
+## 📋 TEST DATA MANAGEMENT
+
+### **Test Data Factory:**
+
+```javascript
+// ✅ APPROVED: Test data creation following constitutional schema
+class TestDataFactory {
+  static async createUser(overrides = {}) {
+    const userData = {
+      email: `test-${Date.now()}@example.com`,
+      password_hash: 'test-hash',
+      tier: 'silver',
+      name: 'Test User',
+      is_active: true,
+      ...overrides
+    };
+
+    const result = await pool.query(`
+      INSERT INTO users (email, password_hash, tier, name, is_active)
+      VALUES ($1, $2, $3, $4, $5)
+      RETURNING *
+    `, [userData.email, userData.password_hash, userData.tier, userData.name, userData.is_active]);
+
+    return result.rows[0];
+  }
+
+  static async createOAuthClient(userId, overrides = {}) {
+    const clientData = {
+      client_secret: 'test-secret',
+      client_name: 'Test Client',
+      redirect_uris: ['https://example.com/callback'],
+      created_by: userId,
+      ...overrides
+    };
+
+    const result = await pool.query(`
+      INSERT INTO oauth_clients (client_secret, client_name, redirect_uris, created_by)
+      VALUES ($1, $2, $3, $4)
+      RETURNING *
+    `, [clientData.client_secret, clientData.client_name, JSON.stringify(clientData.redirect_uris), clientData.created_by]);
+
+    return result.rows[0];
+  }
+
+  static async createContentModule(overrides = {}) {
+    const contentData = {
+      topic: 'Test Topic',
+      title: 'Test Content',
+      content_type: 'methodology', // Constitutional enum value
+      content: {
+        summary: 'Test summary',
+        sections: []
+      },
+      keywords: ['test', 'content'],
+      quality_score: 5,
+      is_active: true,
+      ...overrides
+    };
+
+    const result = await pool.query(`
+      INSERT INTO content_modules (topic, title, content_type, content, keywords, quality_score, is_active)
+      VALUES ($1, $2, $3, $4, $5, $6, $7)
+      RETURNING *
+    `, [
+      contentData.topic,
+      contentData.title,
+      contentData.content_type,
+      JSON.stringify(contentData.content),
+      contentData.keywords,
+      contentData.quality_score,
+      contentData.is_active
+    ]);
+
+    return result.rows[0];
+  }
+}
+```
+
+## 🎯 TEST EXECUTION WORKFLOW
+
+### **Test Scripts (package.json):**
+
+```json
+{
+  "scripts": {
+    "test": "NODE_ENV=test jest",
+    "test:unit": "NODE_ENV=test jest --testPathPattern=unit",
+    "test:integration": "NODE_ENV=test jest --testPathPattern=integration",
+    "test:security": "NODE_ENV=test jest --testPathPattern=security",
+    "test:performance": "NODE_ENV=test jest --testPathPattern=performance",
+    "test:coverage": "NODE_ENV=test jest --coverage",
+    "test:watch": "NODE_ENV=test jest --watch",
+    "test:constitutional": "npm run test && npm run test:forbidden-tech-scan",
+    "test:forbidden-tech-scan": "grep -r 'redis\\|circuit.*breaker\\|rag\\|vector.*database' src/ || echo 'Constitutional compliance verified'"
+  }
+}
+```
+
+### **Jest Configuration:**
+
+```javascript
+// jest.config.js
+module.exports = {
+  testEnvironment: 'node',
+  setupFilesAfterEnv: ['<rootDir>/tests/setup.js'],
+  testMatch: [
+    '<rootDir>/tests/**/*.test.js'
+  ],
+  collectCoverageFrom: [
+    'src/**/*.js',
+    '!src/**/*.config.js'
+  ],
+  coverageThreshold: {
+    global: {
+      branches: 80,
+      functions: 80,
+      lines: 80,
+      statements: 80
+    }
+  },
+  testTimeout: 30000
+};
+```
+
+## 🔍 CONSTITUTIONAL COMPLIANCE TESTING
+
+### **Forbidden Technology Scanner:**
+
+```javascript
+// ✅ APPROVED: Constitutional compliance verification
+describe('Constitutional Compliance', () => {
+  test('should not contain forbidden technologies', () => {
+    const fs = require('fs');
+    const path = require('path');
+    
+    function scanDirectory(dir) {
+      const files = fs.readdirSync(dir);
+      const violations = [];
+      
+      files.forEach(file => {
+        const filePath = path.join(dir, file);
+        const stat = fs.statSync(filePath);
+        
+        if (stat.isDirectory() && !file.startsWith('.') && file !== 'node_modules') {
+          violations.push(...scanDirectory(filePath));
+        } else if (file.endsWith('.js')) {
+          const content = fs.readFileSync(filePath, 'utf8');
+          
+          // Check for forbidden technologies
+          const forbiddenPatterns = [
+            /redis/i,
+            /circuit.*breaker/i,
+            /rag.*system/i,
+            /vector.*database/i,
+            /microservice/i,
+            /docker/i,
+            /kubernetes/i,
+            /message.*queue/i
+          ];
+          
+          forbiddenPatterns.forEach(pattern => {
+            if (pattern.test(content)) {
+              violations.push({
+                file: filePath,
+                pattern: pattern.toString(),
+                violation: 'Forbidden technology detected'
+              });
+            }
+          });
+        }
+      });
+      
+      return violations;
+    }
+    
+    const violations = scanDirectory('./src');
+    expect(violations).toEqual([]);
+  });
+
+  test('should use only constitutional database schema', async () => {
+    // Verify all tables match constitutional requirements
+    const tableResult = await pool.query(`
+      SELECT table_name 
+      FROM information_schema.tables 
+      WHERE table_schema = 'public'
+    `);
+    
+    const tables = tableResult.rows.map(r => r.table_name);
+    const expectedTables = [
+      'users', 'oauth_clients', 'oauth_sessions', 
+      'authorization_codes', 'content_modules', 
+      'usage_logs', 'rate_limit_buckets'
+    ];
+    
+    expectedTables.forEach(table => {
+      expect(tables).toContain(table);
+    });
+  });
+});
+```
+
+This Testing Guide provides comprehensive testing procedures that ensure constitutional compliance, production readiness, and complete validation of all approved technologies while maintaining zero forbidden technology violations.

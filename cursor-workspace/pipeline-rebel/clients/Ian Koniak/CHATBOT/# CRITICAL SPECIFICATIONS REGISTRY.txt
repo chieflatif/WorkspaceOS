@@ -1,0 +1,150 @@
+# CRITICAL SPECIFICATIONS REGISTRY v3.0 - SINGLE SOURCE OF TRUTH
+
+**THIS DOCUMENT IS THE AUTHORITATIVE SOURCE FOR ALL CRITICAL VALUES**
+
+If any document contradicts these values, THIS DOCUMENT IS CORRECT.
+
+## 🔴 IMMUTABLE SPECIFICATIONS
+
+These values MUST NOT be changed without a new architecture version:
+
+### **Architecture**
+```yaml
+Pattern: Single-Pass Analysis
+Model: gpt-4o-mini
+Passes: 1
+Cost: $0.001 per request (fixed business price)
+Response: Plain text (NOT JSON)
+```
+
+### **Database**
+```yaml
+Engine: PostgreSQL 15+
+Connection Pool Size: 50  # NOT 20
+SSL Production: rejectUnauthorized: true
+Rate Limit Table: rate_limit_buckets  # NOT rate_limits
+Session Expiry: 24 hours
+Retention:
+  Sessions: 7 days after expiry
+  Usage Logs: 90 days
+  Rate Limits: 24 hours
+  Webhooks: 30 days
+```
+
+### **Performance**
+```yaml
+Target Scale: 100-200 concurrent users
+Response Time: < 1.5 seconds (p95)
+Uptime Target: 99.9%
+Max Retries: 3
+Retry Backoff: Exponential with 20% jitter
+Development Time: 60 hours total
+```
+
+### **Rate Limits (per hour)**
+```yaml
+Bronze: 10
+Silver: 30
+Gold: 60
+Platinum: 120
+```
+
+### **Pricing (USD per month)**
+```yaml
+Bronze: $99
+Silver: $199
+Gold: $399
+Platinum: $799
+```
+
+### **API**
+```yaml
+Version: v1
+Endpoint: POST /api/v1/analyze
+Timeout: 30 seconds
+Max Tokens: 3000
+Temperature: 0.3
+```
+
+### **Authentication**
+```yaml
+Type: OAuth2 with JWT
+Token Expiry: 24 hours
+Secret Length: 64+ characters
+Refresh Strategy: Re-authenticate
+```
+
+## 🚫 FORBIDDEN TECHNOLOGIES
+
+These are NEVER allowed in ANY implementation:
+
+```yaml
+Forbidden:
+  - Redis (any usage)
+  - Circuit Breakers (state-based resilience)
+  - RAG Systems
+  - Vector Databases
+  - GPT-4o (without -mini)
+  - Two-Pass Generation
+  - Docker/Kubernetes
+  - Microservices
+  - Message Queues
+  - Caching (except browser)
+  - Cron Jobs (use setInterval)
+  - JSON Response Format
+```
+
+## ✅ VERIFICATION QUERIES
+
+Use these queries to verify production configuration:
+
+```sql
+-- Verify connection pool
+SELECT COUNT(*) as pool_size, 
+       MAX(numbackends) as max_backends 
+FROM pg_stat_database 
+WHERE datname = current_database();
+-- Expected: max_backends <= 50
+
+-- Verify rate limit table
+SELECT EXISTS (
+  SELECT FROM information_schema.tables 
+  WHERE table_name = 'rate_limit_buckets'
+) as correct_table;
+-- Expected: true
+
+-- Verify cost tracking
+SELECT DISTINCT cost 
+FROM usage_logs 
+WHERE timestamp > NOW() - INTERVAL '1 day';
+-- Expected: 0.001 only
+
+-- Verify session expiry
+SELECT MAX(EXTRACT(EPOCH FROM (expires_at - created_at))/3600) as max_hours 
+FROM sessions;
+-- Expected: 24
+```
+
+## 📋 IMPLEMENTATION VERIFICATION
+
+Before ANY deployment, ALL of these must be true:
+- [ ] `grep -r "gpt-4o[^-]" .` returns NO results
+- [ ] `grep -r "pool.*20" .` returns NO results  
+- [ ] `grep -r "rate_limits[^_]" .` returns NO results
+- [ ] `grep -r "0\.026\|0\.031" .` returns NO results
+- [ ] `grep -r "redis\|circuit.*breaker" .` returns NO results
+- [ ] All costs show as 0.001
+- [ ] All pools show as 50
+- [ ] All models show as gpt-4o-mini
+- [ ] All session expiry shows as 24h
+
+## 🎯 SINGLE POINT OF TRUTH
+
+When in doubt:
+1. Check THIS document
+2. If not here, check Architecture Overview & Decisions v3.0
+3. If still unclear, it's probably forbidden
+
+**Last Updated**: Document creation
+**Version**: 3.0 FINAL
+**Status**: AUTHORITATIVE

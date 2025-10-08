@@ -1,0 +1,11 @@
+memory_bank/active_context.md
+# Active Context Template
+
+## Current State
+- Workflows Created: None
+- Tables Created: None
+- Last Completed: Pre-setup
+- Active Session: None
+- Loaded: None
+
+Update per session with verified state.

@@ -1,0 +1,197 @@
+docs/quick-start.txt
+# UYSP Quick Start Checklist
+
+## Pre-Flight Check (Before Opening Claude/Cursor)
+
+### Account Setup (1 hour)
+- [ ] Apollo account created and Pro plan active ($99/month)
+- [ ] Twilio account created with payment method
+- [ ] SimpleTexting account created with phone number
+- [ ] Claude API access confirmed (claude-4-opus)
+- [ ] Airtable Team plan active ($240/month)
+- [ ] n8n cloud instance running ($150/month)
+- [ ] Calendly account with API access
+
+### Credential Gathering (30 minutes)
+- [ ] Apollo API key copied
+- [ ] Twilio Account SID & Auth Token copied
+- [ ] SimpleTexting API key & phone number copied
+- [ ] Claude API key copied
+- [ ] Airtable personal access token created
+- [ ] Airtable base ID identified (create empty base first)
+- [ ] All credentials in password manager
+
+### Infrastructure Verification (15 minutes)
+- [ ] n8n instance accessible at URL
+- [ ] Airtable base created (empty is fine)
+- [ ] Can log into all services
+- [ ] Webhook URLs noted (will create in n8n)
+
+### Documentation Ready
+- [ ] AI Agent System Blueprint loaded
+- [ ] Pattern Library files (01-05) available
+- [ ] Step-by-Step Instructions ready
+- [ ] This checklist printed/open
+
+## Development Environment Decision
+
+### Choose Your Approach:
+
+#### Option A: Claude Desktop + MCP Servers
+**Best for**: Visual learners, want to see each step
+- [ ] Claude Desktop installed
+- [ ] MCP servers configured (see MCP Setup Guide)
+- [ ] All pattern files loaded into Claude
+- [ ] Ready for interactive building
+
+#### Option B: Cursor + Claude Integration  
+**Best for**: Faster development, code-comfortable
+- [ ] Cursor installed with Claude integration
+- [ ] n8n project folder created
+- [ ] MCP servers accessible from Cursor
+- [ ] Pattern files in project
+
+## Session 1 Launch Checklist (First 2 Hours)
+
+### Before Starting
+- [ ] Set TEST_MODE=true in n8n variables
+- [ ] Set DAILY_COST_LIMIT=1 (testing)
+- [ ] Coffee/water ready
+- [ ] 2-hour block scheduled
+- [ ] Distractions minimized
+
+### Session 1 Goals
+- [ ] Bootstrap pattern executed
+- [ ] Webhook receiver created and tested
+- [ ] Test mode enforcement working
+- [ ] Airtable connected and tables created
+- [ ] Upsert logic functioning
+- [ ] Process 1 test lead successfully
+
+### Success Criteria for Session 1
+✓ Webhook returns 200 OK
+✓ Test payload creates Airtable record
+✓ Duplicate prevention works
+✓ No real API calls made (test mode)
+✓ Workflow saved with clear name
+
+## Session 2.5: Add Tracking Fields (30 minutes)
+
+### Session 2.5 Goals
+- [ ] Add tracking fields from Documentation Updates
+- [ ] Add to People table: processing_started, processing_completed, enrichment_attempted, title_found, company_verified
+- [ ] Add to Communications table: dnd_checked, time_window_checked
+- [ ] Add to Daily_Metrics table: enhancement_rate, avg_processing_time, sms_delivery_rate, compliance_check_rate
+- [ ] Verify all fields created in Airtable
+- [ ] Test field population with sample data
+
+## Quick Test After Session 1
+
+### Send Test Webhook
+```bash
+curl -X POST https://your-n8n.com/webhook/kajabi-leads \
+  -H "X-API-Key: your-webhook-key" \
+  -H "Content-Type: application/json" \
+  -d '{
+    "email": "test@example.com",
+    "name": "Test User",
+    "phone": "4155551234",
+    "company": "Test Corp",
+    "source_form": "test-form",
+    "request_id": "test-001"
+  }'
+
+Verify in AirtablePeople table has 1 record
+Email is test@example.com
+test_mode_record is checked
+No duplicate if sent again
+
+Common First-Session IssuesMCP Connection FailedFix: Restart MCP server
+Verify: Run MCP test command
+Fallback: Use n8n UI directly
+
+Webhook 404 ErrorFix: Ensure workflow is active
+Verify: Check webhook URL format
+Note: Must include /webhook/ prefix
+
+Airtable Connection ErrorFix: Check API key format
+Verify: Base ID is correct
+Test: Try listing tables first
+
+No Test DataFix: Use test payload above
+Alternative: Create via n8n UI
+Verify: Check execution logs
+
+Daily Development ChecklistStart of DayCheck yesterday's progress
+Verify TEST_MODE still true
+Review today's session goal
+Load relevant pattern file
+
+During DevelopmentTest after each major addition
+Save workflow versions
+Document any deviations
+Note questions for later
+
+End of DayRun full test suite
+Update Workflow_IDs table
+Note tomorrow's starting point
+Backup any custom code
+
+Go-Live Checklist (After All Sessions)Final TestingAll test payloads processed correctly
+Cost tracking accurate
+Compliance checks enforced
+Human review queue working
+Metrics calculating properly
+
+Production PreparationTEST_MODE=false
+DAILY_COST_LIMIT=50
+Real API keys configured
+10DLC registration status confirmed
+Monitoring alerts configured
+
+Launch DayProcess 10 real leads first
+Verify enrichment working
+Check SMS delivery
+Monitor costs closely
+Davidson briefed on system
+
+Emergency ProceduresIf System Stops WorkingSet TEST_MODE=true immediately
+Check error logs in n8n
+Verify API keys still valid
+Check daily cost limit not exceeded
+Contact support if needed
+
+If Costs SpikeCircuit breaker should stop at limit
+Check Daily_Costs table
+Set lower DAILY_COST_LIMIT
+Review enrichment attempts
+Verify no infinite loops
+
+If No Meetings BookVerify tracking links working
+Check SMS delivery status
+Review message templates
+Confirm target phone numbers
+Test Calendly integration
+
+Success MilestonesDay 1: Foundation✓ System receives webhooks
+✓ Test mode prevents accidents
+✓ Data stores in AirtableWeek 1: Processing✓ 100+ leads processed
+✓ ICP scoring working
+✓ SMS sending (test mode)
+✓ No system crashesWeek 2: Refinement✓ Enrichment functioning
+✓ Costs tracking accurately
+✓ Routing logic correct
+✓ Ready for real sendsWeek 3: Launch✓ TEST_MODE off
+✓ Real SMS sending
+✓ First meetings booked
+✓ Costs under controlMonth 1: Success✓ 30+ meetings booked
+✓ System running smoothly
+✓ Clear optimization paths
+✓ Ready for Phase 2RememberStart small, test everything
+TEST_MODE is your friend
+Document questions/issues
+Celebrate small wins
+You're building something valuable
+
+You've got this! 
+

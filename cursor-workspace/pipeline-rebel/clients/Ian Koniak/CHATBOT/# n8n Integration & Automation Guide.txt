@@ -1,0 +1,720 @@
+# n8n Integration & Automation Guide
+
+**Supreme Authority**: Master Clean Specification  
+**Implementation Authority**: Architecture Overview & Decisions  
+**Foundation Reference**: Architecture Overview & Decisions, Content Management System Guide, System Overview
+
+## 🎯 N8N AUTOMATION FRAMEWORK
+
+n8n Cloud serves as the constitutional automation platform for the UYSP AI Coach Platform, handling all workflow automation tasks including content processing, user onboarding, and system maintenance. This guide provides complete implementation patterns using only approved technologies.
+
+### **Core Responsibilities:**
+- **Content Pipeline Automation**: Google Drive → AI Processing → PostgreSQL Storage
+- **User Onboarding**: Account creation → OAuth setup → Welcome emails
+- **System Maintenance**: Database cleanup, analytics generation, error notifications
+- **Integration Management**: All external service integrations flow through n8n
+
+## 🚫 FORBIDDEN AUTOMATION PATTERNS
+
+**NEVER IMPLEMENT**:
+- ❌ **Scheduled Jobs/Cron** (n8n handles ALL automation)
+- ❌ **Message Queues** (RabbitMQ, Apache Kafka, etc.)
+- ❌ **Background Job Processors** (Bull, Agenda, etc.)
+- ❌ **Event Streaming** (Apache Kafka, AWS EventBridge)
+- ❌ **Webhook Platforms** (Zapier, Integromat) - n8n only
+
+## ✅ APPROVED N8N INTEGRATION PATTERNS
+
+### **Constitutional n8n Configuration:**
+
+```json
+{
+  "n8n_version": "1.0+",
+  "deployment": "n8n Cloud",
+  "authentication": {
+    "api_key": "ENVIRONMENT_VARIABLE",
+    "webhook_secret": "ENVIRONMENT_VARIABLE"
+  },
+  "integrations": {
+    "google_drive": "approved",
+    "openai": "approved", 
+    "postgresql": "approved",
+    "smtp": "approved",
+    "kajabi": "approved"
+  },
+  "forbidden_nodes": [
+    "Redis", "Circuit Breaker", "Message Queue", "Vector DB"
+  ]
+}
+```
+
+## 🔄 CONTENT PROCESSING WORKFLOW
+
+### **Workflow 1: Google Drive Content Pipeline**
+
+```json
+{
+  "name": "Content Processing Pipeline",
+  "description": "Automated content processing from Google Drive to PostgreSQL",
+  "trigger": {
+    "type": "Google Drive Trigger",
+    "config": {
+      "folder_id": "{{ GOOGLE_DRIVE_CONTENT_FOLDER }}",
+      "trigger_on": "file_added",
+      "file_types": ["pdf", "docx", "txt", "pptx"],
+      "polling_interval": "1 minute"
+    }
+  },
+  "nodes": [
+    {
+      "name": "File Detection",
+      "type": "Google Drive",
+      "operation": "download",
+      "parameters": {
+        "fileId": "={{ $json.id }}",
+        "options": {
+          "fileName": "={{ $json.name }}",
+          "mimeType": "={{ $json.mimeType }}"
+        }
+      }
+    },
+    {
+      "name": "Text Extraction",
+      "type": "Code",
+      "parameters": {
+        "jsCode": `
+// ✅ APPROVED: Text extraction logic
+const fileBuffer = Buffer.from($input.first().binary.data, 'base64');
+const mimeType = $input.first().json.mimeType;
+const fileName = $input.first().json.name;
+
+let extractedText = '';
+
+// Extract text based on file type
+switch(mimeType) {
+  case 'text/plain':
+    extractedText = fileBuffer.toString('utf8');
+    break;
+  case 'application/pdf':
+    // Use PDF parsing library
+    extractedText = await extractPDFText(fileBuffer);
+    break;
+  case 'application/vnd.openxmlformats-officedocument.wordprocessingml.document':
+    // Use DOCX parsing library
+    extractedText = await extractDocxText(fileBuffer);
+    break;
+  default:
+    throw new Error('Unsupported file type: ' + mimeType);
+}
+
+return [{
+  json: {
+    fileName,
+    mimeType,
+    extractedText,
+    fileSize: fileBuffer.length,
+    processingTimestamp: new Date().toISOString()
+  }
+}];
+        `
+      }
+    },
+    {
+      "name": "AI Content Processing",
+      "type": "OpenAI",
+      "parameters": {
+        "resource": "chat",
+        "operation": "create",
+        "model": "gpt-4o",
+        "messages": [
+          {
+            "role": "system",
+            "content": "You are an expert content structurer for the UYSP AI Coach Platform. Transform content into the required JSON format with constitutional compliance."
+          },
+          {
+            "role": "user", 
+            "content": "={{ 'File: ' + $json.fileName + '\\n\\nContent: ' + $json.extractedText + '\\n\\nStructure this content according to UYSP constitutional requirements with content_type as one of: methodology, playbook, principle, reference, framework. Return valid JSON only.' }}"
+          }
+        ],
+        "temperature": 0.3,
+        "response_format": {
+          "type": "json_object"
+        }
+      }
+    },
+    {
+      "name": "Content Validation",
+      "type": "Code",
+      "parameters": {
+        "jsCode": `
+// ✅ APPROVED: Constitutional content validation
+const aiResponse = JSON.parse($input.first().json.choices[0].message.content);
+
+// Validate against constitutional requirements
+const validContentTypes = ['methodology', 'playbook', 'principle', 'reference', 'framework'];
+if (!validContentTypes.includes(aiResponse.content_type)) {
+  throw new Error('Invalid content_type: ' + aiResponse.content_type);
+}
+
+// Validate required fields
+const requiredFields = ['topic', 'title', 'content_type', 'content', 'keywords'];
+for (const field of requiredFields) {
+  if (!aiResponse[field]) {
+    throw new Error('Missing required field: ' + field);
+  }
+}
+
+// Validate quality score
+if (aiResponse.quality_score < 0 || aiResponse.quality_score > 10) {
+  aiResponse.quality_score = 5; // Default score
+}
+
+return [{ json: aiResponse }];
+        `
+      }
+    },
+    {
+      "name": "Store in PostgreSQL",
+      "type": "Postgres",
+      "parameters": {
+        "operation": "insert",
+        "schema": "public",
+        "table": "content_modules",
+        "columns": "topic,title,content_type,content,keywords,quality_score,source_file_id,is_active",
+        "values": "={{ $json.topic }},={{ $json.title }},={{ $json.content_type }},={{ JSON.stringify($json.content) }},={{ JSON.stringify($json.keywords) }},={{ $json.quality_score }},={{ $('File Detection').first().json.id }},true"
+      }
+    },
+    {
+      "name": "Success Notification",
+      "type": "Email",
+      "parameters": {
+        "transport": "smtp",
+        "subject": "Content Processed Successfully: {{ $('File Detection').first().json.name }}",
+        "email": "content-team@uysp.ai",
+        "text": "File '{{ $('File Detection').first().json.name }}' has been successfully processed and added to the content library.\\n\\nDetails:\\n- Topic: {{ $json.topic }}\\n- Content Type: {{ $json.content_type }}\\n- Quality Score: {{ $json.quality_score }}\\n- Keywords: {{ $json.keywords.join(', ') }}"
+      }
+    }
+  ],
+  "error_handling": {
+    "on_error": {
+      "type": "Email",
+      "parameters": {
+        "subject": "Content Processing Failed: {{ $('File Detection').first().json.name }}",
+        "email": "alerts@uysp.ai",
+        "text": "Content processing failed for file: {{ $('File Detection').first().json.name }}\\n\\nError: {{ $json.error.message }}"
+      }
+    }
+  }
+}
+```
+
+## 👤 USER ONBOARDING WORKFLOW
+
+### **Workflow 2: Kajabi User Registration**
+
+```json
+{
+  "name": "User Onboarding Automation",
+  "description": "Automated user account creation and OAuth setup",
+  "trigger": {
+    "type": "Webhook",
+    "config": {
+      "path": "/webhook/kajabi/user-created",
+      "method": "POST",
+      "authentication": {
+        "type": "header",
+        "name": "X-Kajabi-Webhook-Secret",
+        "value": "{{ KAJABI_WEBHOOK_SECRET }}"
+      }
+    }
+  },
+  "nodes": [
+    {
+      "name": "Validate Kajabi Webhook",
+      "type": "Code",
+      "parameters": {
+        "jsCode": `
+// ✅ APPROVED: Webhook validation
+const payload = $input.first().json;
+const requiredFields = ['user_id', 'email', 'tier', 'name'];
+
+for (const field of requiredFields) {
+  if (!payload[field]) {
+    throw new Error('Missing required field: ' + field);
+  }
+}
+
+// Validate tier
+const validTiers = ['bronze', 'silver', 'gold', 'platinum'];
+if (!validTiers.includes(payload.tier)) {
+  throw new Error('Invalid tier: ' + payload.tier);
+}
+
+return [{ json: payload }];
+        `
+      }
+    },
+    {
+      "name": "Create User Account",
+      "type": "Postgres",
+      "parameters": {
+        "operation": "insert",
+        "schema": "public", 
+        "table": "users",
+        "columns": "email,password_hash,tier,kajabi_customer_id,name,is_active",
+        "values": "={{ $json.email }},{{ $json.password_hash || 'kajabi_managed' }},={{ $json.tier }},={{ $json.user_id }},={{ $json.name }},true",
+        "returnFields": "user_id,email,tier"
+      }
+    },
+    {
+      "name": "Generate OAuth Client",
+      "type": "Code",
+      "parameters": {
+        "jsCode": `
+// ✅ APPROVED: OAuth client generation
+const crypto = require('crypto');
+
+const clientId = crypto.randomUUID();
+const clientSecret = crypto.randomBytes(32).toString('hex');
+const clientName = 'Custom GPT for ' + $input.first().json.name;
+
+return [{
+  json: {
+    client_id: clientId,
+    client_secret: clientSecret,
+    client_name: clientName,
+    redirect_uris: ['https://chatgpt.com/aip/oauth/callback'],
+    user_id: $('Create User Account').first().json.user_id
+  }
+}];
+        `
+      }
+    },
+    {
+      "name": "Store OAuth Client",
+      "type": "Postgres",
+      "parameters": {
+        "operation": "insert",
+        "schema": "public",
+        "table": "oauth_clients",
+        "columns": "client_id,client_secret,client_name,redirect_uris,created_by",
+        "values": "={{ $json.client_id }},={{ $json.client_secret }},={{ $json.client_name }},={{ JSON.stringify($json.redirect_uris) }},={{ $json.user_id }}"
+      }
+    },
+    {
+      "name": "Send Welcome Email",
+      "type": "Email",
+      "parameters": {
+        "transport": "smtp",
+        "to": "={{ $('Create User Account').first().json.email }}",
+        "subject": "Welcome to UYSP AI Coach - Your Custom GPT Setup Instructions",
+        "html": `
+<!DOCTYPE html>
+<html>
+<body style="font-family: Arial, sans-serif; line-height: 1.6; color: #333;">
+  <div style="max-width: 600px; margin: 0 auto; padding: 20px;">
+    <h1>Welcome to UYSP AI Coach Platform!</h1>
+    <p>Hi {{ $('Create User Account').first().json.name }},</p>
+    
+    <h2>Your Custom GPT Credentials</h2>
+    <div style="background: #fff3cd; padding: 15px; border-radius: 5px;">
+      <strong>Client ID:</strong> {{ $('Generate OAuth Client').first().json.client_id }}<br>
+      <strong>Client Secret:</strong> {{ $('Generate OAuth Client').first().json.client_secret }}<br>
+      <strong>Authorization URL:</strong> {{ process.env.BASE_URL }}/oauth/authorize<br>
+      <strong>Token URL:</strong> {{ process.env.BASE_URL }}/oauth/token
+    </div>
+    
+    <p><a href="{{ process.env.BASE_URL }}/setup-guide">Complete Setup Guide</a></p>
+  </div>
+</body>
+</html>
+        `
+      }
+    },
+    {
+      "name": "Log User Creation",
+      "type": "Postgres",
+      "parameters": {
+        "operation": "insert",
+        "schema": "public",
+        "table": "usage_logs",
+        "columns": "user_id,endpoint,method,request_body,response_status,metadata",
+        "values": "={{ $('Create User Account').first().json.user_id }},/webhook/kajabi/user-created,POST,{{ JSON.stringify($input.first().json) }},200,{{ JSON.stringify({event: 'user_onboarding', source: 'kajabi'}) }}"
+      }
+    }
+  ]
+}
+```
+
+## 🧹 SYSTEM MAINTENANCE WORKFLOWS
+
+### **Workflow 3: Database Cleanup**
+
+```json
+{
+  "name": "Database Maintenance",
+  "description": "Regular database cleanup and optimization",
+  "trigger": {
+    "type": "Schedule",
+    "config": {
+      "interval": "daily",
+      "time": "02:00"
+    }
+  },
+  "nodes": [
+    {
+      "name": "Cleanup Expired Sessions",
+      "type": "Postgres",
+      "parameters": {
+        "operation": "delete",
+        "schema": "public",
+        "table": "oauth_sessions",
+        "where": "expires_at < NOW() AND revoked = false"
+      }
+    },
+    {
+      "name": "Cleanup Authorization Codes",
+      "type": "Postgres", 
+      "parameters": {
+        "operation": "delete",
+        "schema": "public",
+        "table": "authorization_codes",
+        "where": "expires_at < NOW()"
+      }
+    },
+    {
+      "name": "Cleanup Rate Limit Buckets",
+      "type": "Postgres",
+      "parameters": {
+        "operation": "delete",
+        "schema": "public",
+        "table": "rate_limit_buckets", 
+        "where": "window_end < NOW() - INTERVAL '1 hour'"
+      }
+    },
+    {
+      "name": "Archive Old Usage Logs",
+      "type": "Postgres",
+      "parameters": {
+        "operation": "delete",
+        "schema": "public",
+        "table": "usage_logs",
+        "where": "created_at < NOW() - INTERVAL '90 days'"
+      }
+    },
+    {
+      "name": "Update Content Usage Stats",
+      "type": "Postgres",
+      "parameters": {
+        "operation": "execute",
+        "query": `
+          UPDATE content_modules 
+          SET usage_count = (
+            SELECT COUNT(*) 
+            FROM usage_logs 
+            WHERE metadata->>'content_modules_used' LIKE '%' || content_modules.module_id::text || '%'
+          )
+          WHERE updated_at < NOW() - INTERVAL '1 day'
+        `
+      }
+    },
+    {
+      "name": "Generate Daily Report",
+      "type": "Code",
+      "parameters": {
+        "jsCode": `
+// ✅ APPROVED: Daily metrics calculation
+const sessionCleanup = $('Cleanup Expired Sessions').first().json.rowCount || 0;
+const codeCleanup = $('Cleanup Authorization Codes').first().json.rowCount || 0;
+const bucketCleanup = $('Cleanup Rate Limit Buckets').first().json.rowCount || 0;
+const logArchive = $('Archive Old Usage Logs').first().json.rowCount || 0;
+
+return [{
+  json: {
+    date: new Date().toISOString().split('T')[0],
+    cleanup_stats: {
+      expired_sessions_removed: sessionCleanup,
+      expired_codes_removed: codeCleanup,
+      old_rate_buckets_removed: bucketCleanup,
+      old_logs_archived: logArchive
+    },
+    summary: 'Daily maintenance completed successfully'
+  }
+}];
+        `
+      }
+    },
+    {
+      "name": "Send Maintenance Report",
+      "type": "Email",
+      "parameters": {
+        "to": "ops@uysp.ai",
+        "subject": "Daily Maintenance Report - {{ $json.date }}",
+        "text": "Daily maintenance completed:\\n\\n- Expired sessions removed: {{ $json.cleanup_stats.expired_sessions_removed }}\\n- Expired auth codes removed: {{ $json.cleanup_stats.expired_codes_removed }}\\n- Old rate limit buckets removed: {{ $json.cleanup_stats.old_rate_buckets_removed }}\\n- Old logs archived: {{ $json.cleanup_stats.old_logs_archived }}"
+      }
+    }
+  ]
+}
+```
+
+## 📊 ANALYTICS & REPORTING WORKFLOWS
+
+### **Workflow 4: Usage Analytics Generation**
+
+```json
+{
+  "name": "Weekly Analytics Report",
+  "description": "Generate comprehensive usage analytics",
+  "trigger": {
+    "type": "Schedule",
+    "config": {
+      "interval": "weekly",
+      "day": "monday",
+      "time": "09:00"
+    }
+  },
+  "nodes": [
+    {
+      "name": "Calculate User Metrics",
+      "type": "Postgres",
+      "parameters": {
+        "operation": "select",
+        "query": `
+          SELECT 
+            tier,
+            COUNT(*) as user_count,
+            SUM(CASE WHEN last_login > NOW() - INTERVAL '7 days' THEN 1 ELSE 0 END) as active_users
+          FROM users 
+          WHERE is_active = true
+          GROUP BY tier
+        `
+      }
+    },
+    {
+      "name": "Calculate API Usage",
+      "type": "Postgres", 
+      "parameters": {
+        "operation": "select",
+        "query": `
+          SELECT 
+            DATE(created_at) as date,
+            COUNT(*) as requests,
+            SUM(tokens_used) as total_tokens,
+            SUM(cost_usd) as total_cost,
+            AVG(response_time_ms) as avg_response_time
+          FROM usage_logs 
+          WHERE created_at > NOW() - INTERVAL '7 days'
+          GROUP BY DATE(created_at)
+          ORDER BY date
+        `
+      }
+    },
+    {
+      "name": "Calculate Content Performance",
+      "type": "Postgres",
+      "parameters": {
+        "operation": "select", 
+        "query": `
+          SELECT 
+            content_type,
+            COUNT(*) as total_modules,
+            AVG(quality_score) as avg_quality,
+            SUM(usage_count) as total_usage
+          FROM content_modules 
+          WHERE is_active = true
+          GROUP BY content_type
+        `
+      }
+    },
+    {
+      "name": "Generate Report",
+      "type": "Code",
+      "parameters": {
+        "jsCode": `
+// ✅ APPROVED: Analytics report generation
+const userMetrics = $('Calculate User Metrics').all();
+const apiUsage = $('Calculate API Usage').all();
+const contentPerformance = $('Calculate Content Performance').all();
+
+const report = {
+  week_ending: new Date().toISOString().split('T')[0],
+  user_metrics: userMetrics,
+  api_usage: apiUsage,
+  content_performance: contentPerformance,
+  summary: {
+    total_users: userMetrics.reduce((sum, tier) => sum + tier.json.user_count, 0),
+    total_active_users: userMetrics.reduce((sum, tier) => sum + tier.json.active_users, 0),
+    total_requests: apiUsage.reduce((sum, day) => sum + day.json.requests, 0),
+    total_cost: apiUsage.reduce((sum, day) => sum + day.json.total_cost, 0),
+    avg_response_time: apiUsage.reduce((sum, day) => sum + day.json.avg_response_time, 0) / apiUsage.length
+  }
+};
+
+return [{ json: report }];
+        `
+      }
+    },
+    {
+      "name": "Send Analytics Report",
+      "type": "Email",
+      "parameters": {
+        "to": "founders@uysp.ai",
+        "subject": "Weekly Analytics Report - {{ $json.week_ending }}",
+        "html": `
+<h2>UYSP AI Coach Platform - Weekly Report</h2>
+<h3>Summary</h3>
+<ul>
+  <li>Total Users: {{ $json.summary.total_users }}</li>
+  <li>Active Users: {{ $json.summary.total_active_users }}</li>
+  <li>API Requests: {{ $json.summary.total_requests }}</li>
+  <li>Total Cost: ${{ $json.summary.total_cost.toFixed(2) }}</li>
+  <li>Avg Response Time: {{ $json.summary.avg_response_time.toFixed(0) }}ms</li>
+</ul>
+        `
+      }
+    }
+  ]
+}
+```
+
+## 🔧 N8N CONFIGURATION MANAGEMENT
+
+### **Environment Variables Setup:**
+
+```bash
+# ✅ APPROVED: n8n environment configuration
+N8N_API_KEY=your-n8n-api-key
+N8N_WEBHOOK_SECRET=your-webhook-secret
+
+# Database connection
+DATABASE_URL=postgresql://user:pass@host:port/database
+
+# OpenAI integration
+OPENAI_API_KEY=your-openai-api-key
+
+# Google Drive integration
+GOOGLE_DRIVE_CLIENT_ID=your-google-client-id
+GOOGLE_DRIVE_CLIENT_SECRET=your-google-client-secret
+GOOGLE_DRIVE_REFRESH_TOKEN=your-refresh-token
+GOOGLE_DRIVE_CONTENT_FOLDER=your-folder-id
+
+# Email configuration
+SMTP_HOST=your-smtp-host
+SMTP_PORT=587
+SMTP_USER=your-smtp-user
+SMTP_PASS=your-smtp-password
+
+# Kajabi integration
+KAJABI_API_KEY=your-kajabi-api-key
+KAJABI_WEBHOOK_SECRET=your-kajabi-webhook-secret
+
+# Base URL for webhooks
+BASE_URL=https://your-replit-url.com
+```
+
+### **Workflow Deployment Script:**
+
+```javascript
+// ✅ APPROVED: n8n workflow deployment
+class N8nDeployment {
+  constructor() {
+    this.apiKey = process.env.N8N_API_KEY;
+    this.baseUrl = 'https://your-n8n-instance.com/api/v1';
+  }
+
+  async deployWorkflow(workflowConfig) {
+    const response = await fetch(`${this.baseUrl}/workflows`, {
+      method: 'POST',
+      headers: {
+        'Authorization': `Bearer ${this.apiKey}`,
+        'Content-Type': 'application/json'
+      },
+      body: JSON.stringify(workflowConfig)
+    });
+
+    if (!response.ok) {
+      throw new Error(`Failed to deploy workflow: ${response.statusText}`);
+    }
+
+    return await response.json();
+  }
+
+  async activateWorkflow(workflowId) {
+    const response = await fetch(`${this.baseUrl}/workflows/${workflowId}/activate`, {
+      method: 'POST',
+      headers: {
+        'Authorization': `Bearer ${this.apiKey}`
+      }
+    });
+
+    return response.ok;
+  }
+}
+```
+
+## 🔍 MONITORING & ALERTING
+
+### **Workflow Health Monitoring:**
+
+```json
+{
+  "name": "Workflow Health Monitor",
+  "description": "Monitor all workflows and alert on failures",
+  "trigger": {
+    "type": "Schedule",
+    "config": {
+      "interval": "hourly"
+    }
+  },
+  "nodes": [
+    {
+      "name": "Check Failed Workflows",
+      "type": "n8n API",
+      "parameters": {
+        "operation": "getExecutions",
+        "filters": {
+          "status": "error",
+          "startedAfter": "{{ new Date(Date.now() - 3600000).toISOString() }}"
+        }
+      }
+    },
+    {
+      "name": "Alert on Failures",
+      "type": "Code",
+      "parameters": {
+        "jsCode": `
+// ✅ APPROVED: Failure alerting logic
+const failures = $input.all();
+
+if (failures.length > 0) {
+  const alert = {
+    timestamp: new Date().toISOString(),
+    failed_workflows: failures.length,
+    details: failures.map(f => ({
+      workflow: f.json.workflowName,
+      error: f.json.data.resultData.error.message,
+      time: f.json.startedAt
+    }))
+  };
+  
+  return [{ json: alert }];
+} else {
+  return [{ json: { status: 'all_workflows_healthy' } }];
+}
+        `
+      }
+    },
+    {
+      "name": "Send Alert Email",
+      "type": "Email",
+      "parameters": {
+        "to": "alerts@uysp.ai",
+        "subject": "n8n Workflow Failures Detected",
+        "text": "{{ $json.failed_workflows }} workflow(s) failed in the last hour.\\n\\nDetails:\\n{{ JSON.stringify($json.details, null, 2) }}"
+      }
+    }
+  ]
+}
+```
+
+This n8n Integration & Automation Guide provides complete workflow automation patterns that maintain constitutional compliance while handling all critical platform automation needs through the approved n8n Cloud platform.

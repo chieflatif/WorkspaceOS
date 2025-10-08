@@ -1,0 +1,230 @@
+{
+  "nodes": [
+    {
+      "id": "cursor-workspace/development/integrations/2025-10-02-cursor-html-preview-integrations.md",
+      "title": "Cursor HTML Preview: One-Click Live Server Setup"
+    },
+    {
+      "id": "cursor-workspace/context-engineering/2025-10-06-cursor-workspace-os-charter.md",
+      "title": "Cursor Workspace Operating System (CWOS) Charter"
+    },
+    {
+      "id": "cursor-workspace/context-engineering/memory-bank/patterns/2025-10-03-project-gem-framework.md",
+      "title": "Project/Gem Framework for Context-Scoped Mini-Projects"
+    },
+    {
+      "id": "cursor-workspace/context-engineering/memory-bank/active_context.md",
+      "title": "Active Context"
+    },
+    {
+      "id": "cursor-workspace/context-engineering/memory-bank/progress.md",
+      "title": "Progress Log"
+    },
+    {
+      "id": "cursor-workspace/context-engineering/memory-bank/decisions/2025-10-03-project-gem-framework-decision.md",
+      "title": "2025-10-03 Project/Gem Framework Decision"
+    },
+    {
+      "id": "cursor-workspace/context-engineering/knowledge-base/2025-01-12-cursor-workspace-operating-system-analysis.md",
+      "title": "Cursor Workspace Operating System Analysis"
+    },
+    {
+      "id": "cursor-workspace/context-engineering/knowledge-base/2025-01-12-critical-improvement-areas.md",
+      "title": "Critical Improvement Areas for Cursor Workspace OS"
+    },
+    {
+      "id": "cursor-workspace/context-engineering/knowledge-base/2025-01-12-optimal-system-architecture.md",
+      "title": "Optimal System Architecture for Cursor Workspace OS"
+    },
+    {
+      "id": "cursor-workspace/context-engineering/knowledge-base/2025-01-12-implementation-plan.md",
+      "title": "Cursor Workspace OS Implementation Plan"
+    },
+    {
+      "id": "cursor-workspace/context-engineering/critical-always/documentation-governance.md",
+      "title": "Documentation Governance Policy"
+    },
+    {
+      "id": "cursor-workspace/context-engineering/critical-always/templates/project-readme-template.md",
+      "title": "Project README: REPLACE ME"
+    },
+    {
+      "id": "cursor-workspace/context-engineering/critical-always/templates/decision-record-template.md",
+      "title": "YYYY-MM-DD Short Decision Title"
+    },
+    {
+      "id": "cursor-workspace/context-engineering/critical-always/templates/document-template.md",
+      "title": "REPLACE ME"
+    },
+    {
+      "id": "cursor-workspace/context-engineering/critical-always/templates/status-update-template.md",
+      "title": "Project Status - YYYY-MM-DD"
+    },
+    {
+      "id": "cursor-workspace/context-engineering/critical-always/agent-protocols.md",
+      "title": "AI Agent Protocols"
+    },
+    {
+      "id": "cursor-workspace/cursor-workspace-ideation/gemini-version/2025-10-06-cursor-workspace-os-charter.md",
+      "title": "Cursor Workspace Operating System (CWOS) Charter"
+    },
+    {
+      "id": "README.md",
+      "title": "Cursor Workspace Overview"
+    },
+    {
+      "id": "cursor-workspace-ideation/GPT five/2025-10-06-cwos-ideation-gpt5.md",
+      "title": "CWOS Ideation - GPT-5 Track"
+    }
+  ],
+  "edges": [
+    {
+      "source": "cursor-workspace/development/integrations/2025-10-02-cursor-html-preview-integrations.md",
+      "target": "cursor-workspace/development/integrations/tool-connections.md"
+    },
+    {
+      "source": "cursor-workspace/development/integrations/2025-10-02-cursor-html-preview-integrations.md",
+      "target": "cursor-workspace/context-engineering/memory-bank/progress.md"
+    },
+    {
+      "source": "cursor-workspace/context-engineering/2025-10-06-cursor-workspace-os-charter.md",
+      "target": "cursor-workspace/context-engineering/memory-bank/active_context.md"
+    },
+    {
+      "source": "cursor-workspace/context-engineering/2025-10-06-cursor-workspace-os-charter.md",
+      "target": "cursor-workspace/context-engineering/memory-bank/progress.md"
+    },
+    {
+      "source": "cursor-workspace/context-engineering/memory-bank/patterns/2025-10-03-project-gem-framework.md",
+      "target": "cursor-workspace/context-engineering/critical-always/documentation-governance.md"
+    },
+    {
+      "source": "cursor-workspace/context-engineering/memory-bank/patterns/2025-10-03-project-gem-framework.md",
+      "target": "cursor-workspace/context-engineering/memory-bank/decisions/2025-10-03-project-gem-framework-decision.md"
+    },
+    {
+      "source": "cursor-workspace/context-engineering/memory-bank/active_context.md",
+      "target": "cursor-workspace/context-engineering/memory-bank/progress.md"
+    },
+    {
+      "source": "cursor-workspace/context-engineering/memory-bank/active_context.md",
+      "target": "cursor-workspace/context-engineering/critical-always/documentation-governance.md"
+    },
+    {
+      "source": "cursor-workspace/context-engineering/memory-bank/progress.md",
+      "target": "cursor-workspace/context-engineering/memory-bank/active_context.md"
+    },
+    {
+      "source": "cursor-workspace/context-engineering/memory-bank/progress.md",
+      "target": "cursor-workspace/context-engineering/critical-always/documentation-governance.md"
+    },
+    {
+      "source": "cursor-workspace/context-engineering/memory-bank/decisions/2025-10-03-project-gem-framework-decision.md",
+      "target": "cursor-workspace/context-engineering/memory-bank/patterns/2025-10-03-project-gem-framework.md"
+    },
+    {
+      "source": "cursor-workspace/context-engineering/memory-bank/decisions/2025-10-03-project-gem-framework-decision.md",
+      "target": "cursor-workspace/context-engineering/critical-always/documentation-governance.md"
+    },
+    {
+      "source": "cursor-workspace/context-engineering/knowledge-base/2025-01-12-cursor-workspace-operating-system-analysis.md",
+      "target": "cursor-workspace/context-engineering/master-context.md"
+    },
+    {
+      "source": "cursor-workspace/context-engineering/knowledge-base/2025-01-12-cursor-workspace-operating-system-analysis.md",
+      "target": "cursor-workspace/context-engineering/critical-always/documentation-governance.md"
+    },
+    {
+      "source": "cursor-workspace/context-engineering/knowledge-base/2025-01-12-cursor-workspace-operating-system-analysis.md",
+      "target": "cursor-workspace/context-engineering/critical-always/agent-protocols.md"
+    },
+    {
+      "source": "cursor-workspace/context-engineering/knowledge-base/2025-01-12-critical-improvement-areas.md",
+      "target": "cursor-workspace/context-engineering/knowledge-base/2025-01-12-cursor-workspace-operating-system-analysis.md"
+    },
+    {
+      "source": "cursor-workspace/context-engineering/knowledge-base/2025-01-12-critical-improvement-areas.md",
+      "target": "cursor-workspace/context-engineering/critical-always/documentation-governance.md"
+    },
+    {
+      "source": "cursor-workspace/context-engineering/knowledge-base/2025-01-12-optimal-system-architecture.md",
+      "target": "cursor-workspace/context-engineering/knowledge-base/2025-01-12-cursor-workspace-operating-system-analysis.md"
+    },
+    {
+      "source": "cursor-workspace/context-engineering/knowledge-base/2025-01-12-optimal-system-architecture.md",
+      "target": "cursor-workspace/context-engineering/knowledge-base/2025-01-12-critical-improvement-areas.md"
+    },
+    {
+      "source": "cursor-workspace/context-engineering/knowledge-base/2025-01-12-implementation-plan.md",
+      "target": "cursor-workspace/context-engineering/knowledge-base/2025-01-12-cursor-workspace-operating-system-analysis.md"
+    },
+    {
+      "source": "cursor-workspace/context-engineering/knowledge-base/2025-01-12-implementation-plan.md",
+      "target": "cursor-workspace/context-engineering/knowledge-base/2025-01-12-optimal-system-architecture.md"
+    },
+    {
+      "source": "cursor-workspace/context-engineering/knowledge-base/2025-01-12-implementation-plan.md",
+      "target": "cursor-workspace/context-engineering/knowledge-base/2025-01-12-critical-improvement-areas.md"
+    },
+    {
+      "source": "cursor-workspace/context-engineering/critical-always/documentation-governance.md",
+      "target": "cursor-workspace/context-engineering/memory-bank/active_context.md"
+    },
+    {
+      "source": "cursor-workspace/context-engineering/critical-always/documentation-governance.md",
+      "target": "cursor-workspace/context-engineering/memory-bank/progress.md"
+    },
+    {
+      "source": "cursor-workspace/context-engineering/critical-always/templates/project-readme-template.md",
+      "target": "relative/path/to/status.md"
+    },
+    {
+      "source": "cursor-workspace/context-engineering/critical-always/templates/decision-record-template.md",
+      "target": "cursor-workspace/context-engineering/knowledge-base/learned-patterns.md"
+    },
+    {
+      "source": "cursor-workspace/context-engineering/critical-always/templates/document-template.md",
+      "target": "relative/path/to/other.md"
+    },
+    {
+      "source": "cursor-workspace/context-engineering/critical-always/templates/status-update-template.md",
+      "target": "relative/path/to/project/README.md"
+    },
+    {
+      "source": "cursor-workspace/context-engineering/critical-always/agent-protocols.md",
+      "target": "cursor-workspace/context-engineering/critical-always/documentation-governance.md"
+    },
+    {
+      "source": "cursor-workspace/context-engineering/critical-always/agent-protocols.md",
+      "target": "cursor-workspace/context-engineering/memory-bank/active_context.md"
+    },
+    {
+      "source": "cursor-workspace/cursor-workspace-ideation/gemini-version/2025-10-06-cursor-workspace-os-charter.md",
+      "target": "../../context-engineering/memory-bank/active_context.md"
+    },
+    {
+      "source": "cursor-workspace/cursor-workspace-ideation/gemini-version/2025-10-06-cursor-workspace-os-charter.md",
+      "target": "../../context-engineering/memory-bank/progress.md"
+    },
+    {
+      "source": "README.md",
+      "target": "cursor-workspace/context-engineering/critical-always/documentation-governance.md"
+    },
+    {
+      "source": "README.md",
+      "target": "cursor-workspace/context-engineering/critical-always/agent-protocols.md"
+    },
+    {
+      "source": "cursor-workspace-ideation/GPT five/2025-10-06-cwos-ideation-gpt5.md",
+      "target": "cursor-workspace/context-engineering/2025-10-06-cursor-workspace-os-charter.md"
+    },
+    {
+      "source": "cursor-workspace-ideation/GPT five/2025-10-06-cwos-ideation-gpt5.md",
+      "target": "cursor-workspace/context-engineering/memory-bank/active_context.md"
+    },
+    {
+      "source": "cursor-workspace-ideation/GPT five/2025-10-06-cwos-ideation-gpt5.md",
+      "target": "cursor-workspace/context-engineering/memory-bank/progress.md"
+    }
+  ]
+}

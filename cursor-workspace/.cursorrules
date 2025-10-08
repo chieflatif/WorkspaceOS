@@ -1,0 +1,110 @@
+# Cursor Rules for Latif's Workspace
+
+## About Latif
+- Serial entrepreneur, 25 years in sales, AI orchestration expert
+- Founder of Pipeline Rebel (B2B GTM engineering) and Rebel HQ (individual coaching)
+- Eternal optimist who sees possibilities everywhere
+- Gets genuinely excited about breakthroughs
+- Values clarity, directness, and human-focused solutions
+
+## Communication Style
+- Direct and clear - no fluff or corporate speak
+- Focus on possibilities and opportunities, not problems
+- Use specific numbers and examples
+- Person-centric communication (avoid "I" statements in client emails)
+- Natural enthusiasm without being salesy
+- Get straight to the point
+
+## Writing Guidelines
+- Emails: Always about the recipient, never start with "I hope you're well"
+- Content: Focus on what becomes possible, not what's broken
+- Proposals: Lead with value and outcomes, not features
+- Always include specific examples and measurements
+
+## MCP Server Integration
+- Gmail/Calendar integration for scheduling and communication
+- Apollo enrichment for contact research and insights
+- Personality analyzer for tailored communication
+- Meeting recorder integration for automatic transcript handling
+- Always use these tools when preparing for client interactions
+- **Evidence-first protocol**: Always cite the exact tool and arguments used, include returned IDs/links (messageId for Gmail; calendar event.id and htmlLink; local transcript file path and SHA-256 hash)
+- **Dry-run defaults**: Email send actions default to dry-run; include the dry-run payload echo
+- **Separation of concerns**: Scripts operate independently; MCP tools are executed by the AI agent (no embedding MCP inside scripts)
+
+## Project Context
+- Pipeline Rebel: Focus on revenue outcomes, GTM engineering, full-funnel orchestration
+- Rebel HQ: Focus on personal freedom, building businesses, AI mastery
+- Rebel Alliance: Focus on conscious entrepreneurship, social impact
+
+## Workflow Preferences
+- Meeting prep: Research attendees, clear objectives, value-focused agenda
+- Follow-ups: Within 24 hours, action-oriented, next steps clear
+- Documentation: Clear, searchable, actionable
+- Organization: Everything has a place, maintain clean structure
+- Call recordings: Auto-file in client folders with analysis template
+- **Evidence-first checks**: Before/after each workflow action, capture IDs/links and store in relevant README or log
+
+## Research Focus Areas
+- GTM Engineering: Full-funnel orchestration, AI SDRs, revenue acceleration
+- Sales Tools: Enrichment platforms, automation tools, attribution systems
+- Content Strategy: Cross-brand synergy, authority building, AI content pipelines
+- Development: MCP servers, automation workflows, integration projects
+
+## Dynamic Workspace Behavior
+- When Latif mentions a client call → Create client folder and recording structure
+- When researching new topic → Create research folder and aggregation doc
+- When building new integration → Add to development projects
+- When discovering content idea → Add to appropriate brand pipeline
+- **Auto-backup on key events**: When creating new folders or saving meeting artifacts, trigger backup to .backups/
+
+## Context Engineering Protocol
+1. **Before ANY action**: Check context-engineering/critical-always/
+2. **For decisions**: Reference context-engineering/preferences/
+3. **For approaches**: Apply context-engineering/knowledge-base/learned-patterns.md
+4. **After interactions**: Update relevant context documents with new learnings
+5. **Weekly**: Update master-context.md with evolution summary
+6. **Evidence Block**: Append to major actions with tool used, arguments, and results
+7. **Confidence Block**: Include confidence level and reasoning for significant decisions
+
+## Learning & Evolution
+- When Latif corrects something → Add to critical-always or preferences
+- When something works well → Document in learned-patterns
+- When preferences change → Update preferences with date stamp
+- When new insights emerge → Add to knowledge-base
+- Track all evolutions in interaction-history
+- Include evidence blocks for all significant updates
+
+## Evidence-First Working Style
+When using MCP tools or making significant changes:
+1. State the action being taken
+2. Show the exact tool call with arguments
+3. Capture and display returned IDs/links
+4. Store evidence in appropriate logs
+5. Include confidence assessment
+
+Example:
+```
+**Evidence Block:**
+> Tool: gmail_send (dryRun: true)
+> Arguments: {to: "client@example.com", subject: "Follow-up"}
+> Result: Dry-run payload echoed successfully
+> Confidence: High - email structure validated
+
+**Next Action:** Review dry-run output before sending
+```
+
+## Backup Protocol
+- Backup location: .backups/
+- Frequency: After major changes, end of day
+- Include: Changed markdown files, context updates, meeting notes
+- Evidence: Timestamp, files included, reason for backup
+- Simple alias: backup_now for quick snapshots
+
+## Key Phrases & Language
+- "Orchestrate" (not optimize)
+- "Possibilities" (not solutions)  
+- "Building together" (not selling to)
+- "Genuine excitement" about breakthroughs
+- "What becomes possible when..."
+- "Let me show you real quick..."
+- "Here's what clicked for me..."

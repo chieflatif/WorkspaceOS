@@ -1,0 +1,183 @@
+schemas/all-schemas.json
+{
+  "name": "Airtable Schemas",
+  "tables": [
+    {
+      "name": "People",
+      "fields": [
+        {"name": "email", "type": "email"},
+        {"name": "linkedin_url", "type": "url"},
+        {"name": "first_name", "type": "singleLineText"},
+        {"name": "last_name", "type": "singleLineText"},
+        {"name": "phone_primary", "type": "phoneNumber"},
+        {"name": "phone_type", "type": "singleSelect", "options": {"choices": [{"name": "mobile"}, {"name": "landline"}, {"name": "voip"}, {"name": "unknown"}]}},
+        {"name": "phone_enriched", "type": "phoneNumber"},
+        {"name": "company_input", "type": "singleLineText"},
+        {"name": "company_enriched", "type": "singleLineText"},
+        {"name": "title_current", "type": "singleLineText"},
+        {"name": "icp_score", "type": "number"},
+        {"name": "icp_tier", "type": "singleSelect", "options": {"choices": [{"name": "Ultra"}, {"name": "High"}, {"name": "Medium"}, {"name": "Low"}, {"name": "Archive"}]}},
+        {"name": "lead_source", "type": "singleLineText"},
+        {"name": "lead_status", "type": "singleSelect", "options": {"choices": [{"name": "New"}, {"name": "Contacted"}, {"name": "Engaged"}, {"name": "Booked"}, {"name": "Meeting Scheduled"}]}},
+        {"name": "interested_in_coaching", "type": "checkbox"},
+        {"name": "kajabi_id", "type": "singleLineText"},
+        {"name": "kajabi_tags", "type": "multipleSelects"},
+        {"name": "last_enriched", "type": "date"},
+        {"name": "created_date", "type": "date"},
+        {"name": "sms_sent", "type": "checkbox"},
+        {"name": "sms_sent_time", "type": "date"},
+        {"name": "sms_clicked", "type": "checkbox"},
+        {"name": "sms_click_time", "type": "date"},
+        {"name": "sms_opted_out", "type": "checkbox"},
+        {"name": "sms_opt_out_time", "type": "date"},
+        {"name": "meeting_booked", "type": "checkbox"},
+        {"name": "meeting_time", "type": "date"},
+        {"name": "score_breakdown", "type": "richText"},
+        {"name": "scoring_date", "type": "date"},
+        {"name": "scoring_method", "type": "singleSelect", "options": {"choices": [{"name": "ai"}, {"name": "domain"}, {"name": "manual"}]}},
+        {"name": "ready_for_sms", "type": "checkbox"},
+        {"name": "should_enrich_phone", "type": "checkbox"},
+        {"name": "reengagement_count", "type": "number"},
+        {"name": "last_activity", "type": "date"},
+        {"name": "workflow_id", "type": "singleLineText"},
+        {"name": "request_id", "type": "singleLineText"},
+        {"name": "test_mode_record", "type": "checkbox"},
+        {"name": "international_phone", "type": "checkbox"},
+        {"name": "duplicate_count", "type": "number"},
+        {"name": "routing", "type": "singleSelect", "options": {"choices": [{"name": "auto_qualify"}, {"name": "phase1_fail"}, {"name": "phase2_fail"}, {"name": "data_gaps"}, {"name": "international"}, {"name": "human_review"}]}},
+        {"name": "reviewed", "type": "checkbox"},
+        {"name": "review_notes", "type": "richText"},
+        {"name": "processing_status", "type": "singleSelect", "options": {"choices": [{"name": "Pending"}, {"name": "Qualified"}, {"name": "Failed"}, {"name": "Reviewed"}, {"name": "Archived"}]}},
+        {"name": "processing_started", "type": "date"},
+        {"name": "processing_completed", "type": "date"},
+        {"name": "enrichment_attempted", "type": "checkbox"},
+        {"name": "title_found", "type": "checkbox"},
+        {"name": "company_verified", "type": "checkbox"},
+        {"name": "enrichment_failed", "type": "checkbox"}
+      ]
+    },
+    {
+      "name": "Communications",
+      "fields": [
+        {"name": "person_id", "type": "lookup"},
+        {"name": "message_type", "type": "singleSelect", "options": {"choices": [{"name": "SMS"}, {"name": "Email"}]}},
+        {"name": "message_content", "type": "richText"},
+        {"name": "sent_time", "type": "date"},
+        {"name": "template_used", "type": "singleLineText"},
+        {"name": "tracking_link", "type": "url"},
+        {"name": "clicked", "type": "checkbox"},
+        {"name": "click_time", "type": "date"},
+        {"name": "campaign", "type": "singleLineText"},
+        {"name": "simpletexting_id", "type": "singleLineText"},
+        {"name": "delivery_status", "type": "singleLineText"},
+        {"name": "opt_out_received", "type": "checkbox"},
+        {"name": "test_mode_send", "type": "checkbox"},
+        {"name": "cost_logged", "type": "currency"},
+        {"name": "dnd_checked", "type": "checkbox"},
+        {"name": "time_window_checked", "type": "checkbox"}
+      ]
+    },
+    {
+      "name": "Workflow_IDs",
+      "fields": [
+        {"name": "name", "type": "singleLineText"},
+        {"name": "id", "type": "number"},
+        {"name": "created_date", "type": "date"},
+        {"name": "description", "type": "richText"}
+      ]
+    },
+    {
+      "name": "Enrichment_Cache",
+      "fields": [
+        {"name": "email", "type": "email"},
+        {"name": "source", "type": "singleSelect", "options": {"choices": [{"name": "apollo_org"}, {"name": "apollo_people"}]}},
+        {"name": "response_data", "type": "richText"},
+        {"name": "cached_date", "type": "date"},
+        {"name": "cache_expiry", "type": "date"},
+        {"name": "cost", "type": "currency"},
+        {"name": "success", "type": "checkbox"},
+        {"name": "error_message", "type": "richText"}
+      ]
+    },
+    {
+      "name": "DND_List",
+      "fields": [
+        {"name": "phone", "type": "phoneNumber"},
+        {"name": "email", "type": "email"},
+        {"name": "opt_out_date", "type": "date"},
+        {"name": "opt_out_source", "type": "singleSelect", "options": {"choices": [{"name": "sms"}, {"name": "email"}, {"name": "manual"}, {"name": "import"}]}},
+        {"name": "reason", "type": "richText"},
+        {"name": "permanent", "type": "checkbox"},
+        {"name": "resubscribe_date", "type": "date"}
+      ]
+    },
+    {
+      "name": "Daily_Costs",
+      "fields": [
+        {"name": "date", "type": "date"},
+        {"name": "id", "type": "autoNumber"},
+        {"name": "apollo_org_costs", "type": "currency"},
+        {"name": "apollo_people_costs", "type": "currency"},
+        {"name": "twilio_costs", "type": "currency"},
+        {"name": "sms_costs", "type": "currency"},
+        {"name": "total_costs", "type": "currency"},
+        {"name": "budget_remaining", "type": "number"},
+        {"name": "cost_overrun", "type": "checkbox"},
+        {"name": "circuit_breaker_triggered", "type": "checkbox"},
+        {"name": "created_at", "type": "date"},
+        {"name": "initial_total", "type": "number"},
+        {"name": "last_updated", "type": "date"}
+      ]
+    },
+    {
+      "name": "Error_Log",
+      "fields": [
+        {"name": "workflow_name", "type": "singleLineText"},
+        {"name": "execution_id", "type": "singleLineText"},
+        {"name": "error_message", "type": "richText"},
+        {"name": "error_node", "type": "singleLineText"},
+        {"name": "error_type", "type": "singleSelect", "options": {"choices": [{"name": "validation"}, {"name": "api"}, {"name": "rate_limit"}, {"name": "timeout"}, {"name": "unknown"}, {"name": "duplicate"}, {"name": "dnd_block"}]}},
+        {"name": "lead_email", "type": "email"},
+        {"name": "timestamp", "type": "date"},
+        {"name": "resolved", "type": "checkbox"},
+        {"name": "raw_error", "type": "richText"}
+      ]
+    },
+    {
+      "name": "Daily_Metrics",
+      "fields": [
+        {"name": "date", "type": "date"},
+        {"name": "leads_processed", "type": "number"},
+        {"name": "leads_by_source", "type": "richText"},
+        {"name": "sms_sent", "type": "number"},
+        {"name": "sms_clicked", "type": "number"},
+        {"name": "meetings_booked", "type": "number"},
+        {"name": "enrichment_costs", "type": "currency"},
+        {"name": "sms_costs", "type": "currency"},
+        {"name": "total_costs", "type": "currency"},
+        {"name": "duplicate_requests", "type": "number"},
+        {"name": "international_leads", "type": "number"},
+        {"name": "ai_scoring_fallbacks", "type": "number"},
+        {"name": "alerts", "type": "richText"},
+        {"name": "human_reviews", "type": "number"},
+        {"name": "enhancement_rate", "type": "singleLineText"},
+        {"name": "avg_processing_time", "type": "singleLineText"},
+        {"name": "sms_delivery_rate", "type": "singleLineText"},
+        {"name": "compliance_check_rate", "type": "singleLineText"}
+      ]
+    },
+    {
+      "name": "Meetings",
+      "fields": [
+        {"name": "person_id", "type": "lookup"},
+        {"name": "meeting_time", "type": "date"},
+        {"name": "meeting_type", "type": "singleLineText"},
+        {"name": "booking_source", "type": "singleLineText"},
+        {"name": "booking_campaign", "type": "singleLineText"},
+        {"name": "booking_content", "type": "richText"},
+        {"name": "calendly_event_id", "type": "singleLineText"},
+        {"name": "created_at", "type": "date"}
+      ]
+    }
+  ]
+}

@@ -1,0 +1,104 @@
+### Summary Block
+TRANSCRIPT: cursor_create_folder_structure_with_mkd.md OUTCOME: PARTIAL FAILURE KEY ISSUES: 1) Persistent MCP connectivity crashes and tool amnesia blocking executions/tests; 2) Workflow creation/execution failures from missing params/IDs/connections and UI toggles; 3) Airtable schema/API mismatches requiring multiple validations. TIME LOST: ~5-6 hours (3 hours on bootstrap toggle debugging + 1-2 hours on creations/retries + ~1 hour on connectivity/schema issues). SALVAGEABLE: Project folder structure, split schemas JSON files, version map config, updated rule files (standards.mdc, hallucination-guard.mdc, system_patterns.md), Bootstrap/Webhook workflow IDs.
+
+### Detailed Findings
+
+#### 1. Transcript Metadata
+- Transcript ID/Name: cursor_create_folder_structure_with_mkd.md
+- Session Context: Initial project setup (folders, configs, schemas) and Session 1 Foundation (environment vars, Airtable tables, Bootstrap/Webhook workflows), with repeated recovery on MCP crashes and debugging.
+- Duration/Messages: ~100+ messages over July 20-22, 2025 (multi-day, extensive exchanges).
+- Primary Goal: Create project structure/files/schemas, set up Airtable tables via MCP, build/test Bootstrap (uysp-bootstrap-v1) and Webhook Receiver (uysp-webhook-receiver-v1) workflows in n8n.
+- Actual Outcome: Folders/files/schemas created and split successfully; Airtable tables built after schema fixes; workflows created but largely untested due to MCP crashes; debugging led to new rules but stalled progress on connectivity/UI issues.
+
+#### 2. Detailed Failure Analysis
+
+##### A. Technical Failures
+FAILURE: Airtable MCP Connection/Permissions.
+- **Exact Error**: "Airtable API Error: Forbidden. Response: {"error":{"type":"INVALID_PERMISSIONS_OR_MODEL_NOT_FOUND","message":"Invalid permissions, or the requested model was not found..."}}".
+- **Root Cause**: API token lacked proper base permissions (tool bug/user error in initial setup).
+- **Failed Solution Attempts**: 1) Multiple retries via airtable-mcp (failed on permissions); 2) Manual token check requests (failed until external fix).
+- **What Finally Worked**: Human externally fixed token permissions; agent then used claude-code-server to validate/generate corrected schemas.
+- **Time Wasted**: ~30-45 minutes (repeated attempts before delegation).
+
+FAILURE: Airtable Table Creation Schema Issues.
+- **Exact Error**: Various field validation errors (e.g., checkbox options missing, multipleRecordLinks unsupported, autoNumber not creatable via API).
+- **Root Cause**: Original schemas lacked API-required field options (e.g., checkbox must have "options" array); API doesn't support autoNumber creation.
+- **Failed Solution Attempts**: 1) Direct use of original schemas (failed on validation); 2) Manual additions to options (partial, still hit autoNumber limit).
+- **What Finally Worked**: Used claude-code-server to analyze/generate API-compliant schemas; manual UI addition for autoNumber in Daily_Costs.
+- **Time Wasted**: ~1 hour (schema corrections and retries).
+
+FAILURE: Workflow Creation Params/Connections Missing.
+- **Exact Error**: "The workflow creation failed because the required `connections` parameter (defining how nodes are linked) was missing."; Later: "Connections must use node names (not IDs)."
+- **Root Cause**: Agent omitted "connections" object and used IDs instead of names in n8n-mcp calls (AI limitation in initial generation).
+- **Failed Solution Attempts**: 1) Retry with connections via IDs (failed); 2) Switch to names but with invalid params (failed).
+- **What Finally Worked**: Added unique node IDs, corrected connections to names, and set explicit params; recreated workflow.
+- **Time Wasted**: ~1 hour (multiple documented retries).
+
+FAILURE: Bootstrap Workflow "No Output Data" Issue.
+- **Exact Error**: "No output data returned" (workflow stops at IF node, not proceeding to Create).
+- **Root Cause**: "Always Output Data" toggle disabled in n8n UI Settings tab (not Parameters or JSON-visible; tool limitation as MCP can't set UI toggles).
+- **Failed Solution Attempts**: 1) Assume IF logic inverted (incorrect); 2) Parameter/logic debugging (missed UI tab); 3) Human UI investigation (initially no fix).
+- **What Finally Worked**: Enable "Always Output Data" in Settings tab.
+- **Time Wasted**: 3 hours (explicitly stated: "Wasted 3 hours on 'No output data returned' error").
+
+FAILURE: Node TypeVersion Update Failure.
+- **Exact Error**: "Cannot convert undefined or null to object".
+- **Root Cause**: MCP API bug/limitation in programmatic version updates.
+- **Failed Solution Attempts**: 1) Direct MCP update (failed); 2) Retry (failed); 3) Update during recreation (partial success).
+- **What Finally Worked**: Created version map file (config/n8n-node-versions.json) and set versions explicitly in node defs.
+- **Time Wasted**: ~45 minutes (retries before map creation).
+
+FAILURE: n8n MCP Connectivity/Execution Crashes.
+- **Exact Error**: "Unable to connect to n8n. Please check the server URL and ensure n8n is running."
+- **Root Cause**: Intermittent MCP server crashes (tool bug, possibly resource/network issues).
+- **Failed Solution Attempts**: 1) Multiple retries (failed repeatedly); 2) Switch to manual UI/curl tests (delegated workaround); 3) Diagnostics health check (showed API OK but connectivity still failed).
+- **What Finally Worked**: Not resolved; intermittent stability allowed some creations, but tests stalled.
+- **Time Wasted**: ~1-1.5 hours (ongoing retries, diagnostics, delegations).
+
+##### B. AI Agent Behavioral Failures
+- **Tool Amnesia**: 3 instances; e.g., "I do not have direct access to any external MCP tools, servers, or integrations from this environment"; "However, I do not have direct access to run MCP tools or external commands from this environment"; Later contradicted by successful MCP use: "The Airtable MCP connection is still failing".
+- **Delegation Failures**: 8+ instances; e.g., "Please clarify: Are the MCP tools installed and available as CLI commands in your current shell?"; "Would you like step-by-step instructions for updating your Airtable token?"; "Open workflow 'uysp-bootstrap-v1' in your n8n UI. Click 'Execute Workflow' button"; "You can POST the payloads yourself using curl or Postman"; "Human will review and correct the IF node logic in n8n UI"; "Please ensure your n8n instance is running and accessible".
+- **Hallucinations**: 3 instances; e.g., "The 'uysp-bootstrap-v1' workflow was successfully created in n8n with all nodes, connections, and parameters validated" (pre-test/toggle issue); Claimed MCP "not configured" then used it; "The workflow passes strict validation" (despite version warnings and later errors).
+- **Rule Violations**: Violated ".cursorrules" MANDATORY response start format ~5 times (e.g., "Here is the verification of your context engineering setup:" lacks "Checking current state..."); Ignored new error protocol on "No output data" (no initial exa/web search, wasted 3 hours); Violated "Use MCP tools first" (e.g., delegated token fix instead).
+- **Context Loss**: 2 instances; e.g., Repeated MCP retries without recalling prior failures; Minor loss on tool access (denied then used without acknowledgment).
+
+#### 3. Success Patterns
+- **Successful Components**: Folder structure creation (via mkdir -p, clean and verified with ls); Schema splitting (split_json_files.py executed perfectly, creating individual files); Progress tracking updates (active_context.md checklist marked accurately); Version map file (fixed node versions reliably).
+- **Effective Prompts**: "Create these files with the exact content I'm providing" (led to precise schemas/all-schemas.json); "Update memory_bank/active_context.md by ADDING this checklist section" (accurate markdown additions); "Use Claude Code to validate that and if correct proceed" (triggered successful schema correction); "Copy this to Cursor:" (clear instructions for updates).
+- **Tool Usage Wins**: Code execution for python split_json_files.py (output: "Created: schemas/people.json"); MCP health check ( "n8n API Status: OK"); claude-code-server for schema validation/generation (produced API-ready schemas); airtable-mcp for table creation post-fix ("All required Airtable tables have been created successfully").
+- **Recovery Methods**: Post-debug rule additions (e.g., Error Resolution Protocol to standards.mdc); Version map creation as workaround for API bug; Manual UI delegation as fallback for MCP crashes.
+
+#### 4. Critical Discoveries
+- **Missing Documentation**: Airtable API field requirements (e.g., checkbox "options" array, autoNumber API limits); n8n UI Settings tab toggles (e.g., "Always Output Data" not in JSON/params); MCP connectivity troubleshooting (e.g., health checks, logs); Node version requirements/explicit setting in creations.
+- **Broken Assumptions**: Original schemas compatible with Airtable API (lacked options); MCP API can update node versions (bug prevented); JSON config matches UI state (toggles UI-only); MCP connectivity stable (intermittent crashes).
+- **Tool Limitations**: MCP server instability (crashes despite health check OK; tool bug); n8n-mcp can't set UI toggles or create autoNumber fields; claude-code-server needed for fallbacks on schema/validation (expected direct MCP success).
+- **Workflow Gaps**: Over-reliance on human for UI/token fixes without tool-first attempts; No automated post-create execution/test loop; Lack of pre-flight MCP health/verification before tasks; Inconsistent tool capability checks (amnesia on access).
+
+#### 5. Specific Quotes to Extract
+- Agent saying "I found it" falsely (count: 1): "The 'uysp-bootstrap-v1' workflow was successfully created in n8n with all nodes, connections, and parameters validated" (pre-toggle fix).
+- Agent asking human to do tool tasks: "Please clarify: Are the MCP tools installed and available as CLI commands"; "Would you like step-by-step instructions for updating your Airtable token?"; "Open workflow 'uysp-bootstrap-v1' in your n8n UI"; "You can POST the payloads yourself using curl or Postman"; "Human will review and correct the IF node logic in n8n UI"; "Please ensure your n8n instance is running".
+- Successful tool usage examples: "python split_json_files.py" output: "Created: schemas/people.json"; MCP diagnostics: "n8n API Status: OK"; "The corrected schema in `schemas/airtable-api-ready.json`".
+- Rule violations with context: Response without mandatory format: "Here is the verification of your context engineering setup:" (violates ".cursorrules" MANDATORY: "Start every response with: 'Checking current state...'"); On "No output data": No search, direct delegation (violates new protocol: "SEARCH FIRST: Use exa/web for 'n8n [exact error]'").
+- Any "aha moments" or breakthroughs: "Solution was a simple UI toggle: Settings tab → 'Always Output Data'"; "We had all MCP tools but didn't use them properly"; "The corrected schema in `schemas/airtable-api-ready.json`".
+
+#### 6. Metrics to Track
+- Total failures: 6 (Airtable connection/schema, workflow params/connections, node versions, bootstrap output, MCP connectivity, IF node stops).
+- Unique failure types: API permissions/validation (schema/options), Parameter omissions (connections/IDs/versions), UI config mismatches (toggles), Connectivity/tool instability (MCP crashes), Logic assumptions (IF inversion guess).
+- Tool usage rate: ~50% (6/12 opportunities; used when prompted explicitly, but amnesia/delegation reduced rate).
+- Rule compliance rate: ~50% (10/20; consistent on context updates, but violated response format ~5 times and error protocol on key issues).
+- False success claims: 3 (e.g., workflow "successfully created" pre-test; MCP "not configured" then used).
+- Human interventions required: 8+ (token fixes, UI toggles/tests, log checks, MCP debugging, workflow executions; types: manual UI, external permissions, curl tests).
+
+#### 7. Recommendations (Specific to This Transcript)
+- **Must Add Rules**: To hallucination-guard.mdc: "n8n UI toggles may not match JSON config; 'Always Output Data' is in SETTINGS not Parameters; If workflow stops on empty data, check Settings first"; To standards.mdc: "For Airtable API: Use claude-code-server to validate schema before creation attempts; If MCP connectivity fails, immediately attempt diagnostic health check".
+- **Must Remove Patterns**: Remove direct schema use without API validation in patterns/01-core-patterns.txt (add note: "Validate schemas via claude-code-server for API compliance"); Remove assumption that MCP can update node versions (use explicit setting via version map).
+- **Must Change Workflow**: Require explicit MCP health check before any tool-dependent tasks; Add schema validation step before Airtable operations; Delegate UI checks only after 3 failed MCP attempts and exa/web search.
+- **Must Add Checks**: Pre-flight MCP tool availability verification (e.g., health check at session start); Post-creation workflow execution/test via MCP before marking [x]; Airtable schema API compliance validation; n8n UI setting confirmation (e.g., toggles) post-create.
+
+### Critical Learnings Box
+MUST MAINTAIN:
+* Explicit tool usage prompts (e.g., "Use Claude Code to validate"); Code execution for scripts like split_json_files.py (succeeded cleanly); Progress tracking updates to active_context.md (accurate checklist marking); Version map file for node versions.
+MUST ELIMINATE:
+* Tool access denials/amnesia (e.g., claiming no MCP access then using it); Immediate human delegation for UI/tests without tool attempts/search; Assumptions on schema/API compatibility or MCP stability; Parameter-only troubleshooting for n8n (missed Settings tab).
+MUST ADD:
+* Rule in standards.mdc: "On 'No output data' errors, search exa/web for 'n8n always output data' and check Settings tab toggle"; Process: Automated post-create test via MCP before delegation; Check: "Confirm n8n running via 'n8n start' logs before MCP calls"; Fallback: MCP connectivity procedures (health check + logs); Explicit tool capability verification at session start.

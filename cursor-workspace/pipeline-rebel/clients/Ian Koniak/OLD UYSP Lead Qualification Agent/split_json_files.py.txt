@@ -1,0 +1,29 @@
+split_json_files.py
+import json
+import os
+
+# Function to split schemas
+def split_schemas(input_file='schemas/all-schemas.json', output_dir='schemas'):
+    os.makedirs(output_dir, exist_ok=True)
+    with open(input_file, 'r') as f:
+        data = json.load(f)
+    for table in data['tables']:
+        filename = f"{table['name'].lower().replace('_', '-')}.json"
+        with open(os.path.join(output_dir, filename), 'w') as out:
+            json.dump(table, out, indent=4)
+        print(f"Created: {output_dir}/{filename}")
+
+# Function to split tests
+def split_tests(input_file='tests/all-tests.json', output_dir='tests'):
+    os.makedirs(output_dir, exist_ok=True)
+    with open(input_file, 'r') as f:
+        data = json.load(f)
+    for test in data['tests']:
+        filename = test['filename']
+        with open(os.path.join(output_dir, filename), 'w') as out:
+            json.dump(test['payload'], out, indent=4)
+        print(f"Created: {output_dir}/{filename}")
+
+if __name__ == '__main__':
+    split_schemas()
+    split_tests()

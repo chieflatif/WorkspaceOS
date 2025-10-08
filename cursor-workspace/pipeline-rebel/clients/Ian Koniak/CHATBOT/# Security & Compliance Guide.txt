@@ -1,0 +1,1022 @@
+# Security & Compliance Guide
+
+**Supreme Authority**: Master Clean Specification  
+**Implementation Authority**: Architecture Overview & Decisions  
+**Foundation Reference**: Architecture Overview & Decisions, Database Schema Reference, Error Handling Reference
+
+## 🎯 SECURITY & COMPLIANCE FRAMEWORK
+
+This guide provides comprehensive security implementation and compliance procedures for the UYSP AI Coach Platform. All security measures follow constitutional requirements and leverage PostgreSQL for complete security logging and monitoring.
+
+### **Core Security Principles:**
+- **OAuth2 Security**: Comprehensive authentication and authorization
+- **Data Protection**: Secure user data handling and storage
+- **Constitutional Compliance**: All security using approved technologies only
+- **Audit Logging**: Complete security event tracking in PostgreSQL
+- **Privacy by Design**: Built-in privacy protection mechanisms
+
+## 🚫 FORBIDDEN SECURITY TECHNOLOGIES
+
+**NEVER USE**:
+- ❌ **External Security Services** (Auth0, Okta, Firebase Auth)
+- ❌ **Third-Party Encryption** (external HSMs, cloud encryption)
+- ❌ **Security Monitoring SaaS** (Datadog Security, Splunk)
+- ❌ **External WAF Services** (Cloudflare WAF, AWS WAF)
+- ❌ **Third-Party Audit Systems** (external logging services)
+- ❌ **Container Security** (Docker security, Kubernetes RBAC)
+
+## ✅ APPROVED SECURITY ARCHITECTURE
+
+### **Constitutional Security Stack:**
+
+```javascript
+// ✅ APPROVED: Complete security framework
+const securityConfig = {
+  authentication: {
+    method: 'OAuth2 with PKCE',
+    storage: 'PostgreSQL sessions table',
+    tokens: 'JWT with RS256 signing',
+    rotation: 'Automated token rotation'
+  },
+  
+  data_protection: {
+    encryption: 'Node.js crypto module',
+    hashing: 'bcrypt for passwords',
+    storage: 'PostgreSQL with encrypted fields',
+    transmission: 'HTTPS/TLS only'
+  },
+  
+  audit_logging: {
+    security_events: 'PostgreSQL security_logs table',
+    access_logs: 'usage_logs with security context',
+    compliance_logs: 'compliance_events table',
+    retention: '7 years for compliance'
+  },
+  
+  monitoring: {
+    intrusion_detection: 'PostgreSQL-based pattern detection',
+    anomaly_detection: 'Statistical analysis of usage patterns',
+    threat_monitoring: 'Real-time security event analysis'
+  }
+};
+```
+
+## 🔐 AUTHENTICATION & AUTHORIZATION
+
+### **OAuth2 Security Implementation:**
+
+```javascript
+// ✅ APPROVED: Secure OAuth2 implementation
+class SecurityManager {
+  constructor() {
+    this.crypto = require('crypto');
+    this.bcrypt = require('bcrypt');
+    this.jwt = require('jsonwebtoken');
+    
+    // Security configuration
+    this.config = {
+      tokenExpiry: 7 * 24 * 60 * 60, // 7 days
+      refreshExpiry: 30 * 24 * 60 * 60, // 30 days
+      saltRounds: 12,
+      jwtAlgorithm: 'RS256'
+    };
+  }
+
+  async generateSecureTokens(userId, clientId, scope) {
+    // Generate cryptographically secure tokens
+    const accessToken = this.crypto.randomBytes(32).toString('hex');
+    const refreshToken = this.crypto.randomBytes(32).toString('hex');
+    
+    // Hash tokens for storage
+    const accessTokenHash = this.hashToken(accessToken);
+    const refreshTokenHash = this.hashToken(refreshToken);
+    
+    // Create session with security context
+    const sessionId = await this.createSecureSession({
+      userId,
+      clientId,
+      accessTokenHash,
+      refreshTokenHash,
+      scope,
+      ipAddress: this.getCurrentIP(),
+      userAgent: this.getCurrentUserAgent()
+    });
+
+    // Log security event
+    await this.logSecurityEvent('TOKEN_GENERATED', {
+      userId,
+      sessionId,
+      clientId,
+      scope
+    });
+
+    return {
+      access_token: accessToken,
+      refresh_token: refreshToken,
+      token_type: 'Bearer',
+      expires_in: this.config.tokenExpiry,
+      scope
+    };
+  }
+
+  async validateToken(token) {
+    const tokenHash = this.hashToken(token);
+    
+    const session = await pool.query(`
+      SELECT 
+        s.session_id, s.user_id, s.client_id, s.scope,
+        s.expires_at, s.revoked, s.ip_address, s.user_agent,
+        u.is_active, u.tier, u.email
+      FROM oauth_sessions s
+      JOIN users u ON s.user_id = u.user_id
+      WHERE s.access_token_hash = $1
+        AND s.expires_at > NOW()
+        AND s.revoked = false
+        AND u.is_active = true
+    `, [tokenHash]);
+
+    if (session.rows.length === 0) {
+      await this.logSecurityEvent('INVALID_TOKEN_ACCESS', {
+        tokenHash: tokenHash.substring(0, 8) + '...',
+        ipAddress: this.getCurrentIP()
+      });
+      return null;
+    }
+
+    const sessionData = session.rows[0];
+
+    // Security checks
+    await this.performSecurityChecks(sessionData);
+
+    // Update last activity
+    await this.updateSessionActivity(sessionData.session_id);
+
+    return sessionData;
+  }
+
+  async performSecurityChecks(session) {
+    const checks = [];
+
+    // IP address consistency check
+    const currentIP = this.getCurrentIP();
+    if (session.ip_address !== currentIP) {
+      checks.push({
+        type: 'IP_CHANGE',
+        severity: 'medium',
+        details: `IP changed from ${session.ip_address} to ${currentIP}`
+      });
+    }
+
+    // User agent consistency check
+    const currentUserAgent = this.getCurrentUserAgent();
+    if (session.user_agent !== currentUserAgent) {
+      checks.push({
+        type: 'USER_AGENT_CHANGE',
+        severity: 'low',
+        details: 'User agent changed'
+      });
+    }
+
+    // Unusual activity patterns
+    const recentActivity = await this.checkRecentActivity(session.user_id);
+    if (recentActivity.suspicious) {
+      checks.push({
+        type: 'SUSPICIOUS_ACTIVITY',
+        severity: 'high',
+        details: recentActivity.reason
+      });
+    }
+
+    // Log security checks
+    if (checks.length > 0) {
+      await this.logSecurityEvent('SECURITY_CHECK_ALERTS', {
+        userId: session.user_id,
+        sessionId: session.session_id,
+        checks
+      });
+    }
+
+    return checks;
+  }
+
+  hashToken(token) {
+    return this.crypto.createHash('sha256').update(token).digest('hex');
+  }
+
+  async createSecureSession(sessionData) {
+    const result = await pool.query(`
+      INSERT INTO oauth_sessions (
+        user_id, client_id, access_token_hash, refresh_token_hash,
+        scope, expires_at, ip_address, user_agent, metadata
+      ) VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9)
+      RETURNING session_id
+    `, [
+      sessionData.userId,
+      sessionData.clientId,
+      sessionData.accessTokenHash,
+      sessionData.refreshTokenHash,
+      sessionData.scope,
+      new Date(Date.now() + this.config.tokenExpiry * 1000),
+      sessionData.ipAddress,
+      sessionData.userAgent,
+      JSON.stringify({ security_version: '1.0' })
+    ]);
+
+    return result.rows[0].session_id;
+  }
+}
+```
+
+### **Password Security & Management:**
+
+```javascript
+// ✅ APPROVED: Secure password management
+class PasswordSecurity {
+  constructor() {
+    this.bcrypt = require('bcrypt');
+    this.saltRounds = 12;
+    
+    // Password policy
+    this.policy = {
+      minLength: 8,
+      requireUppercase: true,
+      requireLowercase: true,
+      requireNumbers: true,
+      requireSymbols: true,
+      maxAge: 90 * 24 * 60 * 60 * 1000, // 90 days
+      historyCount: 5 // Remember last 5 passwords
+    };
+  }
+
+  async hashPassword(password) {
+    // Validate password strength
+    const validation = this.validatePassword(password);
+    if (!validation.valid) {
+      throw new Error('Password does not meet security requirements: ' + validation.errors.join(', '));
+    }
+
+    // Generate secure hash
+    const salt = await this.bcrypt.genSalt(this.saltRounds);
+    const hash = await this.bcrypt.hash(password, salt);
+
+    return hash;
+  }
+
+  async verifyPassword(password, hash) {
+    return await this.bcrypt.compare(password, hash);
+  }
+
+  validatePassword(password) {
+    const errors = [];
+
+    if (password.length < this.policy.minLength) {
+      errors.push(`Minimum length ${this.policy.minLength} characters`);
+    }
+
+    if (this.policy.requireUppercase && !/[A-Z]/.test(password)) {
+      errors.push('Must contain uppercase letter');
+    }
+
+    if (this.policy.requireLowercase && !/[a-z]/.test(password)) {
+      errors.push('Must contain lowercase letter');
+    }
+
+    if (this.policy.requireNumbers && !/\d/.test(password)) {
+      errors.push('Must contain number');
+    }
+
+    if (this.policy.requireSymbols && !/[!@#$%^&*()_+\-=\[\]{};':"\\|,.<>\/?]/.test(password)) {
+      errors.push('Must contain special character');
+    }
+
+    // Common password check
+    if (this.isCommonPassword(password)) {
+      errors.push('Password too common');
+    }
+
+    return {
+      valid: errors.length === 0,
+      errors
+    };
+  }
+
+  isCommonPassword(password) {
+    const commonPasswords = [
+      'password', '123456', 'password123', 'admin', 'qwerty',
+      'letmein', 'welcome', 'monkey', '1234567890', 'abc123'
+    ];
+    
+    return commonPasswords.includes(password.toLowerCase());
+  }
+
+  async updatePassword(userId, newPassword, currentPassword) {
+    // Verify current password
+    const user = await pool.query(`
+      SELECT password_hash FROM users WHERE user_id = $1
+    `, [userId]);
+
+    if (user.rows.length === 0) {
+      throw new Error('User not found');
+    }
+
+    const isCurrentValid = await this.verifyPassword(currentPassword, user.rows[0].password_hash);
+    if (!isCurrentValid) {
+      await this.logSecurityEvent('INVALID_PASSWORD_CHANGE_ATTEMPT', { userId });
+      throw new Error('Current password is incorrect');
+    }
+
+    // Check password history
+    await this.checkPasswordHistory(userId, newPassword);
+
+    // Hash new password
+    const newHash = await this.hashPassword(newPassword);
+
+    // Update password
+    await pool.query(`
+      UPDATE users 
+      SET password_hash = $1, updated_at = CURRENT_TIMESTAMP
+      WHERE user_id = $2
+    `, [newHash, userId]);
+
+    // Store in password history
+    await this.storePasswordHistory(userId, newHash);
+
+    // Revoke all existing sessions
+    await this.revokeAllUserSessions(userId, 'password_change');
+
+    // Log security event
+    await this.logSecurityEvent('PASSWORD_CHANGED', { userId });
+  }
+
+  async checkPasswordHistory(userId, newPassword) {
+    const history = await pool.query(`
+      SELECT password_hash FROM password_history
+      WHERE user_id = $1
+      ORDER BY created_at DESC
+      LIMIT $2
+    `, [userId, this.policy.historyCount]);
+
+    for (const record of history.rows) {
+      const matches = await this.verifyPassword(newPassword, record.password_hash);
+      if (matches) {
+        throw new Error('Cannot reuse recent passwords');
+      }
+    }
+  }
+}
+```
+
+## 🛡️ DATA PROTECTION & ENCRYPTION
+
+### **Data Encryption Implementation:**
+
+```javascript
+// ✅ APPROVED: Constitutional data encryption
+class DataProtection {
+  constructor() {
+    this.crypto = require('crypto');
+    this.algorithm = 'aes-256-gcm';
+    this.keyLength = 32;
+    this.ivLength = 16;
+    this.tagLength = 16;
+  }
+
+  async encryptSensitiveData(data, purpose = 'general') {
+    // Generate encryption key based on purpose
+    const key = this.deriveKey(purpose);
+    const iv = this.crypto.randomBytes(this.ivLength);
+    
+    const cipher = this.crypto.createCipher(this.algorithm, key);
+    cipher.setAAD(Buffer.from(purpose, 'utf8'));
+    
+    let encrypted = cipher.update(JSON.stringify(data), 'utf8', 'hex');
+    encrypted += cipher.final('hex');
+    
+    const authTag = cipher.getAuthTag();
+    
+    return {
+      encrypted,
+      iv: iv.toString('hex'),
+      authTag: authTag.toString('hex'),
+      purpose
+    };
+  }
+
+  async decryptSensitiveData(encryptedData) {
+    const key = this.deriveKey(encryptedData.purpose);
+    const iv = Buffer.from(encryptedData.iv, 'hex');
+    const authTag = Buffer.from(encryptedData.authTag, 'hex');
+    
+    const decipher = this.crypto.createDecipher(this.algorithm, key);
+    decipher.setAAD(Buffer.from(encryptedData.purpose, 'utf8'));
+    decipher.setAuthTag(authTag);
+    
+    let decrypted = decipher.update(encryptedData.encrypted, 'hex', 'utf8');
+    decrypted += decipher.final('utf8');
+    
+    return JSON.parse(decrypted);
+  }
+
+  deriveKey(purpose) {
+    const baseKey = process.env.ENCRYPTION_KEY;
+    if (!baseKey) {
+      throw new Error('Encryption key not configured');
+    }
+    
+    return this.crypto.scryptSync(baseKey, purpose, this.keyLength);
+  }
+
+  async encryptPII(userData) {
+    // Encrypt personally identifiable information
+    const piiFields = ['email', 'name', 'company'];
+    const encrypted = {};
+    
+    for (const [field, value] of Object.entries(userData)) {
+      if (piiFields.includes(field) && value) {
+        encrypted[field] = await this.encryptSensitiveData(value, `pii_${field}`);
+      } else {
+        encrypted[field] = value;
+      }
+    }
+    
+    return encrypted;
+  }
+
+  async hashPII(data) {
+    // One-way hashing for searchable PII
+    const hash = this.crypto.createHash('sha256');
+    hash.update(data.toString());
+    return hash.digest('hex');
+  }
+}
+```
+
+### **Secure Data Storage:**
+
+```javascript
+// ✅ APPROVED: Secure data storage patterns
+class SecureDataStorage {
+  async storeUserData(userData) {
+    const dataProtection = new DataProtection();
+    
+    // Encrypt sensitive fields
+    const secureData = {
+      email: userData.email, // Store in clear for login
+      email_hash: await dataProtection.hashPII(userData.email),
+      name: await dataProtection.encryptSensitiveData(userData.name, 'user_name'),
+      company: userData.company ? await dataProtection.encryptSensitiveData(userData.company, 'user_company') : null,
+      password_hash: userData.password_hash, // Already hashed
+      tier: userData.tier,
+      kajabi_customer_id: userData.kajabi_customer_id,
+      metadata: userData.metadata || {}
+    };
+
+    const result = await pool.query(`
+      INSERT INTO users (
+        email, email_hash, name, company, password_hash,
+        tier, kajabi_customer_id, metadata
+      ) VALUES ($1, $2, $3, $4, $5, $6, $7, $8)
+      RETURNING user_id, created_at
+    `, [
+      secureData.email,
+      secureData.email_hash,
+      JSON.stringify(secureData.name),
+      secureData.company ? JSON.stringify(secureData.company) : null,
+      secureData.password_hash,
+      secureData.tier,
+      secureData.kajabi_customer_id,
+      JSON.stringify(secureData.metadata)
+    ]);
+
+    // Log data creation
+    await this.logDataEvent('USER_DATA_CREATED', {
+      userId: result.rows[0].user_id,
+      dataTypes: ['email', 'name', 'company'].filter(field => userData[field])
+    });
+
+    return result.rows[0];
+  }
+
+  async retrieveUserData(userId) {
+    const result = await pool.query(`
+      SELECT 
+        user_id, email, name, company, tier,
+        kajabi_customer_id, metadata, created_at, updated_at
+      FROM users
+      WHERE user_id = $1 AND is_active = true
+    `, [userId]);
+
+    if (result.rows.length === 0) {
+      return null;
+    }
+
+    const userData = result.rows[0];
+    const dataProtection = new DataProtection();
+
+    // Decrypt sensitive fields
+    try {
+      if (userData.name) {
+        userData.name = await dataProtection.decryptSensitiveData(JSON.parse(userData.name));
+      }
+      if (userData.company) {
+        userData.company = await dataProtection.decryptSensitiveData(JSON.parse(userData.company));
+      }
+    } catch (error) {
+      console.error('Data decryption error:', error);
+      // Log security event for decryption failure
+      await this.logSecurityEvent('DATA_DECRYPTION_FAILURE', {
+        userId,
+        error: error.message
+      });
+    }
+
+    // Log data access
+    await this.logDataEvent('USER_DATA_ACCESSED', { userId });
+
+    return userData;
+  }
+}
+```
+
+## 📝 AUDIT LOGGING & COMPLIANCE
+
+### **Comprehensive Audit System:**
+
+```javascript
+// ✅ APPROVED: Constitutional audit logging
+class AuditLogger {
+  async logSecurityEvent(eventType, details) {
+    await pool.query(`
+      INSERT INTO security_logs (
+        event_type, event_details, ip_address, user_agent,
+        user_id, session_id, severity, created_at
+      ) VALUES ($1, $2, $3, $4, $5, $6, $7, $8)
+    `, [
+      eventType,
+      JSON.stringify(details),
+      this.getCurrentIP(),
+      this.getCurrentUserAgent(),
+      details.userId || null,
+      details.sessionId || null,
+      this.getSeverity(eventType),
+      new Date()
+    ]);
+  }
+
+  async logDataEvent(eventType, details) {
+    await pool.query(`
+      INSERT INTO data_access_logs (
+        event_type, event_details, user_id, ip_address,
+        data_types, retention_date, created_at
+      ) VALUES ($1, $2, $3, $4, $5, $6, $7)
+    `, [
+      eventType,
+      JSON.stringify(details),
+      details.userId,
+      this.getCurrentIP(),
+      JSON.stringify(details.dataTypes || []),
+      new Date(Date.now() + 7 * 365 * 24 * 60 * 60 * 1000), // 7 years
+      new Date()
+    ]);
+  }
+
+  async logComplianceEvent(eventType, details) {
+    await pool.query(`
+      INSERT INTO compliance_logs (
+        event_type, event_details, user_id, regulation,
+        compliance_status, created_at
+      ) VALUES ($1, $2, $3, $4, $5, $6)
+    `, [
+      eventType,
+      JSON.stringify(details),
+      details.userId || null,
+      details.regulation || 'GDPR',
+      details.status || 'compliant',
+      new Date()
+    ]);
+  }
+
+  getSeverity(eventType) {
+    const severityMap = {
+      'LOGIN_SUCCESS': 'low',
+      'LOGIN_FAILURE': 'medium',
+      'INVALID_TOKEN_ACCESS': 'high',
+      'PASSWORD_CHANGED': 'medium',
+      'DATA_DECRYPTION_FAILURE': 'high',
+      'SUSPICIOUS_ACTIVITY': 'high',
+      'UNAUTHORIZED_ACCESS': 'critical'
+    };
+
+    return severityMap[eventType] || 'medium';
+  }
+
+  async generateAuditReport(startDate, endDate, eventTypes = []) {
+    let query = `
+      SELECT 
+        event_type,
+        COUNT(*) as event_count,
+        COUNT(DISTINCT user_id) as unique_users,
+        array_agg(DISTINCT severity) as severities,
+        MIN(created_at) as first_event,
+        MAX(created_at) as last_event
+      FROM security_logs
+      WHERE created_at BETWEEN $1 AND $2
+    `;
+
+    const params = [startDate, endDate];
+
+    if (eventTypes.length > 0) {
+      query += ` AND event_type = ANY($3)`;
+      params.push(eventTypes);
+    }
+
+    query += ` GROUP BY event_type ORDER BY event_count DESC`;
+
+    const result = await pool.query(query, params);
+    return result.rows;
+  }
+}
+```
+
+### **GDPR Compliance Implementation:**
+
+```javascript
+// ✅ APPROVED: GDPR compliance system
+class GDPRCompliance {
+  async handleDataSubjectRequest(requestType, userIdentifier) {
+    const auditLogger = new AuditLogger();
+    
+    switch (requestType) {
+      case 'access':
+        return await this.handleAccessRequest(userIdentifier);
+      case 'rectification':
+        return await this.handleRectificationRequest(userIdentifier);
+      case 'erasure':
+        return await this.handleErasureRequest(userIdentifier);
+      case 'portability':
+        return await this.handlePortabilityRequest(userIdentifier);
+      default:
+        throw new Error('Invalid request type');
+    }
+  }
+
+  async handleAccessRequest(userIdentifier) {
+    // Find user by email or user_id
+    const user = await this.findUser(userIdentifier);
+    if (!user) {
+      throw new Error('User not found');
+    }
+
+    // Gather all user data
+    const userData = await this.gatherAllUserData(user.user_id);
+    
+    // Log compliance event
+    await new AuditLogger().logComplianceEvent('DATA_ACCESS_REQUEST', {
+      userId: user.user_id,
+      regulation: 'GDPR',
+      requestType: 'access'
+    });
+
+    return {
+      user_data: userData,
+      processing_purposes: this.getProcessingPurposes(),
+      data_retention: this.getRetentionPolicies(),
+      third_party_sharing: this.getThirdPartySharing()
+    };
+  }
+
+  async handleErasureRequest(userIdentifier) {
+    const user = await this.findUser(userIdentifier);
+    if (!user) {
+      throw new Error('User not found');
+    }
+
+    // Check for legitimate interests that prevent erasure
+    const canErase = await this.checkErasureEligibility(user.user_id);
+    if (!canErase.eligible) {
+      return {
+        status: 'rejected',
+        reason: canErase.reason
+      };
+    }
+
+    // Perform data erasure
+    await this.eraseUserData(user.user_id);
+
+    // Log compliance event
+    await new AuditLogger().logComplianceEvent('DATA_ERASURE_REQUEST', {
+      userId: user.user_id,
+      regulation: 'GDPR',
+      status: 'completed'
+    });
+
+    return {
+      status: 'completed',
+      erased_at: new Date()
+    };
+  }
+
+  async gatherAllUserData(userId) {
+    // User profile data
+    const profile = await pool.query(`
+      SELECT * FROM users WHERE user_id = $1
+    `, [userId]);
+
+    // Usage data
+    const usage = await pool.query(`
+      SELECT * FROM usage_logs WHERE user_id = $1
+      ORDER BY created_at DESC LIMIT 1000
+    `, [userId]);
+
+    // OAuth sessions
+    const sessions = await pool.query(`
+      SELECT * FROM oauth_sessions WHERE user_id = $1
+    `, [userId]);
+
+    // Security logs
+    const security = await pool.query(`
+      SELECT * FROM security_logs WHERE user_id = $1
+      ORDER BY created_at DESC LIMIT 100
+    `, [userId]);
+
+    return {
+      profile: profile.rows[0],
+      usage_logs: usage.rows,
+      oauth_sessions: sessions.rows,
+      security_logs: security.rows
+    };
+  }
+
+  async eraseUserData(userId) {
+    // Soft delete user (maintain referential integrity)
+    await pool.query(`
+      UPDATE users 
+      SET 
+        email = 'deleted_' || user_id || '@deleted.local',
+        name = NULL,
+        company = NULL,
+        is_active = false,
+        metadata = '{"gdpr_deleted": true}'::jsonb,
+        updated_at = CURRENT_TIMESTAMP
+      WHERE user_id = $1
+    `, [userId]);
+
+    // Revoke all sessions
+    await pool.query(`
+      UPDATE oauth_sessions 
+      SET revoked = true, revoked_at = CURRENT_TIMESTAMP, revoke_reason = 'gdpr_erasure'
+      WHERE user_id = $1
+    `, [userId]);
+
+    // Anonymize usage logs (keep for analytics but remove PII)
+    await pool.query(`
+      UPDATE usage_logs 
+      SET metadata = metadata || '{"gdpr_anonymized": true}'::jsonb
+      WHERE user_id = $1
+    `, [userId]);
+  }
+
+  getProcessingPurposes() {
+    return [
+      {
+        purpose: 'Service Provision',
+        legal_basis: 'Contract',
+        description: 'Providing AI coaching services through Custom GPT integration'
+      },
+      {
+        purpose: 'Platform Improvement',
+        legal_basis: 'Legitimate Interest',
+        description: 'Analyzing usage patterns to improve service quality'
+      },
+      {
+        purpose: 'Security',
+        legal_basis: 'Legitimate Interest',
+        description: 'Protecting platform and user data from security threats'
+      }
+    ];
+  }
+}
+```
+
+## 🔍 SECURITY MONITORING & THREAT DETECTION
+
+### **Real-Time Security Monitoring:**
+
+```javascript
+// ✅ APPROVED: Constitutional security monitoring
+class SecurityMonitoring {
+  constructor() {
+    this.thresholds = {
+      failedLoginAttempts: 5,
+      rapidRequests: 100, // requests per minute
+      unusualLocations: true,
+      suspiciousPatterns: true
+    };
+  }
+
+  async monitorSecurityEvents() {
+    // Check for brute force attacks
+    await this.detectBruteForceAttacks();
+    
+    // Check for unusual access patterns
+    await this.detectUnusualActivity();
+    
+    // Check for token abuse
+    await this.detectTokenAbuse();
+    
+    // Check for data access anomalies
+    await this.detectDataAccessAnomalies();
+  }
+
+  async detectBruteForceAttacks() {
+    const attacks = await pool.query(`
+      SELECT 
+        ip_address,
+        COUNT(*) as failed_attempts,
+        array_agg(DISTINCT user_id) as targeted_users,
+        MIN(created_at) as attack_start,
+        MAX(created_at) as attack_end
+      FROM security_logs
+      WHERE event_type = 'LOGIN_FAILURE'
+        AND created_at > NOW() - INTERVAL '1 hour'
+      GROUP BY ip_address
+      HAVING COUNT(*) >= $1
+    `, [this.thresholds.failedLoginAttempts]);
+
+    for (const attack of attacks.rows) {
+      await this.handleSecurityThreat('BRUTE_FORCE_ATTACK', {
+        ip_address: attack.ip_address,
+        failed_attempts: attack.failed_attempts,
+        targeted_users: attack.targeted_users,
+        duration: attack.attack_end - attack.attack_start
+      });
+    }
+  }
+
+  async detectUnusualActivity() {
+    // Detect rapid API requests
+    const rapidRequests = await pool.query(`
+      SELECT 
+        user_id,
+        COUNT(*) as request_count,
+        COUNT(DISTINCT endpoint) as unique_endpoints,
+        array_agg(DISTINCT ip_address) as ip_addresses
+      FROM usage_logs
+      WHERE created_at > NOW() - INTERVAL '1 minute'
+      GROUP BY user_id
+      HAVING COUNT(*) > $1
+    `, [this.thresholds.rapidRequests]);
+
+    for (const activity of rapidRequests.rows) {
+      await this.handleSecurityThreat('RAPID_REQUESTS', {
+        userId: activity.user_id,
+        request_count: activity.request_count,
+        unique_endpoints: activity.unique_endpoints,
+        ip_addresses: activity.ip_addresses
+      });
+    }
+  }
+
+  async detectTokenAbuse() {
+    // Detect tokens used from multiple locations
+    const tokenAbuse = await pool.query(`
+      SELECT 
+        s.session_id,
+        s.user_id,
+        COUNT(DISTINCT ul.ip_address) as unique_ips,
+        array_agg(DISTINCT ul.ip_address) as ip_addresses,
+        COUNT(ul.log_id) as total_requests
+      FROM oauth_sessions s
+      JOIN usage_logs ul ON s.user_id = ul.user_id
+      WHERE s.created_at > NOW() - INTERVAL '24 hours'
+        AND ul.created_at > NOW() - INTERVAL '24 hours'
+      GROUP BY s.session_id, s.user_id
+      HAVING COUNT(DISTINCT ul.ip_address) > 3
+    `);
+
+    for (const abuse of tokenAbuse.rows) {
+      await this.handleSecurityThreat('TOKEN_ABUSE', {
+        sessionId: abuse.session_id,
+        userId: abuse.user_id,
+        unique_ips: abuse.unique_ips,
+        ip_addresses: abuse.ip_addresses,
+        total_requests: abuse.total_requests
+      });
+    }
+  }
+
+  async handleSecurityThreat(threatType, details) {
+    // Log the threat
+    await new AuditLogger().logSecurityEvent(`THREAT_DETECTED_${threatType}`, details);
+
+    // Determine response based on threat type
+    switch (threatType) {
+      case 'BRUTE_FORCE_ATTACK':
+        await this.blockIP(details.ip_address, '1 hour');
+        break;
+      case 'RAPID_REQUESTS':
+        await this.temporaryUserSuspension(details.userId, '10 minutes');
+        break;
+      case 'TOKEN_ABUSE':
+        await this.revokeSession(details.sessionId);
+        break;
+    }
+
+    // Send alert
+    await this.sendSecurityAlert(threatType, details);
+  }
+
+  async blockIP(ipAddress, duration) {
+    await pool.query(`
+      INSERT INTO blocked_ips (ip_address, blocked_until, reason)
+      VALUES ($1, NOW() + INTERVAL '${duration}', 'security_threat')
+      ON CONFLICT (ip_address) 
+      DO UPDATE SET blocked_until = NOW() + INTERVAL '${duration}'
+    `, [ipAddress]);
+  }
+
+  async sendSecurityAlert(threatType, details) {
+    // Send alert via n8n webhook
+    await fetch(process.env.N8N_SECURITY_ALERT_WEBHOOK, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({
+        threat_type: threatType,
+        details,
+        timestamp: new Date(),
+        severity: this.getThreatSeverity(threatType)
+      })
+    });
+  }
+
+  getThreatSeverity(threatType) {
+    const severityMap = {
+      'BRUTE_FORCE_ATTACK': 'high',
+      'RAPID_REQUESTS': 'medium',
+      'TOKEN_ABUSE': 'high',
+      'DATA_ACCESS_ANOMALY': 'high'
+    };
+
+    return severityMap[threatType] || 'medium';
+  }
+}
+```
+
+### **Security API Endpoints:**
+
+```javascript
+// ✅ APPROVED: Security management endpoints
+app.get('/api/v1/security/audit', authenticate, async (req, res) => {
+  try {
+    const { startDate, endDate, eventTypes } = req.query;
+    
+    const auditLogger = new AuditLogger();
+    const report = await auditLogger.generateAuditReport(
+      new Date(startDate),
+      new Date(endDate),
+      eventTypes ? eventTypes.split(',') : []
+    );
+    
+    res.json(report);
+  } catch (error) {
+    res.status(500).json({ error: 'Audit report generation failed' });
+  }
+});
+
+app.post('/api/v1/security/gdpr-request', authenticate, async (req, res) => {
+  try {
+    const { requestType, userIdentifier } = req.body;
+    
+    const gdpr = new GDPRCompliance();
+    const result = await gdpr.handleDataSubjectRequest(requestType, userIdentifier);
+    
+    res.json(result);
+  } catch (error) {
+    res.status(400).json({ error: error.message });
+  }
+});
+
+app.get('/api/v1/security/threats', authenticate, async (req, res) => {
+  try {
+    const threats = await pool.query(`
+      SELECT 
+        event_type,
+        event_details,
+        severity,
+        created_at,
+        ip_address
+      FROM security_logs
+      WHERE event_type LIKE 'THREAT_DETECTED_%'
+        AND created_at > NOW() - INTERVAL '24 hours'
+      ORDER BY created_at DESC
+      LIMIT 50
+    `);
+    
+    res.json(threats.rows);
+  } catch (error) {
+    res.status(500).json({ error: 'Failed to fetch security threats' });
+  }
+});
+```
+
+This Security & Compliance Guide provides comprehensive security implementation that maintains constitutional compliance while ensuring robust protection of user data, complete audit trails, and regulatory compliance using only approved PostgreSQL-based security patterns.

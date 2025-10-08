@@ -1,0 +1,713 @@
+AI Agent System Blueprint - UYSP (FINAL v12 - Verified)
+
+
+CRITICAL: Before using this blueprint, create these workflows first: 
+Monthly SMS Count workflow → Note the ID
+Cost Logging workflow → Note the ID
+Error Logging workflow → Note the ID
+Then update the WORKFLOW_*_ID values below with actual numeric IDsEnvironment Variables (Phase 1 Required)Core ConfigurationCACHE_EXPIRY_DAYS=90  # Configurable: Adjust based on data freshness needs
+BATCH_SIZE=50
+DAILY_COST_LIMIT=50
+TEST_MODE=true
+MAX_RETRIES=3
+RETRY_DELAY_MS=5000
+TEN_DLC_REGISTERED=false  # MUST be 'true' before SMS sending (10DLC registration)CRITICAL: Must be set to 'true' only AFTER 10DLC registration is approvedSystem will HALT all SMS if false and monthly limit reachedSMS_MONTHLY_LIMIT=1000   # Safe test cap pre-10DLC approval; as of Feb 2025, unregistered A2P fully blocked/throttled/fined by carriers – enforce HALT in SMS flows if !TEN_DLC_REGISTERED.
+CRITICAL: As of Feb 2025, unregistered A2P SMS is fully blocked by carriers—system MUST throw error and halt ALL SMS sends if !TEN_DLC_REGISTERED, regardless of monthly count.
+TEN_DLC_BRAND_ID=your-brand-id  # From SimpleTexting after registration
+TEN_DLC_CAMPAIGN_ID=your-campaign-id  # From SimpleTexting after registration## Critical Setup Order (MUST DO FIRST)
+
+### Create Utility Workflows First (Before Session 1)
+1. Create empty workflow: "uysp-monthly-sms-count-v1"
+   - Get ID from URL: /workflow/123
+   - Update: WORKFLOW_MONTHLY_COUNT_ID=123
+2. Create empty workflow: "uysp-cost-logging-v1"  
+   - Get ID from URL: /workflow/456
+   - Update: WORKFLOW_COST_LOGGING_ID=456
+3. Create empty workflow: "uysp-error-logging-v1"
+   - Get ID from URL: /workflow/789
+   - Update: WORKFLOW_ERROR_LOGGING_ID=789
+4. Add all IDs to Workflow_IDs table in Airtable
+API Keys (Use n8n Credentials for secure storage; reference as {{$credentials.apolloApiKey}}, etc. in API nodes/patterns)Use generic {{$credentials.webhookApiKey}} for all webhooks per Pattern LibraryAIRTABLE_BASE_ID=your-base-idRemoved direct API_KEY env vars (AIRTABLE_API_KEY, APOLLO_API_KEY, PDL_API_KEY, CLAUDE_API_KEY, SIMPLETEXTING_API_KEY)Create n8n credentials named: airtableApiKey, apolloApiKey, pdlApiKey, claudeApiKey, simpleTextingApiKeyUPDATED: Removed PDL_API_KEY credential reference as PDL is deprecated; Apollo is sole providerAPI Costs (configurable)APOLLO_ORG_COST=0.01  # UPDATED: Added for Phase 1 company qualification; credit-based ~1 credit/enrich; est $0.04 on Pro plan—verify dashboard
+APOLLO_PERSON_COST=0.025  # UPDATED: Renamed from APOLLO_COST for Phase 2 person enrichment; credit-based ~1 credit/enrich; est $0.04 on Pro plan—verify dashboard
+TWILIO_COST=0.015
+LEADMAGIC_COST=0.01
+SMARTE_COST=0.25
+SMS_COST=0.02  # Cost per SMS segment sentUPDATED: Removed PDL_COST, APOLLO_COST (split into ORG and PERSON); removed other deprecated providersWorkflow ReferencesCRITICAL: Create Airtable table 'Workflow_IDs' with fields:- name: Single line text (e.g., "uysp-lead-processing-v1")- id: Number (e.g., 123)- created_date: DatePopulate after creating each workflow and query in codeNote: n8n Execute Workflow nodes need numeric IDsAfter creating each workflow:1. Check URL for ID (/workflow/123)2. Add record to Workflow_IDs table3. Use the numeric ID in Execute Workflow nodes4. Keep these names for reference onlyWORKFLOW_LEAD_PROCESSING=uysp-lead-processing-v1
+WORKFLOW_CACHE_CHECK=uysp-cache-check-v1
+WORKFLOW_ENRICHMENT=uysp-enrichment-handler-v1
+WORKFLOW_ICP_SCORING=uysp-icp-scoring-v1
+WORKFLOW_SMS_CAMPAIGN=uysp-sms-campaign-v1
+WORKFLOW_CALENDLY_SYNC=uysp-calendly-sync-v1
+WORKFLOW_DAILY_METRICS=uysp-daily-metrics-v1
+WORKFLOW_MONTHLY_COUNT=uysp-monthly-sms-count-v1
+WORKFLOW_DND_INIT=uysp-dnd-init-v1
+WORKFLOW_COST_LOGGING=uysp-cost-logging-v1
+WORKFLOW_MONTHLY_COUNT_ID=REPLACE_WITH_ID  # Manual: After creating workflows (per Implementation Order/Master Setup), copy numeric ID from n8n URL (/workflow/ID), replace here, and add to Workflow_IDs table for reference
+WORKFLOW_COST_LOGGING_ID=REPLACE_WITH_ID
+WORKFLOW_ERROR_LOGGING_ID=REPLACE_WITH_IDThe utility workflows (Monthly Count, Cost Logging, Error Logging) must be created first to obtain their IDs before building the main lead processing workflow that depends on them. Query Workflow_IDs table for dynamic refs in Patterns.n8n Requirements: Version >=1.0.0 for stable Execute Workflow, HTTP retry features, and community nodes (if any)Webhook ConfigurationKajabi Lead WebhookEndpoint: /webhook/kajabi-leads
+Method: POST
+Auth: Header "X-API-Key"  # Standardized for consistency with patterns; use generic key
+Response: {"status": "received", "timestamp": "{{$now.setZone('America/New_York').toISO()}}"}
+Response Code: 200
+Duplicate Prevention: request_id field (required)
+Fields:
+  email*: string (required)
+  name: string
+  phone: string
+  company: string
+  source_form: string
+  interested_in_coaching: string ("yes"/"no")
+  kajabi_contact_id: string
+  kajabi_tags: array
+  custom_fields: object
+    current_role: string
+    company_size: string
+  request_id: string (auto-generated if missing)Calendly Event WebhookEndpoint: /webhook/calendly-events
+Method: POST
+Auth: HMAC SHA256 signature (Calendly-Webhook-Signature header)
+Response: {"status": "received"}
+Response Code: 200
+Event Types: invitee.created
+Signature Validation: REQUIRED (see implementation below)
+NOTE: Calendly v1 API deprecates Aug 27, 2025 - ensure using v2
+Payload Structure (V2):
+  event: string
+  payload:
+    email: string
+    event_type:
+      kind: string (was 'event' in v1)
+    scheduled_event:
+      start_time: ISO8601
+    tracking: object (UTM params)SMS Opt-Out WebhookEndpoint: /webhook/sms-optout
+Method: POST
+Auth: IP whitelist (SimpleTexting IPs)
+Response: {"status": "received"}
+Response Code: 200
+Purpose: Capture STOP replies and update DND_List
+Payload:
+  phone_number: string (E.164 format)
+  message: string (contains STOP, UNSUBSCRIBE, etc.)
+  timestamp: ISO8601Processing:Extract phone from webhook (E.164)
+Search DND_List by phone_primary; add if not exists (create record with phone, opt_out_source: 'sms', opt_out_date)
+Mark opt_out_source: 'sms'
+Log opt_out_date
+Update People record: sms_opted_out = true
+Enforce in SMS sends: Always search/check DND_List before sending (see Pattern Library: SMS Sending, Node 3)SMS Delivery Status Webhook
+Endpoint: /webhook/sms-delivery
+Method: POST
+Auth: IP whitelist (SimpleTexting IPs)
+Response: {"status": "received"}
+Response Code: 200
+Purpose: Update delivery status for sent messages
+Payload:
+  messageId: string
+  status: string (delivered|failed|undelivered)
+  phoneNumber: string
+  timestamp: ISO8601API ConfigurationsApollo Organization API (Phase 1 Company Qualification)  <!-- UPDATED: Added for new Phase 1 -->Endpoint: https://api.apollo.io/v1/organizations/enrich
+Method: GET
+Auth: Header "X-Api-Key: <key>"
+Rate Limit: Plan-dependent (check via /api-usage-stats)Free: 50/min, daily 600
+Pro: 200/min, daily 2,000+
+Custom: Higher limits
+Cost: {{$vars.APOLLO_ORG_COST}}/lookup; credit-based ~1 credit/enrich; est $0.04 on Pro—verify dashboard
+Cache: {{$vars.CACHE_EXPIRY_DAYS}} days
+Retry: {{$vars.MAX_RETRIES}}x on 429, exponential backoff
+Circuit Breaker: Stops at {{$vars.DAILY_COST_LIMIT}}
+Usage Check Endpoint: https://api.apollo.io/v1/api-usage-stats
+Query Parameters:
+  domain: string (from email or company)
+  name: string (if no domain)
+// Handling Rate Limits:
+// If 429 received: Exponential backoff (2^attempt * 1000ms)
+// Max retries: 3
+// If persistent 429: Check /api-usage-stats for remaining quota
+// On 401/403: Send Slack alert "Apollo API key error: {status}" and halt workflowApollo People API (Phase 2 Person Enrichment)  <!-- UPDATED: Renamed and scoped to Phase 2; removed PDL and other fallbacks -->Endpoint: https://api.apollo.io/v1/people/match
+Method: POST
+Auth: Header "X-Api-Key: <key>"
+Rate Limit: Plan-dependent (check via /api-usage-stats)Free: 50/min, daily 600
+Pro: 200/min, daily 2,000+
+Custom: Higher limits
+Cost: {{$vars.APOLLO_PERSON_COST}}/lookup; credit-based ~1 credit/enrich; est $0.04 on Pro—verify dashboard
+Cache: {{$vars.CACHE_EXPIRY_DAYS}} days
+Retry: {{$vars.MAX_RETRIES}}x on 429, exponential backoff
+Circuit Breaker: Stops at {{$vars.DAILY_COST_LIMIT}}
+Usage Check Endpoint: https://api.apollo.io/v1/api-usage-stats
+Request Body:
+{
+  "email": "string",
+  "first_name": "string",
+  "last_name": "string",
+  "organization_name": "string",
+  "reveal_personal_emails": false,
+  "reveal_phone_number": true
+}
+// Handling Rate Limits:
+// If 429 received: Exponential backoff (2^attempt * 1000ms)
+// Max retries: 3
+// If persistent 429: Check /api-usage-stats for remaining quota
+// On 401/403: Send Slack alert "Apollo API key error: {status}" and halt workflowTwilio Lookup APIEndpoint: https://lookups.twilio.com/v2/PhoneNumbers/{phoneNumber}
+Method: GET
+Auth: Basic (AccountSid:AuthToken)
+Rate Limit: Account-based (no fixed daily limit)
+Monitor: Error 60616 indicates rate exceeded
+Action: Check Twilio Console for your specific limits
+Note: Per-second and per-minute throttling applies
+Cost: {{$vars.TWILIO_COST}}/lookup (includes line_type_intelligence)
+Fields: line_type_intelligence
+Response Check: 
+  valid: true
+  line_type_intelligence.type: "mobile" (skip if landline/voip)
+  country_code: US/CA only for MVP, others → Human review  <!-- UPDATED: Route non-US/CA to human review instead of Slack -->
+International Handling: Log non-US/CA for Phase 4+ WhatsAppSimpleTexting APIEndpoint: https://api-app2.simpletexting.com/v2/api/messages
+Method: POST
+Auth: Authorization: Bearer <token>
+Rate Limit: 100/second
+10DLC Status: {{$vars.TEN_DLC_REGISTERED}}
+Monthly Limit (if not 10DLC): {{$vars.SMS_MONTHLY_LIMIT}}
+Request Body:
+{
+  "text": "string (max 135 chars for content)",
+  "phoneNumbers": ["string"],
+  "accountPhone": "string",
+  "messageType": "SMS",
+  "deliveryMethod": "EXPRESS",
+  "addOptOutLanguage": true
+}
+Note: addOptOutLanguage appends ~25 chars ('Reply STOP to unsubscribe'); content max 135 chars to avoid segments.
+COMPLIANCE: SimpleTexting auto-appends opt-out text when addOptOutLanguage=true
+Retry: {{$vars.MAX_RETRIES}}x with exponential backoff on 429 errors (rate limit 100/sec); base delay {{$vars.RETRY_DELAY_MS}}ms, factor 2 per retry. Enforce 10DLC registration before sends (see Phase 1 Checklist/SMS Pre-flight).Claude API (For ICP Scoring)Endpoint: https://api.anthropic.com/v1/messages
+Method: POST
+Auth: Header "x-api-key"
+Model: claude-4-opus  # Latest as of July 2025 per Anthropic; verify at anthropic.com/api before launch
+anthropic-version: 2023-06-01  # Stable; monitor for deprecation
+Cost: ~$0.00025 per scoring
+Rate Limit: Org-based (e.g., requests/min, tokens/day). Monitor for 429. Increased July 17, 2025.
+Timeout: 5 seconds
+Headers:
+  x-api-key: {{$vars.CLAUDE_API_KEY}}
+  anthropic-version: 2023-06-01
+  content-type: application/json
+Body:
+{
+  "model": "claude-4-opus",
+  "max_tokens": 100,
+  "temperature": 0.3,
+  "messages": [{"role": "user", "content": "{{scoring_prompt}}"}]
+}
+Retry: {{$vars.MAX_RETRIES}}x with exponential backoff
+Fallback: Domain scoring on timeoutUPDATED: Scoring only after two-phase qualification passesAPI Cost & Rate Limit Comparison  <!-- UPDATED: Simplified to Apollo-only; added Phase 1/2 split; removed deprecated providers -->API
+Cost per Call
+Rate Limit
+Retry Policy
+Use Case
+Apollo Org (Phase 1)
+credit-based ~1 credit/enrich; est $0.04 on Pro
+200/min (Pro)
+3x exponential
+Company qualification
+Apollo People (Phase 2)
+credit-based ~1 credit/enrich; est $0.04 on Pro
+200/min (Pro)
+3x exponential
+Person enrichment
+Twilio
+$0.015
+Account-based
+3x exponential
+Phone validation
+Claude
+~$0.00025
+Org-based
+3x exponential
+ICP scoring
+SimpleTexting
+$0.02
+100/sec
+3x exponential
+SMS delivery
+LeadMagic
+$0.01
+Plan-based
+3x exponential
+Phone enrichment (Phase 4+ enhancement)
+SMARTe
+$0.25
+Contact vendor
+3x exponential
+Phone fallback (Phase 4+ enhancement)
+Costs/rates verified July 2025: Credit-based for Apollo; confirm exact per-call equivalents with dashboard as pricing is plan-dependent and not publicly detailed per enrichment.Data SchemasPeople Table (Airtable)email: Email (primary key)
+linkedin_url: URL (unique identifier)
+first_name: Single line text
+last_name: Single line text
+phone_primary: Phone (E.164 format, standardized field)
+phone_type: Single select [mobile|landline|voip|unknown]
+phone_enriched: Phone
+company_input: Single line text
+company_enriched: Single line text
+title_current: Single line text
+icp_score: Number (0-100)
+icp_tier: Single select [Ultra|High|Medium|Low|Archive]
+lead_source: Single line text
+lead_status: Single select [New|Contacted|Engaged|Booked|Meeting Scheduled]
+interested_in_coaching: Checkbox
+kajabi_id: Single line text
+kajabi_tags: Multiple select
+last_enriched: Date
+created_date: Date
+sms_sent: Checkbox
+sms_sent_time: Date
+sms_clicked: Checkbox
+sms_click_time: Date
+sms_opted_out: Checkbox
+sms_opt_out_time: Date
+meeting_booked: Checkbox
+meeting_time: Date
+score_breakdown: Long text (JSON)
+scoring_date: Date
+scoring_method: Single select [ai|domain|manual]
+ready_for_sms: Checkbox
+should_enrich_phone: Checkbox
+reengagement_count: Number
+last_activity: Date
+workflow_id: Single line text
+request_id: Single line text (duplicate prevention)
+test_mode_record: Checkbox
+international_phone: Checkbox
+duplicate_count: Number (tracks multiple matches)
+routing: Single select [auto_qualify|phase1_fail|phase2_fail|data_gaps|international|human_review]  <!-- UPDATED: Added for new routing logic -->
+reviewed: Checkbox  <!-- UPDATED: Added for human review queue -->
+review_notes: Long text  <!-- UPDATED: Added for human review -->
+processing_status: Single select [Pending|Qualified|Failed|Reviewed|Archived]  # For simple dashboard view grouping.processing_started: Date (when webhook received)
+processing_completed: Date (when routing decided)
+enrichment_attempted: Checkbox
+title_found: Checkbox
+company_verified: Checkbox
+scoring_method: Single select [ai|domain|manual]Communications Table (Airtable)person_id: Link to People
+message_type: Single select [SMS|Email]
+message_content: Long text
+sent_time: Date
+template_used: Single line text
+tracking_link: URL
+clicked: Checkbox
+click_time: Date
+campaign: Single line text
+simpletexting_id: Single line text
+delivery_status: Single line text
+opt_out_received: Checkbox
+test_mode_send: Checkbox
+cost_logged: Currencydnd_checked: Checkbox
+time_window_checked: CheckboxWorkflow_IDs Table (Airtable) - REQUIREDname: Single line text (e.g., "uysp-lead-processing-v1")
+id: Number (e.g., 123)
+created_date: Date
+description: Long text (optional)// Usage: Query this table to get numeric IDs for Execute Workflow nodesEnrichment_Cache Table (Airtable)email: Email (primary key)
+source: Single select [apollo_org|apollo_people]  <!-- UPDATED: Updated sources for two-phase -->
+response_data: Long text (JSON)
+cached_date: Date
+cache_expiry: Date (calculated field, see formulas)
+cost: Currency
+success: Checkbox
+error_message: Long textDND_List Table (Airtable) - REQUIRED BEFORE LAUNCHphone: Phone (primary key, E.164 format)
+email: Email
+opt_out_date: Date
+opt_out_source: Single select [sms|email|manual|import]
+reason: Long text
+permanent: Checkbox
+resubscribe_date: DateDaily_Costs Table (Airtable)date: Date (primary key)
+id: Autonumber (primary key, ensures record exists)
+apollo_org_costs: Currency  <!-- UPDATED: Split Apollo costs -->
+apollo_people_costs: Currency  <!-- UPDATED: Split Apollo costs -->
+twilio_costs: Currency
+sms_costs: Currency
+total_costs: Currency
+budget_remaining: Number (calculated field, see formulas)
+cost_overrun: Checkbox
+circuit_breaker_triggered: Checkbox
+created_at: Date
+initial_total: Number (default: 0)
+last_updated: DateError_Log Table (Airtable)workflow_name: Single line text
+execution_id: Single line text
+error_message: Long text
+error_node: Single line text
+error_type: Single select [validation|api|rate_limit|timeout|unknown|duplicate|dnd_block]
+lead_email: Email
+timestamp: Date
+resolved: Checkbox
+raw_error: Long textDaily_Metrics Table (Airtable)date: Date (primary key)
+leads_processed: Number
+leads_by_source: Long text (JSON)
+sms_sent: Number
+sms_clicked: Number
+meetings_booked: Number
+enrichment_costs: Currency
+sms_costs: Currency
+total_costs: Currency
+duplicate_requests: Number
+international_leads: Number
+ai_scoring_fallbacks: Number
+alerts: Long text (JSON array)
+human_reviews: Number  <!-- UPDATED: Added for human review tracking -->enhancement_rate: Single line text (e.g., "82.5%")
+avg_processing_time: Single line text (e.g., "3.2 min")
+sms_delivery_rate: Single line text (e.g., "96.5%")
+compliance_check_rate: Single line text (e.g., "100%")
+ai_scoring_success: Number
+domain_fallback_used: NumberMeetings Table (Airtable)person_id: Link to People
+meeting_time: Date
+meeting_type: Single line text
+booking_source: Single line text
+booking_campaign: Single line text
+booking_content: Long text
+calendly_event_id: Single line text
+created_at: Date// Linked Field Configuration:
+// person_id: Link to People table (single record)
+// Required: Yes
+// Allow multiple: NoWorkflow_IDs Table (Airtable) - REQUIREDname: Single line text (e.g., "uysp-lead-processing-v1")
+id: Number (e.g., 123)
+created_date: Date
+description: Long text (optional)// Usage: Query this table to get numeric IDs for Execute Workflow nodesExpected Volumes & PerformanceInput Volumes
+New leads: 700/week (100/day average)
+Webinar spikes: Up to 500 in one day
+Database reactivation: 500/day max (Month 2)ICP Filtering  <!-- UPDATED: Adjusted for two-phase qualification; expected volumes refined -->
+Ultra (95-100): 2% of qualified leads
+High (85-94): ~5% of qualified leads
+Medium (70-84): ~10% of qualified leads
+Low (50-69): ~15% of qualified leads
+Archive (<50): ~68% of qualified leads
+Human Review: ~30-50/day (unclear cases)Processing Volumes  <!-- UPDATED: Adjusted for two-phase -->
+Phase 1 (Company): 100% of leads (700/week)
+Phase 2 (Person): ~28% of leads (B2B tech qualified, ~200/week)
+SMS sent: ~12% of total leads (qualified with phones)
+Phone lookups: ~12% of leads (those getting SMS)
+Human Reviews: ~30% of leads (data gaps, Phase 2 fails)Batch Size Recommendations
+Webhook processing: Real-time (no batching)
+Database mining: 50 records per batch
+SMS sending: 10 per minute (carrier limits)
+Enrichment: 50 per batch (cost control)Airtable Formula FieldsIMPORTANT: Airtable formulas cannot reference environment variables.
+Use these exact formulas when creating fields:Enrichment_Cache.cache_expiry:
+DATEADD({cached_date}, 90, 'days')Daily_Costs.budget_remaining:
+50 - {total_costs}Note: To make these configurable, calculate values in n8n before storing. All Airtable operations: Retry On Fail: true, Max Tries: 3 in n8n nodes to handle 5 req/sec and 100/min limits. For >100 records, use offset in loops: while results, fetch with &offset=last_offset.Note: After creating tables, manually add these formulas in Airtable UI:
+- Enrichment_Cache.cache_expiry: DATEADD({cached_date}, 90, 'days')
+- Daily_Costs.budget_remaining: 50 - {total_costs}ICP Scoring Algorithm  <!-- UPDATED: Moved to after two-phase qualification -->Primary Method: AI-Powered Analysisjavascript// Build scoring prompt
+// UPDATED: Only called after Phase 2 enrichment provides title/company
+const prompt = Score this sales professional 0-100 for B2B sales coaching fit. Title: ${title} Company: ${company} Job Description: ${job_description}Scoring Guidelines: 85-100: Enterprise/Strategic AEs actively selling new business 70-84: Mid-Market/Commercial AEs, experienced SDRs, Account Managers who hunt 50-69: SMB reps, junior SDRs, Customer Success with sales targets 0-49: Sales leadership (VPs/Directors), pure Customer Success, non-salesConsider: Individual contributors score higher than managers Return ONLY a number 0-100.;// Call Claude API with 5s timeout
+const scoreRequest = {
+  model: "claude-4-opus",
+  max_tokens: 100,
+  temperature: 0.3,
+  messages: [{ role: "user", content: prompt }]
+};// On timeout/error: Use domain fallback
+// Log all fallbacks for monitoringFallback Method: Domain Scoringjavascriptfunction domainFallbackScoring(email) {
+  const emailDomain = email.split('@')[1].toLowerCase();  const domainScores = {
+    // Tier 1 (85 points)
+    'salesforce.com': 85,
+    'databricks.com': 85,
+    'snowflake.com': 85,
+    'microsoft.com': 85,
+    'google.com': 85,
+    'amazon.com': 85,
+    'aws.amazon.com': 85,// Tier 2 (75 points)
+'hubspot.com': 75,
+'zendesk.com': 75,
+'atlassian.com': 75,
+'mongodb.com': 75,
+'datadog.com': 75,
+'stripe.com': 75,
+'shopify.com': 75,// Generic emails (20 points)
+'gmail.com': 20,
+'yahoo.com': 20,
+'hotmail.com': 20,
+'outlook.com': 20  };  const score = domainScores[emailDomain] || 50;  // Determine tier
+  let tier = 'Archive';
+  if (score >= 95) tier = 'Ultra';
+  else if (score >= 85) tier = 'High';
+  else if (score >= 70) tier = 'Medium';
+  else if (score >= 50) tier = 'Low';
+  else tier = 'Archive';  console.log(AI scoring fallback used for ${email}: ${score});  return {
+    score,
+    tier,
+    method: 'domain_fallback',
+    domain: emailDomain
+  };
+}Enrichment Waterfall  <!-- UPDATED: Replaced with two-phase qualification; removed multi-vendor; added human review -->Stage 1: Identity Check (Free)// MAX BATCH_SIZE = 50 (n8n memory cap)Check Airtable by email
+If multiple matches → Log to duplicate_count field
+Log all duplicate record IDs when matches.length > 1
+Use most recent record (sort by created_date DESC)
+If no match → Check by phone_primary
+If no match → Create new recordStage 2: Two-Phase Qualification// MAX BATCH_SIZE = 50 (n8n memory cap)
+Cost Check First:Get today's costs from Daily_Costs
+If total_costs >= {{$vars.DAILY_COST_LIMIT}} → STOP
+If remaining < API cost → STOP
+Log circuit breaker activation
+Call checkDailyCostLimit() immediately before EVERY paid API
+Free Prelude (per cost optimization): Rule-based domain check (e.g., if domain in ['salesforce.com', 'hubspot.com'], auto-pass to Phase 2; free, no API). Else, Apollo Org. Note: Apollo-only for MVP; no pay-per-success vendors.Phase 1: Company Qualification ({{$vars.APOLLO_ORG_COST}})
+  Input: domain from email OR company name
+  Output: Verify B2B tech company (e.g., keywords: SaaS, software, tech; revenue >$10M)
+  Cache: {{$vars.CACHE_EXPIRY_DAYS}} days
+  On 429: Retry {{$vars.MAX_RETRIES}}x with exponential backoff
+  On 401/403: Send Slack alert with service name and error
+  Rate Limits: Plan-dependent (e.g., pro: 200/min daily 2,000). Check via /v1/api-usage-stats endpoint dynamically.  Logic:
+    - Known B2B domains → Pass to Phase 2
+    - Unknown work emails → Apollo org lookup
+    - Personal emails + company → Apollo company search
+    - Personal emails + no company → Human review
+  Fail: Not B2B tech → Archive
+  Success: Proceed to Phase 2Phase 2: Person Enrichment ({{$vars.APOLLO_PERSON_COST}})
+  Trigger: ONLY if Phase 1 passes
+  Input: email OR (first_name + last_name + company)
+  Output: job title, linkedin_url, job_description
+  Cache: {{$vars.CACHE_EXPIRY_DAYS}} days
+  On 429: Retry {{$vars.MAX_RETRIES}}x with exponential backoff
+  On 401/403: Send Slack alert with service name and error  Logic:
+    - Sales role (e.g., AE, SDR) → Proceed to ICP scoring
+    - Non-sales role → Human review
+    - No data found → Human reviewIf qualification fails or data gaps:
+  Route to human review queue (Airtable view: routing = 'human_review' AND reviewed = false)
+  Slack daily summary of queue to #human-review channel
+  Auto-archive after 48 hours if not reviewedDecision Gate: Qualified (B2B tech + sales role) continues to ICP scoringStage 3: Phone Validation & EnrichmentFor ALL existing phone numbers:Format to E.164 (standardize on phone_primary field)
+Validate with Twilio Lookup ({{$vars.TWILIO_COST}})
+Check line_type_intelligence.type
+If not "mobile" → Mark phone_type, skip SMS
+If country_code not US/CA → Set international_phone=true, route to human review  <!-- UPDATED: Route to human review -->
+If mobile + US/CA → Continue to SMSFor High ICP without phone (85+):
+  Phase 4+ Enhancement (not MVP)Cost Tracking:Log every API call immediately
+Update Daily_Costs table
+Check circuit breaker before each callSMS TemplatesReusable SMS Compliance Checkjavascript// Reference this function in all SMS workflows
+async function smsComplianceCheck() {
+  const TEN_DLC_REGISTERED = $vars.TEN_DLC_REGISTERED === 'true';
+  const SMS_MONTHLY_LIMIT = parseInt($vars.SMS_MONTHLY_LIMIT);  try {
+    if (!TEN_DLC_REGISTERED) {
+      const monthlyCount = await getMonthlyCount();
+      if (monthlyCount >= SMS_MONTHLY_LIMIT) {
+        throw new Error('Monthly SMS limit reached - 10DLC required');
+      }
+      console.warn( 10DLC pending - ${SMS_MONTHLY_LIMIT - monthlyCount} SMS remaining);
+    }
+  } catch (error) {
+    if (error.message.includes('Monthly SMS limit')) {
+      // Log but don't stop batch processing
+      console.error(error.message);
+      return false;
+    }
+    throw error;
+  }  // TCPA Compliance: Enforce 8am-9pm local time using simple area code mapping for US numbers (MVP: covers 80%+ cases; defer full global to Phase 2).
+  // Mapping: Basic US timezones by area code prefix (e.g., 212=ET, 415=PT). Unknown defaults to ET (safe window 12-5 PM ET).
+  // Fines: $500-1,500 per violation—block sends outside local window.
+  const areaCode = phone.replace(/\D/g, '').slice(1,4); // E.164 US: +1XXX...
+  const timezoneMap = {
+    // ET (UTC-5): e.g., NY 212, FL 305, PA 215, GA 404, etc.
+    '212': 'America/New_York', '305': 'America/New_York', '215': 'America/New_York', '404': 'America/New_York',
+    // CT (UTC-6): e.g., TX 214, IL 312, TN 615
+    '214': 'America/Chicago', '312': 'America/Chicago', '615': 'America/Chicago',
+    // MT (UTC-7): e.g., CO 303, AZ 602
+    '303': 'America/Denver', '602': 'America/Denver',
+    // PT (UTC-8): e.g., CA 415, WA 206, OR 503
+    '415': 'America/Los_Angeles', '206': 'America/Los_Angeles', '503': 'America/Los_Angeles'
+    // Add 10-20 more common codes as needed for MVP coverage
+  };
+  const tz = timezoneMap[areaCode] || 'America/New_York'; // Default ET
+  const localTime = new Date().toLocaleString("en-US", {timeZone: tz});
+  const localHour = parseInt(localTime.split(' ')[1].split(':')[0]);
+  if (localHour < 8 || localHour > 21) throw new Error(SMS blocked outside 8am-9pm local (${tz}) - TCPA compliance violation risk; fines $500-1,500 per message);
+  if (!timezoneMap[areaCode]) console.warn(Timezone fallback to ET for area code ${areaCode} - potential TCPA risk; monitor for Phase 2);  return true;
+}Test Mode Check (All Templates)javascriptif ($vars.TEST_MODE === 'true') {
+  console.log(TEST MODE: Would send SMS to ${phone_primary});
+  console.log(Message: ${message});
+  return { 
+    test_mode: true, 
+    message, 
+    phone_primary,
+    cost_logged: false 
+  };
+}New Lead Templatesjavascripttemplates = {
+  'webinar-closing-skills': {
+    template: Hi {{firstName}}, thanks for signing up! Based on what {{similarCompany}} AEs tell us, you'd love our advanced closing techniques. Book 27 min with Davidson: {{link}},
+    similarCompany: 'Salesforce',
+    maxLength: 135 // No manual opt-out text needed
+  },
+  'webinar-discovery': {
+    template: {{firstName}}, great to see you registered! Your peers at {{similarCompany}} improved discovery by 47% with our method. Let's discuss how: {{link}},
+    similarCompany: 'similar SaaS companies',
+    maxLength: 135 // No manual opt-out text needed
+  }
+}Cost Control ImplementationCircuit Breaker Patternjavascriptasync function checkDailyCostLimit() {
+  const today = new Date().toISOString().split('T')[0];
+  const costs = await getDailyCosts(today);  // Critical: Fail if cost lookup fails
+  const result = $node["Get Today's Costs"];
+  if (result.error || !Array.isArray(result.json) || result.json.length === 0) {
+    throw new Error("Cost lookup failed—halting workflow");
+  }
+  const todayCosts = result.json[0].fields;  if (todayCosts.total_costs >= DAILY_COST_LIMIT) {
+    // Update Daily_Costs
+    await updateDailyCosts(today, { circuit_breaker_triggered: true });// Send Slack alert
+await sendSlackAlert({
+  text:  CIRCUIT BREAKER: Daily limit reached: ${todayCosts.total_costs}/${DAILY_COST_LIMIT},
+  channel: '#cost-alerts'
+});throw new Error('CIRCUIT BREAKER: Daily cost limit exceeded');  }  // Re-check for race: Fetch latest costs again
+  const latest = await getDailyCosts(today); // Explicit Airtable re-fetch
+  if (latest.apollo_org_costs + latest.apollo_people_costs + latest.total_costs + API_COST > DAILY_COST_LIMIT) throw new Error('Race detected - halt all processing');  return {
+    spent: todayCosts.total_costs,
+    remaining: DAILY_COST_LIMIT - todayCosts.total_costs,
+    can_proceed: true
+  };
+}// Log costs (skip in test mode)
+async function logAPICost(service, cost) {
+  if ($vars.TEST_MODE === 'true') return;  const today = new Date().toISOString().split('T')[0];
+  await updateDailyCosts(today, service, cost);
+}UPDATED: Split Apollo logging into apollo_org_costs and apollo_people_costsMonitoring & AlertsCritical Metrics with ThresholdsSMS Delivery Rate: Alert if <90%
+Opt-out Rate: Alert if >2% per day
+Duplicate Requests: Alert if >5% of webhooks
+Daily Costs: Alert at 90% of limit
+Enrichment Success: Alert if <70%
+429 Errors: Alert if >5 per hour per service
+Invalid Phone Rate: Alert if >15%
+International Phones: Alert if >5% of volume
+AI Scoring Fallbacks: Alert if >10% using domain scoring
+Circuit Breaker: Immediate alert when triggered
+Rate Limit Hits (429 errors): Track per service
+Cache Hit Rate: Target >70% for cost savings
+Human Review Queue: Alert if >50 pending  <!-- UPDATED: Added for human review monitoring -->Test Scenarios & VerificationTest Payload 1: High-Value Leadjson{
+  "email": "test@salesforce.com",
+  "name": "Test User",
+  "phone": "4155551234",
+  "company": "Salesforce",
+  "source_form": "webinar-signup",
+  "interested_in_coaching": "yes",
+  "request_id": "test-001"
+}Expected Result:Phase 1: Auto-qualify (known domain)
+Phase 2: Enrich title
+ICP Score: 85+
+Sends SMS (if not test mode)
+Logs to CommunicationsTest Payload 2: Duplicate Prevention
+Same payload sent twice within 1 minute
+Expected: Second request logged but not processedTest Payload 3: Circuit Breaker Test
+Set DAILY_COST_LIMIT=0.01 and process enrichment
+Expected: Circuit breaker throws error after first enrichmentTest Payload 4: Test Mode Verification
+Same as Payload 1 but with TEST_MODE=true
+Expected Result:All processing occurs normally
+SMS logged but NOT sent
+Twilio lookup skipped (mock data used)
+No costs logged to Daily_Costs
+Communications table shows test_mode_send=trueTest Payload 5: Daily Costs Initialization
+Set DAILY_COST_LIMIT=50, delete all Daily_Costs records
+Expected: First API call creates Daily_Costs record automaticallyTest Payload 6: SMS Opt-Out Processingjson{
+  "phone_number": "+14155551234",
+  "message": "STOP",
+  "timestamp": "2025-07-17T10:00:00Z"
+}Expected: Creates DND_List entry, updates People recordTest Payload 7: Unclear Lead (Human Review)  <!-- UPDATED: Added for new human review queue -->json{
+  "email": "test@gmail.com",
+  "name": "Test User",
+  "company": "",
+  "request_id": "test-007"
+}Expected: Routes to human review queue; Slack notificationTest Payload 8: International Lead { "email": "test@intl.com", "phone": "+44..." } Expected: Sets international_phone=true, routes to human review.Test Payload 9: Phase Fail { "company": "non-tech" } Expected: Archives after Phase 1 fail.Test Payload 10: Rate limit (mock 429) → Verify retry.Test Payload 11: Circuit breaker recovery → Set limit low, process, verify halt/alert.Verification Checklist:
+Webhook receives and responds 200 OK
+Airtable record created/updated with request_id
+Two-phase qualification checked/populated
+ICP score calculated (AI or domain fallback) after qualification
+SMS logged (test mode blocks actual send)
+Costs tracked in Daily_Costs
+No duplicate processing on same request_id
+Human review queue populated for unclear casesPhase 1 Checklist (Before Launch)[CRITICAL] 0. Run Master Setup Workflow: Guides creation of Airtable base/tables (export schema to duplicate), workflows, and manual ID input (copy from n8n URL to env vars/Workflow_IDs table). Includes: Create tables with exact fields/links; set up linked records; input IDs without auto-lookup.
+[CRITICAL] 1. Run Bootstrap Pattern to create all Airtable tables
+[CRITICAL] 2. Complete 10DLC registration: Via SimpleTexting dashboard, register Brand ID, obtain Campaign ID; update TEN_DLC_REGISTERED=true after approval. Add ENV vars TEN_DLC_BRAND_ID, TEN_DLC_CAMPAIGN_ID. Enforce: SMS Pre-flight must self-check monthly count before every send.
+[CRITICAL] 3. Set TEN_DLC_REGISTERED appropriately
+[CRITICAL] 4. Ensure Apollo Pro subscription active  <!-- UPDATED: Added for Apollo requirement -->
+[HIGH] 5. Create DND_List entries (via pattern)
+[HIGH] 6. All environment variables configured in n8n
+[HIGH] 7. Test mode enabled (TEST_MODE=true)
+[HIGH] 8. Cost tracking tested with circuit breaker
+[HIGH] 9. Duplicate prevention tested with request_id
+[HIGH] 10. Human review queue and Slack notifications configured  <!-- UPDATED: Added for human review -->
+[MEDIUM] 11. International phone routing tested (to human review)
+[MEDIUM] 12. 10 test leads processed successfully
+[MEDIUM] 13. SMS blocking verified in test mode
+[MEDIUM] 14. Daily metrics workflow created
+[LOW] 15. Slack alerts configured
+[LOW] 16. Get Calendly webhook secret for production
+[HIGH] 17. Create all workflows and note their IDs
+[HIGH] 18. Test Execute Workflow nodes with correct IDs
+[HIGH] 19. Verify Airtable linked fields configured
+[CRITICAL] 20. Obtain 10DLC approval before exceeding 1000/month; set TEN_DLC_REGISTERED=true only after confirmation
+[HIGH] 21. Run Test Payload 4 to verify test mode
+[HIGH] 22. Confirm no charges in test mode
+[CRITICAL] 23. Verify retry on 429 errors configured (test with mock)
+[HIGH] 24. Configure CACHE_EXPIRY_DAYS to 30 initially
+[CRITICAL] 25. Confirm opt-out text in all SMS templates
+[CRITICAL] 26. Test two-phase qualification with 50 leads  <!-- UPDATED: Added for new architecture -->
+[HIGH] 27. Configure SimpleTexting delivery webhooks
+[HIGH] 28. Create SMS Delivery Webhook handler
+[HIGH] 29. Test delivery status updates
+[HIGH] 30. Create Airtable monitoring viewsDocumented Limitations for Future PhasesPhase 1 (Week 1) - Early StabilityCalendly signature validation (code ready, needs secret)
+Service health tracking for providers
+Enhanced error categorization
+Batch processing optimization
+Fix remaining 429 retry gaps (if >5/day)
+Standardize auth to Bearer tokensPhase 2 (Month 1) - Performance & ScaleSmart retry delays per service
+Global cache strategy
+Concurrent webhook handling
+A/B testing framework
+Phone enrichment for high-value leads
+Centralized error handler (if errors >10/day)Phase 3+ (Post-MVP) - EnhancementsInternational SMS via WhatsApp
+Two-way SMS conversations
+ML-based lead scoring
+Dynamic template selection
+Timezone detection for SMS timing
+Add "Job Title" to Kajabi forms (eliminate Phase 2)  <!-- UPDATED: Added as deferred action -->Post-Phase 1 – Can Wait (Enhancements & Non-Blockers)Deferred to Avoid ConfusionThe following features are intentionally NOT included in Phase 1. They are documented here to prevent confusion during implementation:
+Workflow-ID Auto-Lookup - Manual ID entry required in Phase 1; use Workflow_IDs table
+Calendly Webhook Signature Validation - Code is ready but implementation deferred
+AI-Fallback Logging - Domain fallback works but detailed Claude timeout tracking waits
+Configurable Cache-TTL - Fixed at 90 days for Phase 1 (env var exists but not dynamic)
+Slack Alerts for Circuit-Breaker & Duplicate Spikes - Basic alerts only in Phase 1
+Two-Way SMS Conversation Flows - One-way SMS only; replies go to DND webhook
+WhatsApp Fallback for International Leads - International leads routed to human review
+Horizontal Scaling Patterns for n8n - Single instance sufficient for 700 leads/week
+Additional Enrichment Providers (LeadMagic, SMARTe) - Apollo only for Phase 1
+Switch to Sonnet 4 Model - Haiku model sufficient for ICP scoring
+Expanded Test Scenarios - Basic 4 test payloads only; edge cases deferred
+Service Health Monitoring & A/B Testing - Basic monitoring only
+Enhanced Duplicate-Merge Logic - Simple "use most recent" strategy
+Update Blueprint Cost Table - Current pricing sufficient for Phase 1
+Multi-Vendor Enrichment - Removed; Apollo only  <!-- UPDATED: Added to reflect stack simplification -->Why These Are Deferred
+Complexity: Each adds 2-4 hours of implementation
+Dependencies: Some require additional services or approvals
+ROI: Phase 1 focuses on core SMS automation (80/20 rule)
+Risk: More features = more potential failure pointsTrigger Points for Implementation
+Workflow Auto-Lookup: When managing >10 workflows
+Two-Way SMS: When engagement rate >20%
+WhatsApp: When international leads >5% of volume
+Additional Enrichment: When phone find rate <50%
+Service Monitoring: When 429 errors >10/day
+ML Company Classification: If Phase 1 false positives >10%  <!-- UPDATED: Added for risk mitigation -->Implementation Order (Critical)Set all environment variables in n8n
+Create Airtable base and ALL tables (empty)
+2a. Call sub-workflow uysp-lead-upsert-v1
+Input: { email, name, company, phone }
+Output: { leadId }
+2b. Pass leadId into all downstream sub-workflows:
+Enrichment, Scoring, SMS Campaign, Cost Logging
+Configure linked record fields in Airtable UI
+3.5. In Airtable UI, configure all linked fields:
+Set as 'Single link' (not multiple)
+Check 'Required' for mandatory fields
+Applies to: person_id in Communications/Meetings tables
+Run Bootstrap pattern to add sample data
+Create each workflow and note its ID
+5a. Create Workflow_IDs table in Airtable:
+name: Single line text
+id: Number
+created_date: Date
+5b. After creating each workflow, add record to Workflow_IDs
+Update Execute Workflow nodes with numeric IDs
+Test with single lead in TEST_MODE=true
+Verify no actual charges incurred
+Process 10 test leads
+Switch TEST_MODE=false for production
+Ensure Apollo Pro active and test two-phase qualification  <!-- UPDATED: Added for new architecture -->Airtable Views for MonitoringView 1: " Today's Performance"Table: Daily_Metrics
+Filter: {date} = TODAY()
+Fields: leads_processed, enhancement_rate, sms_sent, sms_delivery_rate, meetings_booked, total_costsView 2: " Needs Attention"Table: People
+Filter: OR({routing} = 'human_review', AND({enrichment_attempted}, NOT({title_found})))
+Group by: routing
+Sort: created_date DESCView 3: " SMS Performance"Table: Communications
+Filter: {sent_time} >= TODAY()
+Fields: person_id, sent_time, delivery_status, clicked, template_used
+Summary: Count by delivery_statusView 4: " Processing Speed"Table: People
+Filter: {created_date} >= TODAY()
+Formula field: DATETIME_DIFF({processing_completed}, {processing_started}, 'minutes')
+Color: Green <5min, Yellow 5-10min, Red >10min

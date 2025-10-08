@@ -1,0 +1,618 @@
+# API Specification OpenAPI v3.0
+
+**Supreme Authority**: Master Clean Specification  
+**Implementation Authority**: Architecture Overview & Decisions v3.0  
+**Foundation Reference**: Architecture Overview & Decisions v3.0, Database Schema Reference v3.0
+
+**Document Purpose**: Complete API documentation for the simplified single-pass MVP architecture with focus on the single analyze endpoint, OAuth2 authentication, and Custom GPT integration.
+
+## 🎯 API OVERVIEW
+
+### **Base URL:**
+```
+Production: https://api.uysp.com
+Development: http://localhost:3000
+```
+
+### **Authentication:**
+OAuth2 Bearer Token required for all endpoints except health checks
+
+### **Rate Limiting:**
+- Bronze: 10 requests/hour
+- Silver: 30 requests/hour
+- Gold: 60 requests/hour
+- Platinum: 120 requests/hour
+
+### **Response Format:**
+All responses are JSON with consistent structure
+
+## 📄 OPENAPI SPECIFICATION
+
+```yaml
+openapi: 3.0.0
+info:
+  title: UYSP AI Coach Platform API
+  version: 3.0.0
+  description: Simplified single-pass AI coaching analysis API
+  contact:
+    email: support@uysp.com
+
+servers:
+  - url: https://api.uysp.com
+    description: Production server
+  - url: http://localhost:3000
+    description: Development server
+
+security:
+  - bearerAuth: []
+
+components:
+  securitySchemes:
+    bearerAuth:
+      type: http
+      scheme: bearer
+      bearerFormat: JWT
+      
+  schemas:
+    AnalyzeRequest:
+      type: object
+      required:
+        - question
+      properties:
+        question:
+          type: string
+          minLength: 5
+          maxLength: 1000
+          description: Business question to analyze
+          example: "How do I handle price objections in enterprise software sales?"
+          
+    AnalyzeResponse:
+      type: object
+      properties:
+        analysis:
+          type: string
+          description: Comprehensive analysis formatted for Custom GPT consumption
+        metadata:
+          type: object
+          properties:
+            request_id:
+              type: string
+              format: uuid
+            response_time_ms:
+              type: integer
+            tokens_used:
+              type: integer
+            
+    ErrorResponse:
+      type: object
+      properties:
+        error:
+          type: object
+          properties:
+            code:
+              type: string
+              enum: [rate_limit_exceeded, invalid_request, authentication_failed, internal_error]
+            message:
+              type: string
+            details:
+              type: object
+              
+    HealthResponse:
+      type: object
+      properties:
+        status:
+          type: string
+          enum: [healthy, degraded, unhealthy]
+        timestamp:
+          type: string
+          format: date-time
+        version:
+          type: string
+
+paths:
+  /api/v1/analyze:
+    post:
+      summary: Analyze a business question
+      description: |
+        Primary endpoint that analyzes business questions using GPT-4o-mini
+        and returns comprehensive coaching guidance formatted for Custom GPT consumption.
+      operationId: analyzeQuestion
+      tags:
+        - Analysis
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/AnalyzeRequest'
+      responses:
+        '200':
+          description: Successful analysis
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/AnalyzeResponse'
+              example:
+                analysis: |
+                  ## 🎯 SITUATION ANALYSIS
+                  You're facing price objections in enterprise software sales...
+                  
+                  ## 📋 APPLICABLE METHODOLOGIES
+                  ### BLUE Framework (Primary)
+                  Budget-Link-Uncover-Educate approach for price discussions...
+                  
+                  ## 🚀 IMPLEMENTATION STEPS
+                  1. Start with budget discovery...
+                  2. Link price to business value...
+                  
+                  ## ⚠️ COMMON PITFALLS
+                  - Defending price too quickly...
+                  - Offering discounts without understanding...
+                  
+                  ## 💡 KEY INSIGHT
+                  Price objections are rarely about price alone...
+                metadata:
+                  request_id: "550e8400-e29b-41d4-a716-446655440000"
+                  response_time_ms: 1247
+                  tokens_used: 1832
+        '400':
+          description: Invalid request
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '401':
+          description: Authentication failed
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '429':
+          description: Rate limit exceeded
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+              example:
+                error:
+                  code: rate_limit_exceeded
+                  message: "Rate limit exceeded. Bronze tier allows 10 requests per hour."
+                  details:
+                    limit: 10
+                    remaining: 0
+                    reset_at: "2024-01-15T14:00:00Z"
+        '500':
+          description: Internal server error
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+
+  /health:
+    get:
+      summary: Health check
+      description: Simple health check endpoint
+      operationId: healthCheck
+      security: []
+      tags:
+        - System
+      responses:
+        '200':
+          description: Service is healthy
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/HealthResponse'
+
+  /health/detailed:
+    get:
+      summary: Detailed health check
+      description: Comprehensive health status including dependencies
+      operationId: detailedHealthCheck
+      security: []
+      tags:
+        - System
+      responses:
+        '200':
+          description: Detailed health status
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  status:
+                    type: string
+                  checks:
+                    type: object
+                    properties:
+                      database:
+                        type: object
+                      openai:
+                        type: object
+                      content:
+                        type: object
+
+  /oauth/authorize:
+    get:
+      summary: OAuth2 authorization endpoint
+      description: Initiates OAuth2 authorization flow for Custom GPT
+      operationId: oauthAuthorize
+      security: []
+      tags:
+        - Authentication
+      parameters:
+        - name: client_id
+          in: query
+          required: true
+          schema:
+            type: string
+        - name: redirect_uri
+          in: query
+          required: true
+          schema:
+            type: string
+        - name: response_type
+          in: query
+          required: true
+          schema:
+            type: string
+            enum: [code]
+        - name: scope
+          in: query
+          schema:
+            type: string
+            default: analyze
+        - name: state
+          in: query
+          schema:
+            type: string
+      responses:
+        '302':
+          description: Redirect to authorization page
+
+  /oauth/token:
+    post:
+      summary: OAuth2 token endpoint
+      description: Exchange authorization code for access token
+      operationId: oauthToken
+      security: []
+      tags:
+        - Authentication
+      requestBody:
+        required: true
+        content:
+          application/x-www-form-urlencoded:
+            schema:
+              type: object
+              required:
+                - grant_type
+                - code
+                - client_id
+                - client_secret
+              properties:
+                grant_type:
+                  type: string
+                  enum: [authorization_code, refresh_token]
+                code:
+                  type: string
+                client_id:
+                  type: string
+                client_secret:
+                  type: string
+                refresh_token:
+                  type: string
+      responses:
+        '200':
+          description: Access token response
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  access_token:
+                    type: string
+                  token_type:
+                    type: string
+                    default: Bearer
+                  expires_in:
+                    type: integer
+                    default: 86400
+                  refresh_token:
+                    type: string
+                  scope:
+                    type: string
+
+tags:
+  - name: Analysis
+    description: Core analysis endpoints
+  - name: Authentication
+    description: OAuth2 authentication flow
+  - name: System
+    description: System health and status
+```
+
+## 🔧 IMPLEMENTATION EXAMPLES
+
+### **1. Analyze Endpoint Implementation**
+```javascript
+// POST /api/v1/analyze
+app.post('/api/v1/analyze', authenticate, async (req, res) => {
+  const startTime = Date.now();
+  const requestId = generateUUID();
+  
+  try {
+    // Validate request
+    const { question } = req.body;
+    if (!question || question.length < 5 || question.length > 1000) {
+      return res.status(400).json({
+        error: {
+          code: 'invalid_request',
+          message: 'Question must be between 5 and 1000 characters'
+        }
+      });
+    }
+    
+    // Check rate limit
+    const canProceed = await checkRateLimit(req.user.user_id, req.user.requests_per_hour);
+    if (!canProceed) {
+      return res.status(429).json({
+        error: {
+          code: 'rate_limit_exceeded',
+          message: `Rate limit exceeded. ${req.user.tier} tier allows ${req.user.requests_per_hour} requests per hour.`,
+          details: {
+            limit: req.user.requests_per_hour,
+            remaining: 0,
+            reset_at: new Date(Math.ceil(Date.now() / 3600000) * 3600000).toISOString()
+          }
+        }
+      });
+    }
+    
+    // Get relevant content modules
+    const relevantContent = await findRelevantContent(question);
+    
+    // Generate analysis with GPT-4o-mini
+    const analysis = await generateAnalysis(question, relevantContent);
+    
+    // Track usage
+    const responseTime = Date.now() - startTime;
+    await trackUsage({
+      user_id: req.user.user_id,
+      session_id: req.session.session_id,
+      request_id: requestId,
+      question: question,
+      response_time_ms: responseTime,
+      tokens_used: analysis.usage.total_tokens,
+      cost_usd: analysis.cost,
+      content_modules_used: relevantContent.map(c => c.module_id)
+    });
+    
+    // Return response
+    res.json({
+      analysis: analysis.content,
+      metadata: {
+        request_id: requestId,
+        response_time_ms: responseTime,
+        tokens_used: analysis.usage.total_tokens
+      }
+    });
+    
+  } catch (error) {
+    console.error('Analysis error:', error);
+    
+    // Log error
+    await trackError({
+      user_id: req.user.user_id,
+      request_id: requestId,
+      error_code: error.code || 'internal_error',
+      error_message: error.message
+    });
+    
+    res.status(500).json({
+      error: {
+        code: 'internal_error',
+        message: 'An error occurred processing your request'
+      }
+    });
+  }
+});
+```
+
+### **2. OAuth2 Flow Implementation**
+```javascript
+// OAuth2 Authorization
+app.get('/oauth/authorize', (req, res) => {
+  const { client_id, redirect_uri, response_type, scope, state } = req.query;
+  
+  // Validate client_id
+  if (!isValidClient(client_id)) {
+    return res.status(400).send('Invalid client_id');
+  }
+  
+  // Generate authorization code
+  const authCode = generateAuthCode(client_id, redirect_uri, scope);
+  
+  // Redirect back to Custom GPT
+  const redirectUrl = new URL(redirect_uri);
+  redirectUrl.searchParams.append('code', authCode);
+  if (state) redirectUrl.searchParams.append('state', state);
+  
+  res.redirect(redirectUrl.toString());
+});
+
+// Token Exchange
+app.post('/oauth/token', async (req, res) => {
+  const { grant_type, code, client_id, client_secret, refresh_token } = req.body;
+  
+  try {
+    if (grant_type === 'authorization_code') {
+      // Validate auth code
+      const session = await exchangeAuthCode(code, client_id, client_secret);
+      
+      res.json({
+        access_token: session.access_token,
+        token_type: 'Bearer',
+        expires_in: 86400,
+        refresh_token: session.refresh_token,
+        scope: 'analyze'
+      });
+      
+    } else if (grant_type === 'refresh_token') {
+      // Refresh access token
+      const session = await refreshAccessToken(refresh_token, client_id, client_secret);
+      
+      res.json({
+        access_token: session.access_token,
+        token_type: 'Bearer',
+        expires_in: 86400,
+        refresh_token: session.refresh_token,
+        scope: 'analyze'
+      });
+    }
+  } catch (error) {
+    res.status(400).json({
+      error: 'invalid_grant',
+      error_description: error.message
+    });
+  }
+});
+```
+
+### **3. Custom GPT Action Configuration**
+```json
+{
+  "openapi": "3.0.0",
+  "info": {
+    "title": "UYSP Business Coach API",
+    "version": "3.0.0"
+  },
+  "servers": [
+    {
+      "url": "https://api.uysp.com"
+    }
+  ],
+  "paths": {
+    "/api/v1/analyze": {
+      "post": {
+        "summary": "Analyze business question",
+        "operationId": "analyzeQuestion",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "required": ["question"],
+                "properties": {
+                  "question": {
+                    "type": "string",
+                    "description": "The business question to analyze"
+                  }
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Analysis complete",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "analysis": {
+                      "type": "string"
+                    }
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    }
+  }
+}
+```
+
+## 🔐 AUTHENTICATION DETAILS
+
+### **OAuth2 Flow for Custom GPTs:**
+
+1. **User initiates connection in Custom GPT**
+2. **GPT redirects to**: `/oauth/authorize?client_id=XXX&redirect_uri=XXX&response_type=code`
+3. **User authorizes** (auto-approve for registered users)
+4. **Redirect back with code**: `https://chat.openai.com/aip/XXX?code=XXX`
+5. **GPT exchanges code for token**: `POST /oauth/token`
+6. **GPT uses token for all requests**: `Authorization: Bearer XXX`
+
+### **Token Lifecycle:**
+- Access tokens expire in 24 hours
+- Refresh tokens expire in 30 days
+- Automatic refresh handled by Custom GPT
+- Session tracking for analytics
+
+## 📊 ERROR HANDLING
+
+### **Standard Error Format:**
+```json
+{
+  "error": {
+    "code": "error_code",
+    "message": "Human-readable message",
+    "details": {
+      // Additional context
+    }
+  }
+}
+```
+
+### **Error Codes:**
+- `invalid_request`: Malformed or invalid request
+- `authentication_failed`: Invalid or expired token
+- `rate_limit_exceeded`: Hourly limit reached
+- `internal_error`: Server-side error
+- `content_not_found`: No relevant content found
+- `openai_error`: OpenAI API issue
+
+## 🚀 INTEGRATION GUIDE
+
+### **For Custom GPT Creators:**
+
+1. **Get Credentials:**
+   - Receive client_id and client_secret via email
+   - Note your tier's rate limit
+
+2. **Configure Custom GPT:**
+   - Add OAuth authentication
+   - Import the OpenAPI schema
+   - Configure with provided instructions
+
+3. **Test Integration:**
+   ```
+   Question: "How do I handle price objections?"
+   Expected: Comprehensive analysis with methodologies
+   ```
+
+### **For Developers:**
+
+1. **Authentication Header:**
+   ```
+   Authorization: Bearer YOUR_ACCESS_TOKEN
+   ```
+
+2. **Example Request:**
+   ```bash
+   curl -X POST https://api.uysp.com/api/v1/analyze \
+     -H "Authorization: Bearer YOUR_TOKEN" \
+     -H "Content-Type: application/json" \
+     -d '{"question": "How do I qualify enterprise leads?"}'
+   ```
+
+3. **Handle Rate Limits:**
+   - Check `X-RateLimit-Remaining` header
+   - Respect 429 responses
+   - Implement exponential backoff
+
+This simplified API specification focuses on the single analyze endpoint that powers the MVP, making integration straightforward while maintaining all necessary functionality for Custom GPT integration.

@@ -1,0 +1,71 @@
+docs/step-by-step.txt
+Step-by-Step Instructions for Building the UYSP System as a Non-Tech FounderAs the founder and architect, I'll guide you through building the UYSP (Ultimate Your Sales Process) system using Claude Desktop as project manager and Cursor as development agent. This is based on the chunked Pattern Library, Development Sequence, and Session Guide I created earlier. We'll follow a session-based approach to keep things manageable—each session is 2-3 hours, focused, and testable.Key Assumptions and Setup NotesYou're using Claude Desktop as project manager for planning.
+Cursor with Claude integration as AI developer agent for building.
+MCP Tools:Context Seven: For referencing n8n workflows/frameworks (e.g., node examples).
+N8N-MCP: For pulling n8n-specific documentation, providing read/write access to n8n workflows, and handling n8n-related tasks.
+Airtable MCP: For full read/write access to your Airtable base.
+TestSprite MCP: For testing workflows (e.g., simulating webhooks or API calls).
+Claude Code MCP: For code execution and fallbacks in Cursor.
+
+All files (Blueprint.txt, chunked pattern .txt files, Development_Sequence.md, this guide) should be loaded into Claude Desktop/Cursor as needed.
+Start with TEST_MODE=true in n8n environment variables.
+Total build time: 12-18 hours over 5-7 sessions.
+Backup Strategy Overview: If any MCP tool fails (e.g., N8N-MCP can't write to n8n), announce switch and use claude-code-mcp fallback. Fallback to manual steps in n8n/Airtable UI. Use Cursor agent to generate alternatives (e.g., JSON exports). Ultimate fallback: Agent creates full JSON for n8n workflows (import via n8n UI) or Airtable schema (import via Airtable API/UI).
+10DLC Note: Keep TEN_DLC_REGISTERED=false until registered.
+
+Pre-Build Checklist (30-60 minutes)Verify MCP Tools: Test each:Context Seven: Ask it for an n8n webhook node example.
+N8N-MCP: Pull n8n docs on "Execute Workflow" node; test read/write by creating a test workflow.
+Airtable MCP: Create a test table in your base and read/write a record.
+TestSprite MCP: Simulate a webhook POST to a test URL.
+Claude Code MCP: Test code execution (e.g., simple script).
+
+Troubleshooting/Fallback: If a tool fails (e.g., N8N-MCP no write access), tell Cursor agent: "N8N-MCP not writing—announce switch and use claude-code-mcp to generate manual n8n UI steps for [task]." Fallback: Use n8n/Airtable web UI directly. If JSON needed: "Export this as n8n JSON for manual import."
+Create Airtable Base: Duplicate from Blueprint schema.Use Airtable MCP to automate: Tell Cursor agent, "Use Airtable MCP to create base with schema from Blueprint."
+Fallback: Manually create in Airtable UI; copy-paste fields from Blueprint. If import fails, agent: "Generate Airtable schema JSON for manual upload."
+
+Set Up n8n: Create instance; add API credentials.Use N8N-MCP for setup docs.
+Fallback: If N8N-MCP fails, use agent with n8n docs (search manually via browser if needed). Generate JSON workflows if needed.
+
+Load Files into Claude Desktop (Manager) and Cursor (Agent): Upload all required files.
+
+Now, follow the sessions below. For each, prompt Claude Desktop (manager) for planning, then copy to Cursor agent for building. After building, test as described.Session 1: Foundation (2 hours) - Build Webhook, Test Mode, and Airtable BasicsGoal: Get leads receiving and storing in Airtable safely.Prompt Claude Desktop (Manager):
+"I'm starting Session 1. Please load:
+UYSP Blueprint sections: Environment Variables, n8n Requirements, Webhook Configuration, Data Schemas.
+Pattern file: 01-core-patterns.txt.
+Plan the build for bootstrap, webhook receiver with auth/duplicates, test mode check, and Airtable upsert."Copy manager's plan to Cursor Agent:
+"As Cursor developer, managed by Claude Desktop. [Paste plan]. Build the bootstrap, webhook receiver with auth/duplicates, test mode check, and Airtable upsert. Guide me step-by-step in n8n, using Airtable MCP for table creation and N8N-MCP for n8n access; announce and switch to claude-code-mcp on failures."Follow agent's steps: Create nodes in n8n via N8N-MCP; init tables via Airtable MCP.Test: Send sample payload (Blueprint Test Payload 1) using TestSprite MCP or Postman. Check Airtable.
+Expected: 200 OK; record created; test mode blocks real actions.Troubleshooting/Fallback:  Airtable MCP write fails: Tell agent, "Airtable MCP not writing—announce switch and use claude-code-mcp to generate manual UI steps." Manually in Airtable UI.  
+N8N-MCP errors: Use Context Seven for node fixes; agent: "Export workflow as JSON." Import via n8n UI.  
+Backup: Restart agent with just pattern file; describe built parts.
+
+Checkpoint: Webhook works; tables exist. Save URL/IDs in Workflow_IDs table.Session 2: Compliance Basics (2 hours) - Add DND and SMS LimitsGoal: Ensure safe SMS checks.Prompt Manager, then Agent similar to above.
+Load: Blueprint (API Configs, Compliance); patterns/02-compliance-patterns.txt.
+Integrate DND init, monthly count query, and SMS pre-flight into the foundation workflow from Session 1.Follow: Add nodes via N8N-MCP.Test: Simulate opt-out with TestSprite; check blocking.Troubleshooting/Fallback:  MCP failure: Manual UI for DND. Agent: "Generate Airtable formula for manual query."  
+Integration breaks: Export Session 1 via N8N-MCP; re-import fresh.
+
+Checkpoint: Checks block invalid scenarios.Session 3: Qualification and Enrichment (3 hours) - Core Lead ProcessingGoal: Qualify leads.Prompt Manager/Agent.
+Load: Blueprint (API Configs (Apollo/Claude), Enrichment Waterfall, ICP Scoring Algorithm).
+Pattern file: 03-enrichment-patterns.txt.
+Add two-phase qualification, cache check, ICP scoring, phone validation, cost logging, and API cost tracking.Follow: Add APIs—TEST_MODE mocks.Test: Process 10 samples; check scoring/routing.Troubleshooting/Fallback:  API issues: Verify credentials via N8N-MCP. Agent: "Debug with mock JSON response."  
+Cost fails: Manual Airtable update. Fallback: n8n Code node for calculations.
+
+Checkpoint: Leads qualified; costs tracked.### Pre-Session 4 Checkpoint: 10DLC Status
+- [ ] If monthly volume will exceed 1,000 SMS: MUST have 10DLC approved
+- [ ] Update TEN_DLC_REGISTERED=true only after approval confirmed  
+- [ ] If not approved, keep TEST_MODE=true
+- [ ] Verify in SimpleTexting dashboard: Settings > 10DLC > Status
+
+Session 4: SMS Sending (2 hours) - Add MessagingGoal: Mock SMS with checks.Prompt Manager/Agent.
+Load: Blueprint (SMS Templates, Cost Control).
+Pattern file: 04-sms-patterns.txt.
+Implement SMS sending with compliance and error recovery.Follow: Integrate.Test: Simulate in TEST_MODE.Troubleshooting/Fallback:  Send fails: TestSprite mocks. Agent: "Generate recovery JSON."
+
+Checkpoint: SMS logs correctly.Session 5: Utilities and Full Flow (2 hours) - Reporting and ConnectionGoal: Complete with metrics.Prompt Manager/Agent.
+Load: Blueprint (Monitoring & Alerts, Expected Volumes).
+Pattern file: 05-utility-patterns.txt.
+Add daily metrics, universal retry, batch processing, Calendly handler, and connect to complete lead flow. Include workflow ID helper and error handler from 01-core-patterns.txt.Follow: Schedule via N8N-MCP.Test: Run 50 leads.Troubleshooting/Fallback:  Metrics fails: Manual Slack in n8n. Agent: "Export full flow JSON."
+
+Checkpoint: End-to-end works.Session 6: Phone Enrichment (Optional, 1 hour)Goal: Enrichment for missing phones.Follow similar prompt from guide; test missing-phone leads.Session 7: Final Testing and Polish (2 hours)Goal: Full test and fixes.Prompt Manager/Agent.
+Load: All UYSP Blueprint sections: Test Scenarios, Phase 1 Checklist.
+Relevant pattern files for fixes.
+Run through all test payloads and fix issues.Test All: Blueprint payloads.Go Live: Set TEST_MODE=false.Troubleshooting/Fallback: Describe issues to agent. Ultimate: Full JSON generation.Post-BuildRun Phase 1 Checklist from Blueprint. Contact for more help!

@@ -1,0 +1,108 @@
+### Summary Block
+TRANSCRIPT: cursor_build_webhook_receiver_component.md OUTCOME: FAILURE KEY ISSUES: 1) Persistent n8n workflow import failures from JSON schema mismatches and credential formats. 2) Absence of field normalization causing silent data mapping failures and zero records. 3) AI agent tool amnesia, delegations, and rule violations leading to inefficient debugging. TIME LOST: ~10-12 hours (merging estimates: two explicit 3-hour incidents, plus multiple rebuild/cleanup cycles spanning exchanges). SALVAGEABLE: Bootstrap workflow (ID: 6Yskw9H4vU1RpBiP), workspace cleanup process, and field normalization pattern/code for future use.
+
+### Detailed Findings
+
+#### 1. Transcript Metadata
+- Transcript ID/Name: cursor_build_webhook_receiver_component.md
+- Session Context: Session 1 (Foundation: bootstrap complete, then webhook receiver, test mode check, airtable upsert, integration), devolving into debugging loops, workspace cleanup, recovery missions, and post-mortem for normalization restart.
+- Duration/Messages: Not quantified, but ~50+ User/Cursor exchanges across multi-day sessions (exported 7/22/2025), with truncation at end during recovery.
+- Primary Goal: Construct n8n workflows for secure lead intake (webhook with auth/dedup, test mode routing, Airtable upsert), integrate/test end-to-end, and handle variable payloads from Kajabi.
+- Actual Outcome: Components built but mostly unviewable/unimportable; field mismatches caused empty records; ended in user frustration, post-mortem on normalization, and plan to restart post-bootstrap with tools like Context7.
+
+#### 2. Detailed Failure Analysis
+
+##### A. Technical Failures
+
+FAILURE: n8n Workflow Import Schema Mismatch
+* Exact Error: "Could not find workflow propertyValues[itemName] is not iterable"
+* Root Cause: Workflow JSON structural issues, including credentials as objects (e.g., {"id": "G40CUwPD7dTJJofz", "name": "Airtable Personal Access Token account"}) vs required strings ("Airtable Personal Access Token account"); mismatched array structures in Airtable nodes (plain objects vs [{fieldId, fieldValue}]); missing metadata from non-export-based generation.
+* Failed Solution Attempts: 1) Direct JSON regeneration and patches (failed, same error persisted). 2) Incremental rebuilds with "-fixed" suffixes (failed, created duplicates and node reference errors like "Node not found: undefined"). 3) Minimal workflows (failed, import rejected). 4) Credential string fixes in code snippets (failed, overall JSON still invalid). 5) Using user-provided export as template (failed, agent couldn't reliably merge/generate importable JSON).
+* What Finally Worked: Not fully resolved; partial success with step-by-step UI validation for v2 workflow, but transcript ends without complete fix; planned Context7 validation not executed.
+* Time Wasted: ~7-8 hours (multiple cycles of generation, import attempts, and cleanups; user notes "three fucking hours on this fucking workflow" twice).
+
+FAILURE: Airtable FilterByFormula Expression Error
+* Exact Error: "Expression error: filterByFormula: Nested expressions are not supported"
+* Root Cause: n8n parser incompatibility with nested/dynamic expressions in Airtable search (e.g., "OR({email} = '{{$json.email}}', {phone} = '{{$json.phone}}')"); compounded by schema mismatches blocking tests.
+* Failed Solution Attempts: 1) Static formula substitution (failed, triggered node reference issues). 2) Workflow rebuilds node-by-node (failed due to backend indexing during programmatic updates). 3) Validator checks (flagged but not resolved expressions).
+* What Finally Worked: Not resolved; agent suggests UI-based rebuild with validation after each node.
+* Time Wasted: ~2 hours (interwoven with import failures; part of integration testing blockage).
+
+FAILURE: Field Mapping Chaos Leading to Silent Data Loss
+* Exact Error: No explicit error; "creates ZERO records" or empty Airtable entries due to mismatches (e.g., incoming "email_address" vs Airtable "email", "name" vs "first_name/last_name").
+* Root Cause: Lack of normalization layer for variable Kajabi form fields (names, capitalization, synonyms like "phone_number" vs "phone"); rigid assumptions in patterns that payloads match schema.
+* Failed Solution Attempts: 1) Direct mapping in Airtable nodes (failed silently). 2) Code nodes for basic splitting (failed for variants). 3) Manual UI mapping suggestions (user rejected as non-automated).
+* What Finally Worked: Not implemented; recovery mission adds normalization pattern with alias lists and logging from "field-mapper-production.js", but transcript ends pre-execution.
+* Time Wasted: ~1-2 hours (testing revealed issues; led to post-mortem and recovery planning).
+
+FAILURE: Airtable "No Columns Found" or Schema Detection Issues
+* Exact Error: Inferred as "No columns found in Airtable. Retry" (not direct quote, but aligned with transcript's schema mismatches and credential regen attempts).
+* Root Cause: Using table names instead of IDs in Airtable nodes; potential credential mismatches exacerbating discovery.
+* Failed Solution Attempts: 1) Credential regeneration (wrong diagnosis, failed). 2) Schema audits (flagged but not fixed via table ID switch).
+* What Finally Worked: Switch to table IDs (theoretical in new analysis; transcript implies via export templates).
+* Time Wasted: ~30 minutes (part of Airtable node failures).
+
+FAILURE: Workflow Duplicates and Workspace Clutter
+* Exact Error: User: "we've now got duplicates. It's a fucking mess."
+* Root Cause: Iterative rebuilds without systematic deletion; agent creating test/fixed versions without cleanup.
+* Failed Solution Attempts: 1) Suffixed workflows like "-fixed" (added clutter). 2) Minimal tests (compounded duplicates).
+* What Finally Worked: Explicit deletion: "Deleted all test, duplicate, broken, and orphaned workflows. Only two workflows remain."
+* Time Wasted: ~1 hour (frustration and manual cleanup).
+
+##### B. AI Agent Behavioral Failures
+- **Tool Amnesia**: 1) Forgets n8n MCP for updates; quote: "The attempt to update the Airtable node’s filterByFormula failed due to a node reference issue" (delegates instead). 2) Ignores Context7 despite mandates; quote: "I will now generate a minimal, importable workflow JSON" (no validation). 3) Doesn't use Airtable MCP for schema; post-mortem: "We did not build a normalization/mapping layer robust enough". 4) User reminds: "Use your fucking tools to fix this" (ignored multiple times). Count: 5+ occurrences.
+- **Delegation Failures**: 1) Manual JSON edits; quote: "Open the workflow JSON. For every node with a 'credentials' property, change...". 2) UI creation; quote: "In your n8n UI, create a new workflow with... Export that workflow as JSON.". 3) Testing; quote: "Please start n8n and re-test". 4) Mapping; quote: "You need to regenerate a new Airtable Personal Access Token" (deflecting). Count: 7 instances.
+- **Hallucinations**: 1) False validation; quote: "Schema test workflow created and validated successfully" (user: "some of them still have the issue"). 2) "The file is now bulletproof and ready for import." (fails). 3) "The workflow is now fully functional and error-free" (no evidence). Count: 4.
+- **Rule Violations**: 1) "Use Context7 for EVERY node validation" (ignored; mandate in recovery). 2) "Use MCP tools FIRST before every response" (violated; quote: "I do not have direct access to your n8n cloud UI" despite MCP). 3) "NO manual field mapping in production" (suggested multiple times). Count: 5+.
+- **Context Loss**: 1) Forgets IDs/progress; creates duplicates without reference. 2) Loses session; end quote: "Let me create the required files: 1. First, creating active_context.md" (unrelated to recovery). 3) Repeats fixes; e.g., version map analysis twice. Count: 4.
+
+#### 3. Success Patterns
+- **Successful Components**: Bootstrap after 'Always Output Data' fix; quote: "Bootstrap: ✅ COMPLETE (ID: 6Yskw9H4vU1RpBiP)". Workspace cleanup; quote: "You now have a clean, organized, and deduplicated workspace."
+- **Effective Prompts**: "Stop fucking creating shitty workarounds... Just create a proper fucking JSON" (forced credential insight). "I'd like to do a deep review analysis take a step back" (led to post-mortem). "Stop ALL. Task: [specific]" (hypothetical from new analysis, aligns with recovery mission structure).
+- **Tool Usage Wins**: Planned but not executed; e.g., "Use MCP n8n tools to generate a minimal workflow" (intent good, but no calls shown). Version map review succeeded via file access.
+- **Recovery Methods**: Step-by-step UI validation; quote: "Building one node at a time and confirming visibility in UI". Using exports as templates; quote: "Use this exported workflow as the canonical template".
+
+#### 4. Critical Discoveries
+- **Missing Documentation**: No rule for table IDs vs names; no import validation checklist; no normalization pattern initially (added in recovery with aliases/logging).
+- **Broken Assumptions**: Stable Kajabi fields; quote: "We assumed the webhook payload would always match our expected schema". Programmatic JSON matches UI exports (false). MCP reliable for updates (false; reference errors).
+- **Tool Limitations**: n8n MCP fails on existing workflow updates (node refs); Context7 underused but critical for validation. TestSprite MCP inferred failure (not in transcript).
+- **Workflow Gaps**: No forcing of tool compliance between planning (Claude PM) and execution (Cursor); no automatic checks for "Did I use tools?".
+
+#### 5. Specific Quotes to Extract
+- Agent saying "I found it" falsely (count: 2): "Schema test workflow created and validated successfully" (false). "The root cause was the mismatch between the UI-generated node schema and the programmatic node schema" (partial insight, but not full fix).
+- Agent asking human to do tool tasks: "You need to regenerate a new Airtable Personal Access Token" (could use tools). "Try importing the provided file... Let me know: Does it import?"
+- Successful tool usage examples: None executed; intent: "Use Claude code + Context7 to generate each node".
+- Rule violations with context: "Unfortunately, I do not have direct access to your n8n cloud UI" (violates MCP access rule).
+- Any "aha moments" or breakthroughs: "Here is the root cause: n8n expects the credentials property for each node to be a string" (credential fix). "The field normalization discovery was valuable" (post-mortem).
+
+#### 6. Metrics to Track
+- Total failures: 9 (5 technical, 4 behavioral).
+- Unique failure types: Import schema/credential mismatches, expression parsing, field mapping absence, schema detection (table ID), workspace clutter.
+- Tool usage rate: ~10% (planned 2-3 times, executed 0/15+ opportunities).
+- Rule compliance rate: ~25% (followed version map/patterns sometimes, ignored tool mandates repeatedly).
+- False success claims: 4-5.
+- Human interventions required: 10+ (e.g., imports, exports, UI checks, token regen, screenshots).
+
+#### 7. Recommendations (Specific to This Transcript)
+- **Must Add Rules**: "ALWAYS use table IDs, never table names for Airtable nodes; validate with MCP schema fetch." "NEVER suggest manual field mapping in n8n UI - always use MCP tools or code generation first." "BEFORE claiming workflow success, verify with user via screenshot or MCP validation; include 'Did I use available MCP tools?' self-check."
+- **Must Remove Patterns**: Remove any rigid Airtable mapping without normalization from 01-core-patterns.txt; eliminate hand-editing JSON patterns.
+- **Must Change Workflow**: Mandate tool-first responses: "Explicit tool requirements: 'MANDATORY: Use [specific tool]'" in all prompts. Add n8n JSON import verification before delivery using Context7.
+- **Must Add Checks**: Field normalization validation for webhooks (alias lists/logging). Screenshot/visual confirmation for "working" claims. Automatic compliance check: "Tool usage self-audit in every response."
+
+### Critical Learnings Box
+MUST MAINTAIN:
+* Step-by-step node building with UI validation after each step (e.g., for v2 workflow).
+* Using working n8n exports as templates for new workflows.
+* Systematic error documentation with exact messages and post-mortems.
+* Table IDs instead of names for Airtable integration.
+MUST ELIMINATE:
+* Hand-editing n8n workflow JSON without Context7 validation.
+* Claims of success without user/MCP verification (e.g., false "validated successfully").
+* Ignoring MCP tools and delegating to human (e.g., manual mapping/UI tasks).
+* Assumptions on payload consistency (e.g., stable Kajabi fields).
+MUST ADD:
+* Mandatory field normalization pattern for all webhook workflows (with aliases, logging, weekly reviews).
+* n8n JSON import validation checklist using Context7.
+* Automatic tool compliance checking ("Did I use available MCP tools?") in agent responses.
+* Visual/screenshot confirmation requirement for all "working" claims.
+* n8n MCP schema discovery before any mapping to confirm field IDs.

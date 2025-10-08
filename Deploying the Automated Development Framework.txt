@@ -1,0 +1,25 @@
+User Guide: Deploying the Automated Development Framework
+This guide explains how to use the dev-system-import repository to scaffold a new project with a hyper-customized development framework.
+Step 1: Prerequisites
+Prepare Core Documents: Before you begin, you must have three project documents ready on your local machine:
+A Product Requirements Document (PRD) detailing what the project does.
+A Technical Architecture Document explaining how the project is built.
+A Business Requirements Document (BRD) outlining the project's goals.
+Open a Terminal: You will need a standard command-line interface (like Terminal, iTerm, or your editor's integrated terminal).
+Step 2: Run the Setup Script
+Navigate in your terminal to the directory containing the dev-system-import project.
+Execute the setup script by running the following command:
+sh
+Step 3: Follow the Interactive Prompts
+The script will guide you through the setup process. It will ask you for:
+New Project Directory Name: Enter a name for your new project's folder (e.g., my-new-api).
+Path to PRD: Provide the full, absolute path to your PRD file.
+Path to Technical Architecture Doc: Provide the full, absolute path to your architecture file.
+Path to BRD: Provide the full, absolute path to your BRD file.
+The script will then create the new project directory, copy the generic framework into it, and generate a final prompt file.
+Step 4: Execute the AI Hyper-Customization
+Once the script finishes, navigate to your new project directory. Inside, you will find a file named hyper-customize-prompt.txt.
+Open hyper-customize-prompt.txt and copy its entire contents.
+Start a new conversation with a powerful AI agent (like me).
+Paste the copied content as the very first message.
+The AI will follow the instructions in the prompt, using your provided documents to transform the generic framework into a bespoke system, perfectly tailored to your new project.

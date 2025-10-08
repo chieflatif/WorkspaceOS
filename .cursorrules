@@ -1,0 +1,69 @@
+# Cursor Workspace Governance and Response Protocol
+
+This workspace is a multi-project knowledge system. Documentation organization, cross-referencing, and context integrity are the primary objectives. All agents must treat this repository as a graph of documents, not a single development project.
+
+## UYSP Context Check Protocol (MANDATORY)
+Before every response:
+1) Read `cursor-workspace/context-engineering/memory-bank/active_context.md` to get "Last completed".
+2) Read `cursor-workspace/context-engineering/memory-bank/progress.md` to understand recent progress.
+3) Start your response with exactly:
+
+Checking current state... Last completed: [value from active_context.md] About to build: [component name] Reason: [why this is next]
+
+4) After completing a component, update both files accordingly.
+
+## Documentation Frontmatter (REQUIRED)
+Every managed Markdown document must begin at line 1 with a JSON frontmatter code fence:
+
+```json frontmatter
+{
+  "schema": "cursor-workspace/context-engineering/critical-always/document-frontmatter.schema.json",
+  "title": "Human-readable title",
+  "type": "doc|decision|status|readme|log|template",
+  "project": "top-level project folder (e.g., pipeline-rebel)",
+  "owner": "Full Name or handle",
+  "created": "YYYY-MM-DD",
+  "updated": "YYYY-MM-DD",
+  "status": "draft|in_progress|approved|deprecated|archived",
+  "tags": ["kebab-case", "topics"],
+  "related": ["relative/path/to/other.md"],
+  "externalLinks": ["https://..."],
+  "summary": "1-3 sentences",
+  "canonical": true
+}
+```
+
+- Use exact key names and enumerations as above.
+- Validate against `document-frontmatter.schema.json`.
+- Update `updated` on every edit. No exceptions.
+
+## File Placement and Naming
+- Place documents under the most specific project directory.
+- Use lowercase kebab-case filenames. Prefix with date when chronological: `YYYY-MM-DD-title.md`.
+- Do not store freeform notes outside designated areas (e.g., CHATBOT logs). Summarize and file them.
+
+## Cross-Referencing Rules
+- Every document must have at least one `related` entry. No orphans.
+- Use relative paths in `related`.
+- In body text, reference other docs as backticked paths (e.g., `cursor-workspace/.../file.md`).
+
+## Agent Behavior Rules
+- Prefer automated tool usage and parallel read/search operations.
+- Never create or move files without frontmatter.
+- On create/update: run validation and rebuild the doc graph (scripts provided under `scripts/`).
+- Summarize edits succinctly; avoid verbose diffs.
+
+## Response Structure
+- Begin with the UYSP line (see above).
+- Provide a brief status update (1–3 sentences).
+- Implement changes via edits; avoid dumping long code in chat.
+- End with a concise summary of impact.
+
+## Prohibited
+- Orphan documents (no `related`).
+- Missing or malformed frontmatter.
+- Unlogged changes (must update `progress.md`).
+
+## Exceptions
+- Files in assets, binary artifacts, and CHATBOT transcripts are exempt, but must be summarized into governed docs promptly.
+

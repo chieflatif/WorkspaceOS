@@ -1,0 +1,166 @@
+✓ Existing docs/config.txt 
+docs/config.txt
+# UYSP Project Configuration - Consolidated
+
+## API Credentials Checklist
+
+### Required Before Starting
+- [ ] **Apollo API Key**
+  - Get from: https://app.apollo.io/settings/integrations/api
+  - Plan required: Pro ($99/month minimum)
+  - Store as: `apolloApiKey` in n8n credentials
+
+- [ ] **Twilio Account SID & Auth Token**
+  - Get from: https://console.twilio.com/
+  - Enable: Phone Number Lookup API v2
+  - Store as: `twilioAccountSid` and `twilioAuthToken` in n8n credentials
+
+- [ ] **SimpleTexting API Key & Phone Number**
+  - Get from: https://app.simpletexting.com/settings/api
+  - Register 10DLC: https://app.simpletexting.com/10dlc
+  - Store as: `simpleTextingApiKey` in n8n credentials
+  - Phone number format: Use E.164 (+1XXXXXXXXXX)
+
+- [ ] **Claude API Key**
+  - Get from: https://console.anthropic.com/settings/keys
+  - Model access: claude-4-opus
+  - Store as: `claudeApiKey` in n8n credentials
+
+- [ ] **Airtable API Key & Base ID**
+  - Get from: https://airtable.com/create/tokens
+  - Scopes needed: data.records:read, data.records:write, schema.bases:read
+  - Base ID: Found in Airtable URL after /app/
+  - Store as: `airtableApiKey` in n8n credentials
+
+- [ ] **Calendly Webhook Secret** (Can defer to production)
+  - Get from: Calendly Integrations → Webhooks
+  - Store as: `CALENDLY_WEBHOOK_SECRET` in n8n variables
+
+### Optional for Phase 1 (Future)
+- [ ] **Slack Webhook URL** (for alerts)
+- [ ] **LeadMagic API Key** (Phase 3+ phone enrichment)
+- [ ] **SMARTe API Key** (Phase 3+ phone enrichment)
+
+## Environment Variables Setup
+
+### Core Configuration (Set in n8n)
+
+AIRTABLE_BASE_ID=appXXXXXXXXXXXXXX
+CACHE_EXPIRY_DAYS=90
+BATCH_SIZE=50
+DAILY_COST_LIMIT=50
+TEST_MODE=true
+MAX_RETRIES=3
+RETRY_DELAY_MS=5000
+TEN_DLC_REGISTERED=false
+SMS_MONTHLY_LIMIT=1000
+### API Cost Configuration
+
+APOLLO_ORG_COST=0.04
+APOLLO_PERSON_COST=0.04
+TWILIO_COST=0.015
+SMS_COST=0.02
+LEADMAGIC_COST=0.01
+SMARTE_COST=0.25
+### Workflow IDs (Update after creating)
+
+WORKFLOW_MONTHLY_COUNT_ID=REPLACE_WITH_ID
+WORKFLOW_COST_LOGGING_ID=REPLACE_WITH_ID
+WORKFLOW_ERROR_LOGGING_ID=REPLACE_WITH_ID
+
+**Note**: These IDs will be available after Session 5 when utility workflows are created. You'll get the numeric IDs from the n8n URL after creating each workflow.
+
+## System URLs & Endpoints
+
+### Your Infrastructure
+- **n8n Instance**: `https://your-n8n-instance.com`
+- **Airtable Base**: `https://airtable.com/app[YOUR_BASE_ID]`
+- **Webhook Base URL**: `https://your-n8n-instance.com/webhook`
+
+### Webhook Endpoints (Created in n8n)
+- Kajabi Leads: `/webhook/kajabi-leads`
+- Calendly Events: `/webhook/calendly-events`
+- SMS Opt-Out: `/webhook/sms-optout`
+- SMS Delivery: `/webhook/sms-delivery`
+
+## Testing Configuration
+
+### Test Data Set
+```json
+// Test Leads
+[
+  {
+    "email": "test-high@salesforce.com",
+    "name": "Test High",
+    "phone": "4155551001",
+    "company": "Salesforce",
+    "source_form": "webinar-signup"
+  },
+  {
+    "email": "test-medium@startup.com",
+    "name": "Test Medium",
+    "phone": "4155551002",
+    "company": "TechStartup Inc"
+  },
+  {
+    "email": "test-low@gmail.com",
+    "name": "Test Low",
+    "company": "",
+    "phone": ""
+  }
+]
+
+Test Phone NumbersValid Mobile: +14155551234
+Landline: +14155559999
+Invalid: +15555550000
+International: +447700900000
+
+Test ConfigurationCalendly Test Link: https://calendly.com/your-account/discovery-test
+Test SMS Content Max: 135 characters (leaves room for opt-out)
+Test Daily Limit: Set DAILY_COST_LIMIT=1 for testing
+
+10DLC Registration StatusPre-Registration (Current)Status: TEN_DLC_REGISTERED=false
+Limit: 1,000 SMS/month
+Risk: Carrier filtering/blocking
+Action: Complete registration ASAP
+
+Post-Registration (Required for Scale)Brand ID: [TO BE ADDED]
+Campaign ID: [TO BE ADDED]
+Update: TEN_DLC_REGISTERED=true
+Limit: Based on trust score
+
+Quick ReferenceCritical PathsWebhook URL: Share with Kajabi/Zapier admin
+Airtable Base ID: Never changes once set
+Test Mode: Keep true until ready for production
+Daily Limit: Start at $50, adjust based on results
+
+Emergency Contactsn8n Support: [Your n8n support channel]
+Airtable Support: support@airtable.com
+Apollo Support: support@apollo.io
+SimpleTexting: support@simpletexting.com
+
+Cost Control CheckpointsApollo: ~$0.04 per enrichment (check dashboard)
+SMS: $0.02 per segment
+Daily Alert: 90% of limit
+Circuit Breaker: 100% of limit
+
+Validation CommandsTest Each Integrationbash
+
+# Test Apollo (via n8n HTTP node)
+GET https://api.apollo.io/v1/auth/health
+
+# Test Twilio (via n8n HTTP node)
+GET https://lookups.twilio.com/v2/PhoneNumbers/+14155551234
+
+# Test SimpleTexting (via n8n HTTP node)
+GET https://api-app2.simpletexting.com/v2/api/accounts
+
+# Test Airtable (via n8n node)
+List bases → Should see your base
+
+NotesAll credentials stored in n8n's built-in credential manager
+Never commit credentials to code
+Use TEST_MODE=true until 10DLC approved
+Monitor Apollo credits daily (Pro = 2,000/day)
+SimpleTexting requires 10DLC for volume >1,000/month
+

@@ -1,0 +1,663 @@
+# Deployment Guide
+
+**Supreme Authority**: Master Clean Specification  
+**Implementation Authority**: Architecture Overview & Decisions  
+**Foundation Reference**: Architecture Overview & Decisions, Database Schema Reference, System Overview
+
+## 🎯 PRODUCTION DEPLOYMENT PROTOCOL
+
+This guide provides the complete deployment procedures for the UYSP AI Coach Platform on Replit, following the constitutional requirements established by the Phase 1 Foundation Documents.
+
+### **Constitutional Requirements:**
+- Deploy only on approved Replit platform
+- Use PostgreSQL 15+ database exclusively
+- Implement OAuth2 with comprehensive session tracking
+- Maintain zero forbidden technologies in production
+- Support 500+ concurrent users from day one
+
+## 🏗️ REPLIT DEPLOYMENT ARCHITECTURE
+
+### **Production Environment Setup:**
+
+```yaml
+# .replit configuration
+language = "nodejs"
+run = "npm start"
+
+[env]
+NODE_ENV = "production"
+PORT = "3000"
+
+[nix]
+channel = "stable-21_11"
+
+[packager]
+language = "nodejs"
+[packager.features]
+packageSearch = true
+guessImports = true
+enabledForHosting = false
+
+[deployment]
+run = ["sh", "-c", "npm start"]
+deploymentTarget = "cloudrun"
+```
+
+### **Environment Variables (REQUIRED):**
+
+```bash
+# Database Configuration
+DATABASE_URL=postgresql://username:password@host:port/database
+DB_SSL_MODE=require
+
+# OpenAI Configuration
+OPENAI_API_KEY=sk-...
+
+# OAuth2 Configuration
+OAUTH2_SECRET_KEY=your-secret-key-here
+JWT_SECRET=your-jwt-secret-here
+
+# Google Drive Integration
+GOOGLE_DRIVE_CLIENT_ID=your-client-id
+GOOGLE_DRIVE_CLIENT_SECRET=your-client-secret
+GOOGLE_DRIVE_REFRESH_TOKEN=your-refresh-token
+
+# n8n Integration
+N8N_API_KEY=your-n8n-api-key
+N8N_WEBHOOK_URL=https://your-n8n-instance.com/webhook
+
+# Kajabi Integration
+KAJABI_API_KEY=your-kajabi-api-key
+KAJABI_BASE_URL=https://your-kajabi-instance.com
+
+# Security Configuration
+CORS_ORIGIN=https://your-frontend-domain.com
+RATE_LIMIT_WINDOW=900000
+RATE_LIMIT_MAX=100
+
+# Monitoring
+LOG_LEVEL=info
+HEALTH_CHECK_INTERVAL=30000
+```
+
+## 📊 DATABASE SETUP
+
+### **PostgreSQL Configuration:**
+
+```sql
+-- Create database and user
+CREATE DATABASE uysp_ai_coach;
+CREATE USER uysp_api WITH PASSWORD 'secure_password_here';
+
+-- Grant permissions
+GRANT ALL PRIVILEGES ON DATABASE uysp_ai_coach TO uysp_api;
+GRANT USAGE, CREATE ON SCHEMA public TO uysp_api;
+
+-- Enable required extensions
+CREATE EXTENSION IF NOT EXISTS "pgcrypto";
+CREATE EXTENSION IF NOT EXISTS "uuid-ossp";
+```
+
+### **Database Migration Script:**
+
+```javascript
+// scripts/migrate.js
+const { Pool } = require('pg');
+
+const pool = new Pool({
+  connectionString: process.env.DATABASE_URL,
+  ssl: process.env.NODE_ENV === 'production' ? { rejectUnauthorized: false } : false
+});
+
+async function runMigrations() {
+  try {
+    console.log('Starting database migrations...');
+
+    // Create users table
+    await pool.query(`
+      CREATE TABLE IF NOT EXISTS users (
+        user_id UUID DEFAULT gen_random_uuid() PRIMARY KEY,
+        email VARCHAR(255) UNIQUE NOT NULL,
+        password_hash VARCHAR(255) NOT NULL,
+        tier VARCHAR(20) NOT NULL DEFAULT 'bronze' CHECK (tier IN ('bronze', 'silver', 'gold', 'platinum')),
+        kajabi_customer_id VARCHAR(255),
+        name VARCHAR(255),
+        company VARCHAR(255),
+        created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+        updated_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+        last_login TIMESTAMP,
+        is_active BOOLEAN DEFAULT true,
+        metadata JSONB DEFAULT '{}'::jsonb
+      )
+    `);
+
+    // Create OAuth clients table
+    await pool.query(`
+      CREATE TABLE IF NOT EXISTS oauth_clients (
+        client_id UUID DEFAULT gen_random_uuid() PRIMARY KEY,
+        client_secret VARCHAR(255) NOT NULL,
+        client_name VARCHAR(255) NOT NULL,
+        redirect_uris TEXT[] NOT NULL,
+        allowed_scopes VARCHAR(255) DEFAULT 'read',
+        is_active BOOLEAN DEFAULT true,
+        created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+        created_by UUID REFERENCES users(user_id),
+        metadata JSONB DEFAULT '{}'::jsonb
+      )
+    `);
+
+    // Create OAuth sessions table
+    await pool.query(`
+      CREATE TABLE IF NOT EXISTS oauth_sessions (
+        session_id UUID DEFAULT gen_random_uuid() PRIMARY KEY,
+        user_id UUID NOT NULL REFERENCES users(user_id) ON DELETE CASCADE,
+        client_id UUID NOT NULL REFERENCES oauth_clients(client_id) ON DELETE CASCADE,
+        access_token_hash VARCHAR(255) UNIQUE NOT NULL,
+        refresh_token_hash VARCHAR(255) UNIQUE NOT NULL,
+        scope VARCHAR(255) DEFAULT 'read',
+        expires_at TIMESTAMP NOT NULL,
+        created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+        last_activity TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+        request_count INTEGER DEFAULT 0,
+        total_tokens INTEGER DEFAULT 0,
+        ip_address INET,
+        user_agent TEXT,
+        revoked BOOLEAN DEFAULT false,
+        revoked_at TIMESTAMP,
+        revoke_reason VARCHAR(255),
+        metadata JSONB DEFAULT '{}'::jsonb
+      )
+    `);
+
+    // Create authorization codes table
+    await pool.query(`
+      CREATE TABLE IF NOT EXISTS authorization_codes (
+        code_hash VARCHAR(255) PRIMARY KEY,
+        client_id UUID NOT NULL REFERENCES oauth_clients(client_id) ON DELETE CASCADE,
+        user_id UUID NOT NULL REFERENCES users(user_id) ON DELETE CASCADE,
+        redirect_uri TEXT NOT NULL,
+        scope VARCHAR(255) DEFAULT 'read',
+        expires_at TIMESTAMP NOT NULL,
+        state TEXT,
+        created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
+      )
+    `);
+
+    // Create content modules table
+    await pool.query(`
+      CREATE TABLE IF NOT EXISTS content_modules (
+        module_id UUID DEFAULT gen_random_uuid() PRIMARY KEY,
+        topic VARCHAR(255) NOT NULL,
+        title VARCHAR(500) NOT NULL,
+        content_type VARCHAR(20) NOT NULL CHECK (content_type IN ('methodology', 'playbook', 'principle', 'reference', 'framework')),
+        content JSONB NOT NULL,
+        keywords TEXT[],
+        is_active BOOLEAN DEFAULT true,
+        quality_score INTEGER DEFAULT 0 CHECK (quality_score >= 0 AND quality_score <= 10),
+        ai_generated_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+        created_by UUID REFERENCES users(user_id),
+        source_file_id UUID,
+        usage_count INTEGER DEFAULT 0,
+        last_used TIMESTAMP,
+        created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+        updated_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
+      )
+    `);
+
+    // Create rate limit buckets table
+    await pool.query(`
+      CREATE TABLE IF NOT EXISTS rate_limit_buckets (
+        user_id UUID NOT NULL REFERENCES users(user_id) ON DELETE CASCADE,
+        bucket_key VARCHAR(100) NOT NULL,
+        request_count INTEGER DEFAULT 0,
+        window_start TIMESTAMP NOT NULL,
+        window_end TIMESTAMP NOT NULL,
+        PRIMARY KEY (user_id, bucket_key, window_start)
+      )
+    `);
+
+    // Create usage logs table
+    await pool.query(`
+      CREATE TABLE IF NOT EXISTS usage_logs (
+        log_id UUID DEFAULT gen_random_uuid() PRIMARY KEY,
+        user_id UUID NOT NULL REFERENCES users(user_id) ON DELETE CASCADE,
+        session_id UUID REFERENCES oauth_sessions(session_id) ON DELETE CASCADE,
+        endpoint VARCHAR(255) NOT NULL,
+        method VARCHAR(10) NOT NULL,
+        request_id UUID DEFAULT gen_random_uuid(),
+        ip_address INET,
+        user_agent TEXT,
+        request_body JSONB,
+        response_status INTEGER,
+        response_time_ms INTEGER,
+        tokens_used INTEGER,
+        cost_usd DECIMAL(10, 6),
+        created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+        metadata JSONB DEFAULT '{}'::jsonb
+      )
+    `);
+
+    // Create indexes for performance
+    await pool.query(`
+      CREATE INDEX IF NOT EXISTS idx_users_email ON users(email);
+      CREATE INDEX IF NOT EXISTS idx_users_tier ON users(tier);
+      CREATE INDEX IF NOT EXISTS idx_oauth_sessions_user_id ON oauth_sessions(user_id);
+      CREATE INDEX IF NOT EXISTS idx_oauth_sessions_access_token ON oauth_sessions(access_token_hash);
+      CREATE INDEX IF NOT EXISTS idx_content_modules_topic ON content_modules(topic);
+      CREATE INDEX IF NOT EXISTS idx_content_modules_type ON content_modules(content_type);
+      CREATE INDEX IF NOT EXISTS idx_usage_logs_user_id ON usage_logs(user_id);
+      CREATE INDEX IF NOT EXISTS idx_rate_limit_buckets_window ON rate_limit_buckets(window_start, window_end);
+    `);
+
+    console.log('Database migrations completed successfully!');
+  } catch (error) {
+    console.error('Migration failed:', error);
+    process.exit(1);
+  } finally {
+    await pool.end();
+  }
+}
+
+if (require.main === module) {
+  runMigrations();
+}
+
+module.exports = { runMigrations };
+```
+
+## 🚀 DEPLOYMENT STEPS
+
+### **Step 1: Repository Setup**
+
+```bash
+# Initialize Git repository
+git init
+git add .
+git commit -m "Initial commit - UYSP AI Coach Platform"
+
+# Connect to Replit
+# Import from GitHub or upload files directly to Replit
+```
+
+### **Step 2: Environment Configuration**
+
+```bash
+# In Replit console, set environment variables
+echo "DATABASE_URL=your-postgres-connection-string" >> .env
+echo "OPENAI_API_KEY=your-openai-api-key" >> .env
+echo "OAUTH2_SECRET_KEY=your-oauth2-secret" >> .env
+echo "NODE_ENV=production" >> .env
+
+# Verify environment variables
+node -e "console.log('NODE_ENV:', process.env.NODE_ENV)"
+```
+
+### **Step 3: Database Migration**
+
+```bash
+# Run database migrations
+npm run db:migrate
+
+# Verify database setup
+node -e "
+const { Pool } = require('pg');
+const pool = new Pool({ connectionString: process.env.DATABASE_URL });
+pool.query('SELECT COUNT(*) FROM users').then(res => {
+  console.log('Users table ready:', res.rows[0].count);
+  pool.end();
+});
+"
+```
+
+### **Step 4: Service Dependencies**
+
+```bash
+# Install production dependencies
+npm install --production
+
+# Verify OpenAI connection
+node -e "
+const OpenAI = require('openai');
+const openai = new OpenAI({ apiKey: process.env.OPENAI_API_KEY });
+openai.models.list().then(() => console.log('OpenAI API connected'));
+"
+```
+
+### **Step 5: Production Deployment**
+
+```bash
+# Start application in production mode
+npm start
+
+# Verify deployment
+curl https://your-replit-url.com/health
+```
+
+## 🔐 SECURITY CONFIGURATION
+
+### **SSL/TLS Configuration:**
+
+```javascript
+// Replit automatically provides HTTPS
+// Verify SSL redirect in production
+app.use((req, res, next) => {
+  if (process.env.NODE_ENV === 'production' && req.header('x-forwarded-proto') !== 'https') {
+    res.redirect(`https://${req.header('host')}${req.url}`);
+  } else {
+    next();
+  }
+});
+```
+
+### **Security Headers:**
+
+```javascript
+// Enhanced security configuration
+const helmet = require('helmet');
+
+app.use(helmet({
+  contentSecurityPolicy: {
+    directives: {
+      defaultSrc: ["'self'"],
+      styleSrc: ["'self'", "'unsafe-inline'"],
+      scriptSrc: ["'self'"],
+      imgSrc: ["'self'", "data:", "https:"],
+      connectSrc: ["'self'", "https://api.openai.com"],
+      fontSrc: ["'self'"],
+      objectSrc: ["'none'"],
+      mediaSrc: ["'self'"],
+      frameSrc: ["'none'"],
+    },
+  },
+  crossOriginEmbedderPolicy: false,
+}));
+```
+
+## 🔄 INTEGRATION SETUP
+
+### **n8n Workflow Integration:**
+
+```javascript
+// n8n webhook configuration
+const n8nWebhook = {
+  url: process.env.N8N_WEBHOOK_URL,
+  auth: {
+    type: 'header',
+    key: 'X-API-Key',
+    value: process.env.N8N_API_KEY
+  }
+};
+
+// Test n8n connection
+async function testN8nConnection() {
+  try {
+    const response = await fetch(`${n8nWebhook.url}/test`, {
+      method: 'POST',
+      headers: {
+        'Content-Type': 'application/json',
+        [n8nWebhook.auth.key]: n8nWebhook.auth.value
+      },
+      body: JSON.stringify({ test: true })
+    });
+    
+    console.log('n8n connection:', response.ok ? 'Success' : 'Failed');
+  } catch (error) {
+    console.error('n8n connection error:', error);
+  }
+}
+```
+
+### **Kajabi Integration:**
+
+```javascript
+// Kajabi API configuration
+const kajabiConfig = {
+  apiKey: process.env.KAJABI_API_KEY,
+  baseUrl: process.env.KAJABI_BASE_URL,
+  headers: {
+    'Authorization': `Bearer ${process.env.KAJABI_API_KEY}`,
+    'Content-Type': 'application/json'
+  }
+};
+
+// Test Kajabi connection
+async function testKajabiConnection() {
+  try {
+    const response = await fetch(`${kajabiConfig.baseUrl}/api/v1/users`, {
+      method: 'GET',
+      headers: kajabiConfig.headers
+    });
+    
+    console.log('Kajabi connection:', response.ok ? 'Success' : 'Failed');
+  } catch (error) {
+    console.error('Kajabi connection error:', error);
+  }
+}
+```
+
+## 📊 MONITORING SETUP
+
+### **Health Check Endpoint:**
+
+```javascript
+// Comprehensive health check
+app.get('/health', async (req, res) => {
+  const health = {
+    status: 'healthy',
+    timestamp: new Date().toISOString(),
+    version: process.env.npm_package_version,
+    environment: process.env.NODE_ENV,
+    checks: {}
+  };
+
+  try {
+    // Database health check
+    const dbResult = await pool.query('SELECT NOW()');
+    health.checks.database = {
+      status: 'healthy',
+      responseTime: new Date() - dbResult.timestamp
+    };
+
+    // OpenAI API health check
+    const openaiStart = Date.now();
+    await new OpenAI({ apiKey: process.env.OPENAI_API_KEY }).models.list();
+    health.checks.openai = {
+      status: 'healthy',
+      responseTime: Date.now() - openaiStart
+    };
+
+    res.json(health);
+  } catch (error) {
+    health.status = 'unhealthy';
+    health.checks.error = error.message;
+    res.status(500).json(health);
+  }
+});
+```
+
+### **Application Monitoring:**
+
+```javascript
+// Simple metrics collection
+let metrics = {
+  requests: 0,
+  errors: 0,
+  responseTime: [],
+  startTime: Date.now()
+};
+
+app.use((req, res, next) => {
+  const start = Date.now();
+  
+  res.on('finish', () => {
+    metrics.requests++;
+    metrics.responseTime.push(Date.now() - start);
+    
+    // Keep only last 100 response times
+    if (metrics.responseTime.length > 100) {
+      metrics.responseTime.shift();
+    }
+    
+    if (res.statusCode >= 400) {
+      metrics.errors++;
+    }
+  });
+  
+  next();
+});
+
+// Metrics endpoint
+app.get('/metrics', (req, res) => {
+  const avgResponseTime = metrics.responseTime.reduce((a, b) => a + b, 0) / metrics.responseTime.length;
+  
+  res.json({
+    uptime: Date.now() - metrics.startTime,
+    requests: metrics.requests,
+    errors: metrics.errors,
+    errorRate: (metrics.errors / metrics.requests) * 100,
+    avgResponseTime: avgResponseTime || 0
+  });
+});
+```
+
+## 🔍 DEPLOYMENT VERIFICATION
+
+### **Post-Deployment Checklist:**
+
+```bash
+# 1. Verify application is running
+curl -f https://your-replit-url.com/health || echo "Health check failed"
+
+# 2. Test OAuth2 endpoints
+curl -X POST https://your-replit-url.com/oauth/token \
+  -H "Content-Type: application/json" \
+  -d '{"grant_type": "client_credentials", "client_id": "test", "client_secret": "test"}'
+
+# 3. Test database connectivity
+curl https://your-replit-url.com/metrics | grep -q "requests" && echo "Database connected"
+
+# 4. Test OpenAI integration
+curl -X POST https://your-replit-url.com/api/v1/generate \
+  -H "Authorization: Bearer test-token" \
+  -H "Content-Type: application/json" \
+  -d '{"question": "test question"}'
+
+# 5. Verify environment variables
+curl https://your-replit-url.com/health | grep -q "production" && echo "Production mode active"
+```
+
+### **Performance Testing:**
+
+```javascript
+// Load testing script
+const loadTest = async () => {
+  const requests = [];
+  const startTime = Date.now();
+  
+  for (let i = 0; i < 50; i++) {
+    requests.push(
+      fetch('https://your-replit-url.com/health')
+        .then(res => res.json())
+        .then(data => ({ success: true, data }))
+        .catch(err => ({ success: false, error: err.message }))
+    );
+  }
+  
+  const results = await Promise.all(requests);
+  const endTime = Date.now();
+  
+  console.log(`Load test results:`);
+  console.log(`Total requests: ${requests.length}`);
+  console.log(`Total time: ${endTime - startTime}ms`);
+  console.log(`Average response time: ${(endTime - startTime) / requests.length}ms`);
+  console.log(`Success rate: ${results.filter(r => r.success).length / results.length * 100}%`);
+};
+
+// Run load test
+loadTest();
+```
+
+## 📈 SCALING CONFIGURATION
+
+### **Horizontal Scaling Preparation:**
+
+```javascript
+// Multi-instance configuration
+const cluster = require('cluster');
+const numCPUs = require('os').cpus().length;
+
+if (cluster.isMaster && process.env.NODE_ENV === 'production') {
+  console.log(`Master ${process.pid} is running`);
+  
+  // Fork workers
+  for (let i = 0; i < Math.min(numCPUs, 4); i++) {
+    cluster.fork();
+  }
+  
+  cluster.on('exit', (worker, code, signal) => {
+    console.log(`Worker ${worker.process.pid} died`);
+    cluster.fork();
+  });
+} else {
+  // Worker processes
+  require('./app.js');
+  console.log(`Worker ${process.pid} started`);
+}
+```
+
+### **Database Connection Pooling:**
+
+```javascript
+// Enhanced connection pool configuration
+const pool = new Pool({
+  connectionString: process.env.DATABASE_URL,
+  max: 20, // Maximum connections
+  min: 5,  // Minimum connections
+  idleTimeoutMillis: 30000,
+  connectionTimeoutMillis: 5000,
+  maxUses: 7500, // Close connections after 7500 uses
+  ssl: process.env.NODE_ENV === 'production' ? { rejectUnauthorized: false } : false
+});
+
+// Connection monitoring
+pool.on('connect', () => {
+  console.log('Database connection established');
+});
+
+pool.on('error', (err) => {
+  console.error('Database pool error:', err);
+});
+```
+
+## 🚨 ROLLBACK PROCEDURES
+
+### **Emergency Rollback:**
+
+```bash
+# Stop current deployment
+kill -TERM $(pgrep -f "npm start")
+
+# Switch to previous version
+git checkout HEAD~1
+
+# Restart application
+npm start
+
+# Verify rollback
+curl https://your-replit-url.com/health
+```
+
+### **Database Rollback:**
+
+```sql
+-- Create rollback script template
+-- Save current state
+CREATE TABLE users_backup AS SELECT * FROM users;
+CREATE TABLE oauth_sessions_backup AS SELECT * FROM oauth_sessions;
+
+-- Rollback procedure (if needed)
+-- DROP TABLE users;
+-- ALTER TABLE users_backup RENAME TO users;
+```
+
+This deployment guide ensures production-ready deployment of the UYSP AI Coach Platform on Replit with full constitutional compliance and scalability for 500+ concurrent users.
