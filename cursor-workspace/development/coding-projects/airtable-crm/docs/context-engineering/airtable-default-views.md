@@ -1,3 +1,21 @@
+```json frontmatter
+{
+  "schema": "cursor-workspace/context-engineering/critical-always/document-frontmatter.schema.json",
+  "title": "Airtable CRM Default Views Configuration",
+  "type": "doc",
+  "project": "airtable-crm",
+  "owner": "Latif Horst",
+  "created": "2025-01-12",
+  "updated": "2025-01-12",
+  "status": "approved",
+  "tags": ["airtable", "crm", "views", "configuration"],
+  "related": ["cursor-workspace/development/coding-projects/airtable-crm/README.md"],
+  "externalLinks": [],
+  "summary": "Manual UI setup guide for default views in Airtable CRM including Contacts, Deals, and Payments views for pipeline management.",
+  "canonical": true
+}
+```
+
 # Airtable CRM Default Views (Manual UI Setup)
 
 The Airtable API does not support view creation reliably; configure these in the Airtable UI for the `Rebel CRM` base.

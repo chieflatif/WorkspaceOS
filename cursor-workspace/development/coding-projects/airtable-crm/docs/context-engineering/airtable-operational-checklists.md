@@ -1,3 +1,21 @@
+```json frontmatter
+{
+  "schema": "cursor-workspace/context-engineering/critical-always/document-frontmatter.schema.json",
+  "title": "Airtable CRM Operational Checklists",
+  "type": "doc",
+  "project": "airtable-crm",
+  "owner": "Latif Horst",
+  "created": "2025-01-12",
+  "updated": "2025-01-12",
+  "status": "approved",
+  "tags": ["airtable", "crm", "operations", "checklists"],
+  "related": ["cursor-workspace/development/coding-projects/airtable-crm/README.md"],
+  "externalLinks": [],
+  "summary": "Operational checklists for Airtable CRM including integration readiness, validation/testing, and success metrics for implementation phases.",
+  "canonical": true
+}
+```
+
 # Airtable CRM Operational Checklists
 
 ## Integration Readiness

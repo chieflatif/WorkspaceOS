@@ -1,3 +1,21 @@
+```json frontmatter
+{
+  "schema": "cursor-workspace/context-engineering/critical-always/document-frontmatter.schema.json",
+  "title": "n8n Credentials Guide for Airtable CRM",
+  "type": "doc",
+  "project": "airtable-crm",
+  "owner": "Latif Horst",
+  "created": "2025-01-12",
+  "updated": "2025-01-12",
+  "status": "approved",
+  "tags": ["airtable", "crm", "n8n", "credentials"],
+  "related": ["cursor-workspace/development/coding-projects/airtable-crm/README.md"],
+  "externalLinks": [],
+  "summary": "Comprehensive guide for n8n credentials setup for Airtable CRM including principles, credential matrix, and security best practices.",
+  "canonical": true
+}
+```
+
 # n8n Credentials Guide (Airtable CRM)
 
 ## Principles

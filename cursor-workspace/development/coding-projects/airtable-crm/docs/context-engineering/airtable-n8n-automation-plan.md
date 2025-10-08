@@ -1,3 +1,21 @@
+```json frontmatter
+{
+  "schema": "cursor-workspace/context-engineering/critical-always/document-frontmatter.schema.json",
+  "title": "n8n-First Automation Plan for Airtable CRM",
+  "type": "doc",
+  "project": "airtable-crm",
+  "owner": "Latif Horst",
+  "created": "2025-01-12",
+  "updated": "2025-01-12",
+  "status": "approved",
+  "tags": ["airtable", "crm", "n8n", "automation"],
+  "related": ["cursor-workspace/development/coding-projects/airtable-crm/README.md"],
+  "externalLinks": [],
+  "summary": "Comprehensive automation plan using n8n as primary orchestrator for Airtable CRM including workflows, architecture, and implementation priorities.",
+  "canonical": true
+}
+```
+
 # n8n-First Automation Plan (Airtable CRM)
 
 ## Assumptions

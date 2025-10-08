@@ -1,3 +1,21 @@
+```json frontmatter
+{
+  "schema": "cursor-workspace/context-engineering/critical-always/document-frontmatter.schema.json",
+  "title": "Airtable CRM Execution Plan",
+  "type": "doc",
+  "project": "airtable-crm",
+  "owner": "Latif Horst",
+  "created": "2025-01-12",
+  "updated": "2025-01-12",
+  "status": "approved",
+  "tags": ["airtable", "crm", "execution", "plan"],
+  "related": ["cursor-workspace/development/coding-projects/airtable-crm/README.md"],
+  "externalLinks": [],
+  "summary": "Three-phase execution plan for Airtable CRM implementation including audit, schema implementation, and views/automations with guardrails.",
+  "canonical": true
+}
+```
+
 # Airtable CRM Execution Plan
 
 ## Phase 1: Audit Existing Base (30 minutes)

@@ -1,3 +1,21 @@
+```json frontmatter
+{
+  "schema": "cursor-workspace/context-engineering/critical-always/document-frontmatter.schema.json",
+  "title": "Clay Enrichment Workflow for Airtable CRM",
+  "type": "doc",
+  "project": "airtable-crm",
+  "owner": "Latif Horst",
+  "created": "2025-01-12",
+  "updated": "2025-01-12",
+  "status": "approved",
+  "tags": ["airtable", "crm", "enrichment", "clay"],
+  "related": ["cursor-workspace/development/coding-projects/airtable-crm/README.md"],
+  "externalLinks": [],
+  "summary": "Workflow specification for automatic Clay enrichment of Airtable CRM contacts with field mappings and sync view configuration.",
+  "canonical": true
+}
+```
+
 # Clay Enrichment Workflow
 
 ## Objective

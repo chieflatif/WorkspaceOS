@@ -1,3 +1,21 @@
+```json frontmatter
+{
+  "schema": "cursor-workspace/context-engineering/critical-always/document-frontmatter.schema.json",
+  "title": "Airtable CRM Quick Start Guide",
+  "type": "doc",
+  "project": "airtable-crm",
+  "owner": "Latif Horst",
+  "created": "2025-01-12",
+  "updated": "2025-01-12",
+  "status": "approved",
+  "tags": ["airtable", "crm", "quickstart", "tutorial"],
+  "related": ["cursor-workspace/development/coding-projects/airtable-crm/README.md"],
+  "externalLinks": [],
+  "summary": "Step-by-step quick start guide for using the Airtable CRM including adding contacts, creating deals, tracking payments, and using views.",
+  "canonical": true
+}
+```
+
 # Airtable CRM Quick Start
 
 ## 1) Open the Base
