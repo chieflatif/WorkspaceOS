@@ -1,4 +1,21 @@
-00-field-normalization-mandatory.txt
+```json frontmatter
+{
+  "schema": "cursor-workspace/context-engineering/critical-always/document-frontmatter.schema.json",
+  "title": "Field Normalization Pattern - Mandatory Implementation",
+  "type": "doc",
+  "project": "pipeline-rebel",
+  "owner": "Latif Horst",
+  "created": "2025-01-12",
+  "updated": "2025-01-12",
+  "status": "approved",
+  "tags": ["webhook", "field-normalization", "mandatory", "patterns"],
+  "related": ["cursor-workspace/development/integrations/webhook-integration-guide.md"],
+  "externalLinks": [],
+  "summary": "Mandatory field normalization pattern for webhook integrations to handle field variations and ensure data consistency",
+  "canonical": true
+}
+```
+
 # MANDATORY PATTERN - Field Normalization Layer
 # This MUST be the first node after EVERY webhook
 
