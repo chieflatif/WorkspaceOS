@@ -1,3 +1,21 @@
+```json frontmatter
+{
+  "schema": "cursor-workspace/context-engineering/critical-always/document-frontmatter.schema.json",
+  "title": "Email Excellence Guide",
+  "type": "doc",
+  "project": "cursor-workspace",
+  "owner": "Latif Horst",
+  "created": "2025-01-12",
+  "updated": "2025-01-12",
+  "status": "approved",
+  "tags": ["email", "excellence", "communication"],
+  "related": ["cursor-workspace/best-practices/README.md"],
+  "externalLinks": [],
+  "summary": "Comprehensive guide for writing excellent emails with core principles, what to avoid, and what to always include for maximum impact.",
+  "canonical": true
+}
+```
+
 # Email Excellence Guide
 
 ## Core Principles

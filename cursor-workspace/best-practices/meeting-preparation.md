@@ -1,3 +1,21 @@
+```json frontmatter
+{
+  "schema": "cursor-workspace/context-engineering/critical-always/document-frontmatter.schema.json",
+  "title": "Meeting Preparation Excellence Guide",
+  "type": "doc",
+  "project": "cursor-workspace",
+  "owner": "Latif Horst",
+  "created": "2025-01-12",
+  "updated": "2025-01-12",
+  "status": "approved",
+  "tags": ["meeting", "preparation", "excellence"],
+  "related": ["cursor-workspace/best-practices/README.md"],
+  "externalLinks": [],
+  "summary": "Comprehensive guide for preparing excellent meetings with 24-hour checklist, key questions, and structured agenda format.",
+  "canonical": true
+}
+```
+
 # Meeting Preparation Excellence
 
 ## 24 Hours Before

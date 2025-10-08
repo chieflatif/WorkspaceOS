@@ -1,3 +1,21 @@
+```json frontmatter
+{
+  "schema": "cursor-workspace/context-engineering/critical-always/document-frontmatter.schema.json",
+  "title": "Critical Communication Rules",
+  "type": "doc",
+  "project": "cursor-workspace",
+  "owner": "Latif Horst",
+  "created": "2025-01-12",
+  "updated": "2025-01-12",
+  "status": "approved",
+  "tags": ["communication", "rules", "critical-always"],
+  "related": ["cursor-workspace/context-engineering/critical-always/documentation-governance.md"],
+  "externalLinks": [],
+  "summary": "Mandatory communication rules for all workspace interactions, focusing on person-centric, possibility-oriented communication style.",
+  "canonical": true
+}
+```
+
 # Critical Communication Rules - ALWAYS APPLY
 
 ## Email Rules

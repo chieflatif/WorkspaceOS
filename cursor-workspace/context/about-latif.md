@@ -1,3 +1,21 @@
+```json frontmatter
+{
+  "schema": "cursor-workspace/context-engineering/critical-always/document-frontmatter.schema.json",
+  "title": "About Latif - Professional Background and Context",
+  "type": "doc",
+  "project": "cursor-workspace",
+  "owner": "Latif Horst",
+  "created": "2025-01-12",
+  "updated": "2025-01-12",
+  "status": "approved",
+  "tags": ["personal", "context", "background"],
+  "related": ["cursor-workspace/context-engineering/master-context.md"],
+  "externalLinks": [],
+  "summary": "Professional background, current focus, and communication style context for AI assistance in Latif's knowledge management workspace.",
+  "canonical": true
+}
+```
+
 # About Latif - Context for AI Assistance
 
 ## Professional Background

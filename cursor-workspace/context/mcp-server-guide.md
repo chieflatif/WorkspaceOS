@@ -1,3 +1,21 @@
+```json frontmatter
+{
+  "schema": "cursor-workspace/context-engineering/critical-always/document-frontmatter.schema.json",
+  "title": "MCP Server Integration Guide",
+  "type": "doc",
+  "project": "cursor-workspace",
+  "owner": "Latif Horst",
+  "created": "2025-01-12",
+  "updated": "2025-01-12",
+  "status": "approved",
+  "tags": ["mcp", "integration", "servers"],
+  "related": ["cursor-workspace/context-engineering/master-context.md"],
+  "externalLinks": [],
+  "summary": "Comprehensive guide to available MCP servers including Gmail/Calendar, Apollo, and Personality Analyzer integrations with usage patterns and evidence protocols.",
+  "canonical": true
+}
+```
+
 # MCP Server Integration Guide
 
 ## Available Servers
