@@ -18,7 +18,18 @@
     "related": { "type": "array", "items": { "type": "string" } },
     "externalLinks": { "type": "array", "items": { "type": "string", "format": "uri" }, "default": [] },
     "summary": { "type": "string", "minLength": 10 },
-    "canonical": { "type": "boolean" }
+    "canonical": { "type": "boolean" },
+    "relationships": {
+      "type": "object",
+      "properties": {
+        "prerequisite": { "type": "array", "items": { "type": "string" } },
+        "complements": { "type": "array", "items": { "type": "string" } },
+        "supersedes": { "type": "array", "items": { "type": "string" } }
+      },
+      "additionalProperties": false
+    },
+    "applies-to": { "type": "array", "items": { "type": "string" } },
+    "requires": { "type": "array", "items": { "type": "string" } }
   }
 }
 

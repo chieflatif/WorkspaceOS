@@ -29,8 +29,27 @@ PY
 )
   title=$(echo "$json" | jq -r .title)
   nodes_json=$(echo "$nodes_json" | jq --arg id "$rel_path" --arg title "$title" '. + [{id:$id,title:$title}]')
-  for r in $(echo "$json" | jq -r '.related[]?'); do
-    edges_json=$(echo "$edges_json" | jq --arg s "$rel_path" --arg t "$r" '. + [{source:$s,target:$t}]')
+
+  # Process related links (existing functionality)
+  for r in $(echo "$json" | jq -r '.related[]? // empty'); do
+    edges_json=$(echo "$edges_json" | jq --arg s "$rel_path" --arg t "$r" '. + [{source:$s,target:$t,type:"related"}]')
+  done
+
+  # Process relationship types (new functionality)
+  for rel_type in prerequisite complements supersedes; do
+    for r in $(echo "$json" | jq -r ".relationships.${rel_type}[]? // empty"); do
+      edges_json=$(echo "$edges_json" | jq --arg s "$rel_path" --arg t "$r" --arg rt "$rel_type" '. + [{source:$s,target:$t,type:$rt}]')
+    done
+  done
+
+  # Process applies-to relationships
+  for r in $(echo "$json" | jq -r '.["applies-to"][]? // empty'); do
+    edges_json=$(echo "$edges_json" | jq --arg s "$rel_path" --arg t "$r" '. + [{source:$s,target:$t,type:"applies-to"}]')
+  done
+
+  # Process requires relationships
+  for r in $(echo "$json" | jq -r '.requires[]? // empty'); do
+    edges_json=$(echo "$edges_json" | jq --arg s "$rel_path" --arg t "$r" '. + [{source:$s,target:$t,type:"requires"}]')
   done
 done < <(find "$ROOT_DIR" -type f -name "*.md" -print0)
 

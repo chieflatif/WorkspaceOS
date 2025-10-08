@@ -12,7 +12,13 @@
   "related": ["cursor-workspace/context-engineering/master-context.md"],
   "externalLinks": [],
   "summary": "Defines the priority order and selection logic for loading context documents based on task type, ensuring optimal context loading for different types of work.",
-  "canonical": true
+  "canonical": true,
+  "relationships": {
+    "prerequisite": ["cursor-workspace/context-engineering/context-intelligence/topic-classification.md"],
+    "complements": ["cursor-workspace/context-engineering/methodologies/prompt-engineering-system.md"]
+  },
+  "applies-to": ["workspace-operations", "ai-assistance", "context-loading"],
+  "requires": ["document-structure-knowledge", "workspace-organization"]
 }
 ```
 

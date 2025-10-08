@@ -12,7 +12,13 @@
   "related": ["cursor-workspace/context-engineering/master-context.md"],
   "externalLinks": [],
   "summary": "Defines which topics should trigger workspace knowledge base searches versus using general AI knowledge, ensuring relevant expertise is prioritized for core business domains.",
-  "canonical": true
+  "canonical": true,
+  "relationships": {
+    "complements": ["cursor-workspace/context-engineering/context-intelligence/context-hierarchy.md"],
+    "supersedes": []
+  },
+  "applies-to": ["knowledge-base-search", "ai-assistance", "topic-filtering"],
+  "requires": ["workspace-knowledge", "domain-expertise"]
 }
 ```
 

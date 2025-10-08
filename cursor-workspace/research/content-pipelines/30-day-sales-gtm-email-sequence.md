@@ -12,11 +12,43 @@
   "related": ["cursor-workspace/research/content-pipelines/email-sequence-methodology-blueprint.md"],
   "externalLinks": [],
   "summary": "Complete 30-day email sequence designed for sales executives and GTM professionals, focusing on mindset, tools, and systems for modern selling.",
-  "canonical": true
+  "canonical": true,
+  "large-document": true
 }
 ```
 
 # 30-Day Email Sequence for Sales Executives & GTM Professionals
+
+**Target Audience**: Sales leaders, GTM operators, revenue executives who want to build the mindset, deploy the tools, and employ the systems to win in modern selling.
+
+## 📋 Table of Contents
+
+- [Executive Summary](#executive-summary)
+- [Sequence Overview](#-sequence-overview)
+- [Week 1: Foundation Emails](#week-1-foundation---build-trust--deliver-quick-wins)
+- [Week 2: Tools Emails](#week-2-tools---show-them-whats-possible)
+- [Week 3: Systems Emails](#week-3-systems---give-them-the-frameworks)
+- [Week 4: Acceleration Emails](#week-4-acceleration---deepen-engagement)
+- [Email Templates](#-the-emails)
+
+## Executive Summary
+
+This comprehensive 30-day email sequence is designed specifically for sales executives and GTM professionals who want to transform their approach to modern selling. The sequence follows a proven methodology of Mindset → Tools → Systems, delivering massive value while building trust and positioning you as the expert who understands their challenges.
+
+**Key Features:**
+- **14 strategically timed emails** over 30 days
+- **90% value, 10% invitation** ratio for maximum engagement
+- **Real-world examples** from successful sales transformations
+- **Progressive complexity** building from mindset to advanced systems
+- **Evidence-based approach** with specific metrics and outcomes
+
+**Target Outcomes:**
+- Establish credibility as a modern sales expert
+- Demonstrate practical AI-powered solutions
+- Build long-term relationships with engaged prospects
+- Generate qualified leads for advanced sales training
+
+---
 
 **Target Audience**: Sales leaders, GTM operators, revenue executives who want to build the mindset, deploy the tools, and employ the systems to win in modern selling.
 

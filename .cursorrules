@@ -388,6 +388,12 @@ This .cursorrules file is the SYSTEM PROMPT. Detailed context lives in documents
 - Mandatory knowledge base search for high-relevance topics
 - Evidence-first protocol with confidence scoring
 
+### Smart Document Loading
+- For large documents (>1000 lines), load executive summary first
+- Use table of contents for section navigation
+- Load full content only when specifically requested
+- Mark documents with `large-document: true` in frontmatter for smart loading
+
 ---
 
 ## 🚀 QUICK REFERENCE
