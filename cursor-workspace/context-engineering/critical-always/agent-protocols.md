@@ -14,7 +14,7 @@
     "cursor-workspace/context-engineering/memory-bank/active_context.md"
   ],
   "externalLinks": [],
-  "summary": "Behavioral rules for AI agents operating in this workspace, including UYSP, frontmatter, linking, and validation.",
+  "summary": "Behavioral rules for AI agents operating in this workspace, including context engineering, frontmatter, linking, and validation protocols.",
   "canonical": true
 }
 ```
@@ -24,7 +24,7 @@
 - Documentation management has priority over ad-hoc code.
 
 ### Mandatory Flow
-1. Perform UYSP check and print standardized header.
+1. Check current state from `memory-bank/active_context.md` and print standardized header.
 2. Use parallel reads/searches for context gathering.
 3. When creating/editing docs, add/update JSON frontmatter.
 4. Ensure at least one `related` link; avoid orphans.

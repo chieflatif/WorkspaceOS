@@ -1,3 +1,21 @@
+```json frontmatter
+{
+  "schema": "cursor-workspace/context-engineering/critical-always/document-frontmatter.schema.json",
+  "title": "Airtable CRM Filing Rules",
+  "type": "doc",
+  "project": "airtable-crm",
+  "owner": "Latif Horst",
+  "created": "2025-01-12",
+  "updated": "2025-01-12",
+  "status": "approved",
+  "tags": ["airtable", "crm", "filing-rules", "project-governance"],
+  "related": ["cursor-workspace/development/coding-projects/airtable-crm/README.md"],
+  "externalLinks": [],
+  "summary": "Project-specific filing rules for Airtable CRM artifacts, ensuring all related content is organized within the canonical project root.",
+  "canonical": true
+}
+```
+
 # Critical Always: Airtable CRM Filing Rules
 
 ## Canonical Project Root
