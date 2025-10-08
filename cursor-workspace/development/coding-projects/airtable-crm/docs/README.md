@@ -1,3 +1,21 @@
+```json frontmatter
+{
+  "schema": "cursor-workspace/context-engineering/critical-always/document-frontmatter.schema.json",
+  "title": "Airtable CRM Documentation Overview",
+  "type": "doc",
+  "project": "airtable-crm",
+  "owner": "Latif Horst",
+  "created": "2025-01-12",
+  "updated": "2025-01-12",
+  "status": "approved",
+  "tags": ["airtable", "crm", "documentation"],
+  "related": ["cursor-workspace/development/coding-projects/airtable-crm/README.md"],
+  "externalLinks": [],
+  "summary": "Overview of Airtable CRM project documentation including technical requirements, status tracking, and context-engineering documents.",
+  "canonical": true
+}
+```
+
 # Documentation
 
 This directory houses all documentation for the Airtable CRM mini project.

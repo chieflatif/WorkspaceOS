@@ -1,3 +1,21 @@
+```json frontmatter
+{
+  "schema": "cursor-workspace/context-engineering/critical-always/document-frontmatter.schema.json",
+  "title": "Email Preferences - Living Document",
+  "type": "doc",
+  "project": "cursor-workspace",
+  "owner": "Latif Horst",
+  "created": "2025-01-12",
+  "updated": "2025-01-12",
+  "status": "approved",
+  "tags": ["preferences", "email", "communication"],
+  "related": ["cursor-workspace/context-engineering/preferences/README.md"],
+  "externalLinks": [],
+  "summary": "Living document of email communication preferences including subject lines, opening lines, and content guidelines for effective outreach.",
+  "canonical": true
+}
+```
+
 # Email Preferences - Living Document
 
 ## Current Preferences (Updated: [date])

@@ -1,3 +1,21 @@
+```json frontmatter
+{
+  "schema": "cursor-workspace/context-engineering/critical-always/document-frontmatter.schema.json",
+  "title": "Ideas Repository Overview",
+  "type": "readme",
+  "project": "cursor-workspace",
+  "owner": "Latif Horst",
+  "created": "2025-01-12",
+  "updated": "2025-01-12",
+  "status": "approved",
+  "tags": ["memory-bank", "ideas", "repository"],
+  "related": ["cursor-workspace/context-engineering/memory-bank/README.md"],
+  "externalLinks": [],
+  "summary": "Overview of the ideas repository system including lifecycle stages, capture process, and development methodology for innovative concepts.",
+  "canonical": true
+}
+```
+
 # Ideas Repository
 
 A dedicated space for capturing, developing, and tracking innovative ideas over time.

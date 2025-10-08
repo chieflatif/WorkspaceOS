@@ -1,3 +1,21 @@
+```json frontmatter
+{
+  "schema": "cursor-workspace/context-engineering/critical-always/document-frontmatter.schema.json",
+  "title": "Memory Bank System Overview",
+  "type": "readme",
+  "project": "cursor-workspace",
+  "owner": "Latif Horst",
+  "created": "2025-01-12",
+  "updated": "2025-01-12",
+  "status": "approved",
+  "tags": ["memory-bank", "overview"],
+  "related": ["cursor-workspace/context-engineering/README.md"],
+  "externalLinks": [],
+  "summary": "Comprehensive overview of the persistent memory bank system including structure, categories, usage patterns, and integration with context engineering.",
+  "canonical": true
+}
+```
+
 # Memory Bank System
 
 A comprehensive, persistent memory system that goes beyond basic memory storage to create a structured, searchable knowledge repository.

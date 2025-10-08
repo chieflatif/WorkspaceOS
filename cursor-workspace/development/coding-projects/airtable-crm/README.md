@@ -1,3 +1,21 @@
+```json frontmatter
+{
+  "schema": "cursor-workspace/context-engineering/critical-always/document-frontmatter.schema.json",
+  "title": "Airtable CRM Mini Project",
+  "type": "readme",
+  "project": "airtable-crm",
+  "owner": "Latif Horst",
+  "created": "2025-01-12",
+  "updated": "2025-01-12",
+  "status": "approved",
+  "tags": ["airtable", "crm", "project"],
+  "related": ["cursor-workspace/development/coding-projects/README.md"],
+  "externalLinks": [],
+  "summary": "Main project overview for Airtable CRM development including purpose, filing rules, structure, and getting started guide.",
+  "canonical": true
+}
+```
+
 # Airtable CRM Mini Project
 
 ## Purpose

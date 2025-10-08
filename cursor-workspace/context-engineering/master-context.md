@@ -1,3 +1,21 @@
+```json frontmatter
+{
+  "schema": "cursor-workspace/context-engineering/critical-always/document-frontmatter.schema.json",
+  "title": "Master Context: Latif Horst",
+  "type": "doc",
+  "project": "cursor-workspace",
+  "owner": "Latif Horst",
+  "created": "2025-01-12",
+  "updated": "2025-01-12",
+  "status": "approved",
+  "tags": ["context", "master", "overview"],
+  "related": ["cursor-workspace/context-engineering/README.md"],
+  "externalLinks": [],
+  "summary": "Master context document aggregating all critical information about Latif Horst including communication rules, priorities, and operational context.",
+  "canonical": true
+}
+```
+
 # Master Context: Latif Horst
 
 ## Last Updated: [Auto-update timestamp]

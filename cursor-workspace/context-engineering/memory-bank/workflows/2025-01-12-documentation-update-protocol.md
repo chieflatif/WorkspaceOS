@@ -1,3 +1,21 @@
+```json frontmatter
+{
+  "schema": "cursor-workspace/context-engineering/critical-always/document-frontmatter.schema.json",
+  "title": "Documentation Update Protocol - Memory Bank Integration",
+  "type": "doc",
+  "project": "cursor-workspace",
+  "owner": "Latif Horst",
+  "created": "2025-01-12",
+  "updated": "2025-01-12",
+  "status": "approved",
+  "tags": ["memory-bank", "workflows", "documentation", "protocol"],
+  "related": ["cursor-workspace/context-engineering/memory-bank/workflows/README.md"],
+  "externalLinks": [],
+  "summary": "Critical protocol ensuring documentation updates propagate through the entire knowledge ecosystem including memory bank, context engineering, and document management systems.",
+  "canonical": true
+}
+```
+
 # Documentation Update Protocol - Memory Bank Integration
 
 **Date Created:** 2025-01-12  

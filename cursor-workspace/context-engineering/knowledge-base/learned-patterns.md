@@ -1,3 +1,21 @@
+```json frontmatter
+{
+  "schema": "cursor-workspace/context-engineering/critical-always/document-frontmatter.schema.json",
+  "title": "Learned Patterns & Insights",
+  "type": "doc",
+  "project": "cursor-workspace",
+  "owner": "Latif Horst",
+  "created": "2025-01-12",
+  "updated": "2025-01-12",
+  "status": "approved",
+  "tags": ["knowledge-base", "patterns", "insights"],
+  "related": ["cursor-workspace/context-engineering/master-context.md"],
+  "externalLinks": [],
+  "summary": "Collection of learned patterns and insights from experience including communication, content, client success, and technical explanation patterns.",
+  "canonical": true
+}
+```
+
 # Learned Patterns & Insights
 
 ## Communication Patterns That Work

@@ -1,3 +1,21 @@
+```json frontmatter
+{
+  "schema": "cursor-workspace/context-engineering/critical-always/document-frontmatter.schema.json",
+  "title": "Memory Bank Entry Template",
+  "type": "template",
+  "project": "cursor-workspace",
+  "owner": "Latif Horst",
+  "created": "2025-01-12",
+  "updated": "2025-01-12",
+  "status": "approved",
+  "tags": ["memory-bank", "template"],
+  "related": ["cursor-workspace/context-engineering/memory-bank/README.md"],
+  "externalLinks": [],
+  "summary": "Template for creating memory bank entries with standardized format including metadata, summary, context, and related memories.",
+  "canonical": true
+}
+```
+
 # [Memory Title]
 
 **Date Created:** YYYY-MM-DD  

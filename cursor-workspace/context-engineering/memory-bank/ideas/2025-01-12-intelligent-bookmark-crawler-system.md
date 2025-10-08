@@ -1,3 +1,21 @@
+```json frontmatter
+{
+  "schema": "cursor-workspace/context-engineering/critical-always/document-frontmatter.schema.json",
+  "title": "Intelligent Bookmark Crawler & Memory System",
+  "type": "doc",
+  "project": "cursor-workspace",
+  "owner": "Latif Horst",
+  "created": "2025-01-12",
+  "updated": "2025-01-12",
+  "status": "approved",
+  "tags": ["memory-bank", "ideas", "bookmarks", "ai"],
+  "related": ["cursor-workspace/context-engineering/memory-bank/ideas/README.md"],
+  "externalLinks": [],
+  "summary": "Idea for an AI-powered system that crawls browser bookmarks to create a searchable knowledge base with contextual suggestions and natural language querying.",
+  "canonical": true
+}
+```
+
 # Intelligent Bookmark Crawler & Memory System
 
 **Date Created:** 2025-01-12  

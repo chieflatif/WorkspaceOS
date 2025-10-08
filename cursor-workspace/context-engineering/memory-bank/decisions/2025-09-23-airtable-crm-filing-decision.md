@@ -1,3 +1,21 @@
+```json frontmatter
+{
+  "schema": "cursor-workspace/context-engineering/critical-always/document-frontmatter.schema.json",
+  "title": "Decision: Airtable CRM Project Filing Policy",
+  "type": "doc",
+  "project": "cursor-workspace",
+  "owner": "Latif Horst",
+  "created": "2025-09-23",
+  "updated": "2025-09-23",
+  "status": "approved",
+  "tags": ["memory-bank", "decisions", "airtable", "crm"],
+  "related": ["cursor-workspace/context-engineering/memory-bank/decisions/README.md"],
+  "externalLinks": [],
+  "summary": "Decision to establish canonical filing policy for Airtable CRM project artifacts under dedicated project folder with cross-linking allowed but canonical sources required.",
+  "canonical": true
+}
+```
+
 # Decision: Airtable CRM Project Filing Policy
 
 **Date Created:** 2025-09-23  

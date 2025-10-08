@@ -1,3 +1,21 @@
+```json frontmatter
+{
+  "schema": "cursor-workspace/context-engineering/critical-always/document-frontmatter.schema.json",
+  "title": "Document Management Patterns",
+  "type": "doc",
+  "project": "cursor-workspace",
+  "owner": "Latif Horst",
+  "created": "2025-01-12",
+  "updated": "2025-01-12",
+  "status": "approved",
+  "tags": ["memory-bank", "patterns", "document-management"],
+  "related": ["cursor-workspace/context-engineering/memory-bank/patterns/README.md"],
+  "externalLinks": [],
+  "summary": "Established patterns for organizing, filing, and managing documents across the workspace to ensure discoverability and integration with memory bank systems.",
+  "canonical": true
+}
+```
+
 # Document Management Patterns
 
 **Date Created:** 2025-01-12  

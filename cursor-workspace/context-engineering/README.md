@@ -1,3 +1,21 @@
+```json frontmatter
+{
+  "schema": "cursor-workspace/context-engineering/critical-always/document-frontmatter.schema.json",
+  "title": "Context Engineering Hub",
+  "type": "readme",
+  "project": "cursor-workspace",
+  "owner": "Latif Horst",
+  "created": "2025-01-12",
+  "updated": "2025-01-12",
+  "status": "approved",
+  "tags": ["context-engineering", "overview"],
+  "related": ["cursor-workspace/context-engineering/master-context.md"],
+  "externalLinks": [],
+  "summary": "Living knowledge system overview including critical-always rules, preferences, and knowledge base for continuous learning and context building.",
+  "canonical": true
+}
+```
+
 # Context Engineering Hub
 
 This is a living knowledge system that continuously builds understanding about Latif and his preferences through every interaction.

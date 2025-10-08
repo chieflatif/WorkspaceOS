@@ -1,3 +1,21 @@
+```json frontmatter
+{
+  "schema": "cursor-workspace/context-engineering/critical-always/document-frontmatter.schema.json",
+  "title": "Development Projects Hub",
+  "type": "readme",
+  "project": "cursor-workspace",
+  "owner": "Latif Horst",
+  "created": "2025-01-12",
+  "updated": "2025-01-12",
+  "status": "approved",
+  "tags": ["development", "projects", "overview"],
+  "related": ["cursor-workspace/development/README.md"],
+  "externalLinks": [],
+  "summary": "Overview of active development projects including MCP servers, automation workflows, and Airtable CRM with project status and structure.",
+  "canonical": true
+}
+```
+
 # Development Projects Hub
 
 ## Active Projects

@@ -1,3 +1,21 @@
+```json frontmatter
+{
+  "schema": "cursor-workspace/context-engineering/critical-always/document-frontmatter.schema.json",
+  "title": "Automated Development Framework Setup Script",
+  "type": "doc",
+  "project": "cursor-workspace",
+  "owner": "Latif Horst",
+  "created": "2025-01-12",
+  "updated": "2025-01-12",
+  "status": "approved",
+  "tags": ["memory-bank", "tools", "automation", "development"],
+  "related": ["cursor-workspace/context-engineering/memory-bank/tools/README.md"],
+  "externalLinks": [],
+  "summary": "Memory bank entry documenting the automated development framework setup script for project initialization and AI-powered customization.",
+  "canonical": true
+}
+```
+
 # Automated Development Framework Setup Script
 
 **Date Created:** 2025-01-12  

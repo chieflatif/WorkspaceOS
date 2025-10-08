@@ -1,3 +1,21 @@
+```json frontmatter
+{
+  "schema": "cursor-workspace/context-engineering/critical-always/document-frontmatter.schema.json",
+  "title": "Automation Workflows Overview",
+  "type": "readme",
+  "project": "cursor-workspace",
+  "owner": "Latif Horst",
+  "created": "2025-01-12",
+  "updated": "2025-01-12",
+  "status": "approved",
+  "tags": ["automation", "workflows", "development"],
+  "related": ["cursor-workspace/development/README.md"],
+  "externalLinks": [],
+  "summary": "Overview of automated development workflows and scripts including project setup automation and development framework tools.",
+  "canonical": true
+}
+```
+
 # Automation Workflows
 
 This directory contains automated scripts and workflows for development processes.

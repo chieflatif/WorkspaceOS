@@ -1,3 +1,21 @@
+```json frontmatter
+{
+  "schema": "cursor-workspace/context-engineering/critical-always/document-frontmatter.schema.json",
+  "title": "Conversational Memory Linking Pattern",
+  "type": "doc",
+  "project": "cursor-workspace",
+  "owner": "Latif Horst",
+  "created": "2025-01-12",
+  "updated": "2025-01-12",
+  "status": "approved",
+  "tags": ["memory-bank", "patterns", "conversational-memory"],
+  "related": ["cursor-workspace/context-engineering/memory-bank/patterns/README.md"],
+  "externalLinks": [],
+  "summary": "Pattern for creating seamless conversational recall of documented ideas by linking natural language references to structured documents through memory entries.",
+  "canonical": true
+}
+```
+
 # Conversational Memory Linking Pattern
 
 **Date Created:** 2025-01-12  
