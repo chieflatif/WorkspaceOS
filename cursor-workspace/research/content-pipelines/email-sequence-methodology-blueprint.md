@@ -1,3 +1,21 @@
+```json frontmatter
+{
+  "schema": "cursor-workspace/context-engineering/critical-always/document-frontmatter.schema.json",
+  "title": "30-Day Email Sequence Methodology Blueprint",
+  "type": "doc",
+  "project": "cursor-workspace",
+  "owner": "Latif Horst",
+  "created": "2025-01-12",
+  "updated": "2025-01-12",
+  "status": "approved",
+  "tags": ["content-pipelines", "email-methodology", "blueprint"],
+  "related": ["cursor-workspace/research/content-pipelines/email-sequence-analysis.md"],
+  "externalLinks": [],
+  "summary": "Complete methodology blueprint for creating high-converting 30-day email sequences based on analysis of 59 emails from Dan Martell and Matt Gray.",
+  "canonical": true
+}
+```
+
 # 30-Day Email Sequence Methodology Blueprint
 ## Instructions for AI Content Generation
 

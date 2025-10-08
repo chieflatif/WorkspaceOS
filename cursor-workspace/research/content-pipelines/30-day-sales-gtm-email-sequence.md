@@ -1,3 +1,21 @@
+```json frontmatter
+{
+  "schema": "cursor-workspace/context-engineering/critical-always/document-frontmatter.schema.json",
+  "title": "30-Day Email Sequence for Sales Executives & GTM Professionals",
+  "type": "doc",
+  "project": "cursor-workspace",
+  "owner": "Latif Horst",
+  "created": "2025-01-12",
+  "updated": "2025-01-12",
+  "status": "approved",
+  "tags": ["content-pipelines", "email-sequence", "sales-gtm"],
+  "related": ["cursor-workspace/research/content-pipelines/email-sequence-methodology-blueprint.md"],
+  "externalLinks": [],
+  "summary": "Complete 30-day email sequence designed for sales executives and GTM professionals, focusing on mindset, tools, and systems for modern selling.",
+  "canonical": true
+}
+```
+
 # 30-Day Email Sequence for Sales Executives & GTM Professionals
 
 **Target Audience**: Sales leaders, GTM operators, revenue executives who want to build the mindset, deploy the tools, and employ the systems to win in modern selling.

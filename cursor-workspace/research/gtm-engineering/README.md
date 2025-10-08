@@ -1,3 +1,21 @@
+```json frontmatter
+{
+  "schema": "cursor-workspace/context-engineering/critical-always/document-frontmatter.schema.json",
+  "title": "GTM Engineering Research Hub",
+  "type": "doc",
+  "project": "cursor-workspace",
+  "owner": "Latif Horst",
+  "created": "2025-01-12",
+  "updated": "2025-01-12",
+  "status": "approved",
+  "tags": ["research", "gtm-engineering"],
+  "related": ["cursor-workspace/research/README.md"],
+  "externalLinks": [],
+  "summary": "Research hub for GTM engineering covering full-funnel orchestration, AI SDR landscape, and revenue tech stack optimization.",
+  "canonical": true
+}
+```
+
 # GTM Engineering Research Hub
 
 ## Current Research Areas

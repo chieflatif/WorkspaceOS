@@ -1,3 +1,21 @@
+```json frontmatter
+{
+  "schema": "cursor-workspace/context-engineering/critical-always/document-frontmatter.schema.json",
+  "title": "Email Source Examples - Dan Martell vs Matt Gray",
+  "type": "doc",
+  "project": "cursor-workspace",
+  "owner": "Latif Horst",
+  "created": "2025-01-12",
+  "updated": "2025-01-12",
+  "status": "approved",
+  "tags": ["content-pipelines", "email-examples", "research"],
+  "related": ["cursor-workspace/research/content-pipelines/email-sequence-analysis.md"],
+  "externalLinks": [],
+  "summary": "Source examples of emails from Dan Martell and Matt Gray with subjects, dates, and snippets for email sequence research and analysis.",
+  "canonical": true
+}
+```
+
 # Email Source Examples (Dan Martell vs Matt Gray)
 
 Note: These entries include subject, date, sender, and high-fidelity snippets fetched from the inbox. Full message bodies require additional Gmail permissions; once granted, we can enrich this document with complete content.

@@ -1,3 +1,21 @@
+```json frontmatter
+{
+  "schema": "cursor-workspace/context-engineering/critical-always/document-frontmatter.schema.json",
+  "title": "AI Prompt for Email Sequence Generation",
+  "type": "doc",
+  "project": "cursor-workspace",
+  "owner": "Latif Horst",
+  "created": "2025-01-12",
+  "updated": "2025-01-12",
+  "status": "approved",
+  "tags": ["content-pipelines", "ai-prompt", "email-generation"],
+  "related": ["cursor-workspace/research/content-pipelines/email-sequence-methodology-blueprint.md"],
+  "externalLinks": [],
+  "summary": "Complete AI prompt for generating 30-day email sequences based on proven methodology from Dan Martell and Matt Gray email analysis.",
+  "canonical": true
+}
+```
+
 # AI Prompt for Email Sequence Generation
 
 **Copy this entire prompt and paste it into your AI model along with your business content.**

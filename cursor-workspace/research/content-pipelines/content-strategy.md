@@ -1,3 +1,21 @@
+```json frontmatter
+{
+  "schema": "cursor-workspace/context-engineering/critical-always/document-frontmatter.schema.json",
+  "title": "Cross-Brand Content Pipeline Strategy",
+  "type": "doc",
+  "project": "cursor-workspace",
+  "owner": "Latif Horst",
+  "created": "2025-01-12",
+  "updated": "2025-01-12",
+  "status": "approved",
+  "tags": ["content-pipelines", "content-strategy", "cross-brand"],
+  "related": ["cursor-workspace/research/content-pipelines/HOW-TO-USE-THESE-FILES.md"],
+  "externalLinks": [],
+  "summary": "Strategic content pipeline framework for cross-brand synergy between Pipeline Rebel, Rebel HQ, and Rebel Alliance with defined content pillars and themes.",
+  "canonical": true
+}
+```
+
 # Cross-Brand Content Pipeline Strategy
 
 ## Content Pillars
