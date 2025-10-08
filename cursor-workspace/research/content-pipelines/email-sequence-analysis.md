@@ -1,3 +1,21 @@
+```json frontmatter
+{
+  "schema": "cursor-workspace/context-engineering/critical-always/document-frontmatter.schema.json",
+  "title": "Email Sequence Analysis - Dan Martell & Matt Gray",
+  "type": "doc",
+  "project": "cursor-workspace",
+  "owner": "Latif Horst",
+  "created": "2025-01-12",
+  "updated": "2025-01-12",
+  "status": "approved",
+  "tags": ["content-pipelines", "email-sequences", "analysis"],
+  "related": ["cursor-workspace/research/content-pipelines/HOW-TO-USE-THESE-FILES.md"],
+  "externalLinks": [],
+  "summary": "Deep analysis of 59 emails from Dan Martell and Matt Gray extracting proven email sequence patterns for building trust and converting subscribers.",
+  "canonical": true
+}
+```
+
 # Email Sequence Analysis: Dan Martell & Matt Gray
 
 ## Executive Summary

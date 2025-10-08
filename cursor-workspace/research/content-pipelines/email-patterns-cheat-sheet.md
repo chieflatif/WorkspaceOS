@@ -1,3 +1,21 @@
+```json frontmatter
+{
+  "schema": "cursor-workspace/context-engineering/critical-always/document-frontmatter.schema.json",
+  "title": "Email Sequence Patterns - Quick Reference Cheat Sheet",
+  "type": "doc",
+  "project": "cursor-workspace",
+  "owner": "Latif Horst",
+  "created": "2025-01-12",
+  "updated": "2025-01-12",
+  "status": "approved",
+  "tags": ["content-pipelines", "email-patterns", "cheat-sheet"],
+  "related": ["cursor-workspace/research/content-pipelines/email-sequence-analysis.md"],
+  "externalLinks": [],
+  "summary": "Quick reference cheat sheet of email sequence patterns extracted from 59 emails by Dan Martell and Matt Gray, including structure, timing, and value ratios.",
+  "canonical": true
+}
+```
+
 # Email Sequence Patterns - Quick Reference Cheat Sheet
 
 **Extracted from 59 emails (Dan Martell + Matt Gray)**

@@ -1,3 +1,21 @@
+```json frontmatter
+{
+  "schema": "cursor-workspace/context-engineering/critical-always/document-frontmatter.schema.json",
+  "title": "How to Use Email Sequence Files",
+  "type": "doc",
+  "project": "cursor-workspace",
+  "owner": "Latif Horst",
+  "created": "2025-01-12",
+  "updated": "2025-01-12",
+  "status": "approved",
+  "tags": ["content-pipelines", "email-sequences", "usage-guide"],
+  "related": ["cursor-workspace/research/content-pipelines/email-sequence-analysis.md"],
+  "externalLinks": [],
+  "summary": "Comprehensive guide on how to use the email sequence research files including analysis, methodology, patterns, and practical applications.",
+  "canonical": true
+}
+```
+
 # How to Use These Email Sequence Files
 
 ## 📦 What You Have
