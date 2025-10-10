@@ -1,0 +1,11 @@
+.DS_Store
+Thumbs.db
+*.swp
+.vscode/
+.idea/
+logs/
+*.log
+personal-context/
+projects/
+.context-engineering-backup-*/
+.workspace-os-backup-*/
