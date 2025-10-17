@@ -1,0 +1,127 @@
+---
+description: File location routing rules - where every file should be saved
+globs: ["**/*"]
+alwaysApply: true
+---
+
+# File Organization Rules
+
+## Core Folder Definitions
+
+### /assets/
+**Purpose:** OUTPUTS only (client-facing deliverables)  
+**Contains:** Blog posts, emails, proposals, client deliverables  
+**NOT for:** Planning docs, architecture, session reports, research
+
+### /docs/
+**Purpose:** System documentation, session reports, implementation reports  
+**Contains:** System guides, implementation docs, session summaries  
+**NOT for:** Project-specific work, client deliverables
+
+### /knowledge/
+**Purpose:** Research, best practices, governance, expert systems  
+**Contains:** Reusable insights, methodologies, governance policies  
+**Subfolders:**
+- best-practices/
+- governance/
+- expert-systems/
+- research/
+- methodologies/
+
+### /projects/
+**Purpose:** Active and archived project work  
+**Contains:** Project planning, active development, research work  
+**Subfolders:**
+- active/
+- archive/
+- backlog/
+- paused/
+
+### /workflows/
+**Purpose:** Workflow definitions ONLY  
+**Contains:** Workflow .md files with frontmatter  
+**NOT for:** Usage guides (unless explicitly requested)
+
+### /templates/
+**Purpose:** Reusable templates for content/docs  
+**Contains:** Document templates, email templates, post templates
+
+### /logs/
+**Purpose:** System reports and error logs  
+**Contains:** Automated reports, error logs, health check results
+
+### /personal-context/
+**Purpose:** User identity and preferences  
+**Contains:** Core identity, communication style, business methodology
+
+## Document Location Decision Tree
+
+Use this tree to determine where new documents should be created:
+
+### Q1: Is this standalone reference documentation (not project-specific)?
+**YES** → Is it reusable best practices?
+  - **YES** → `/knowledge/best-practices/`
+  - **NO** → `/docs/` (general system documentation)
+
+**NO** → Continue to Q2
+
+### Q2: Is this client-facing deliverable output?
+**YES** → `/assets/`
+  - Examples: blog posts, emails, proposals, presentations
+
+**NO** → Continue to Q3
+
+### Q3: Is this part of a body of work (research, project work, conversation)?
+**YES** → `/projects/active/[project]/[work-topic]/`
+  - Include README explaining the collection
+  - Organize with DELIVERABLES/, SUPPORTING-MATERIALS/, etc.
+
+**NO** → Continue to Q4
+
+### Q4: Is this project planning/requirements?
+**YES** → `/projects/active/[project]/` (root level or subfolder)
+
+**NO** → Is this research findings?
+  - **YES** → `/knowledge/research/`
+  - **NO** → `/docs/session-reports/` (if session-related) or `/docs/`
+
+## Workspace Structure Rules
+
+### Naming Conventions
+- Use kebab-case for file names
+- Descriptive, searchable titles
+- Consistent date formats (YYYY-MM-DD)
+- Clear version indicators when needed
+
+### Folder Organization Principles
+- Every file has ONE correct location
+- Never scatter related documents across multiple folders
+- Use OBSOLETE-VERSIONS/ instead of deleting old work
+- Keep all related work from one conversation in ONE place
+
+## Common Mistakes to Avoid
+
+❌ **DON'T:** Save planning docs to /assets/  
+✅ **DO:** Save to /projects/active/[project]/
+
+❌ **DON'T:** Scatter research across /docs/, /assets/, /projects/  
+✅ **DO:** Keep in ONE unified project folder
+
+❌ **DON'T:** Create random README files everywhere  
+✅ **DO:** Follow unified organization pattern with proper structure
+
+❌ **DON'T:** Save system architecture to /assets/  
+✅ **DO:** Save to /docs/ or /knowledge/governance/
+
+## Quick Reference Examples
+
+| Content Type | Correct Location | Example |
+|--------------|------------------|---------|
+| Blog post | /assets/blog-posts/ | client-case-study.md |
+| Session summary | /docs/session-reports/ | 2025-10-17-session.md |
+| Research findings | /knowledge/research/ | llm-behavior-analysis.md |
+| Project plan | /projects/active/[project]/ | README.md |
+| Email draft | /assets/emails/ | client-proposal.md |
+| Best practice | /knowledge/best-practices/ | documentation-standards.md |
+| Governance policy | /knowledge/governance/ | change-control-policy.md |
+| Workflow definition | /workflows/ | content-creation-workflow.md |

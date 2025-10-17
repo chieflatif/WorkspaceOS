@@ -1,0 +1,216 @@
+---
+description: Knowledge graph maintenance, workspace intelligence, and cross-reference management
+globs: ["**/*"]
+alwaysApply: true
+---
+
+# Workspace Intelligence & Knowledge Graph Management
+
+## Context Engineering Protocol
+
+### Before Actions (Context Loading)
+- Load relevant context based on task type
+- Identify which knowledge/ content is relevant
+- Check for existing related documents
+- Load appropriate templates if needed
+
+### After Actions (Intelligence Maintenance)
+- Update knowledge graph with new insights
+- Create cross-references to related documents
+- Update document frontmatter (modified, relations)
+- Identify and suggest missing connections
+
+## Knowledge Graph Management
+
+The AI is responsible for maintaining the integrity of the knowledge graph.
+
+### When Creating New Documents
+
+1. **Identify related documents**
+   - Search for content on similar topics
+   - Find documents in same project/domain
+   - Look for referenced or referencing docs
+
+2. **Add `relations` to frontmatter**
+   - Link to existing, relevant documents
+   - Use relative paths when possible
+   - Include parent documents (../README.md)
+   - Reference governance/policy docs when applicable
+
+Example:
+```yaml
+---
+relations:
+  - ../README.md
+  - ../../knowledge/governance/document-standards.md
+  - ../research-phase-1.md
+---
+```
+
+3. **Leverage maintenance scripts**
+   - Use `check-orphans.sh` to find documents without relations
+   - Use `rebuild-document-graph.sh` to maintain graph health
+   - Report orphaned documents to user
+
+### Dynamic Workspace Behavior
+
+**Automatic Actions:**
+- When creating content: Save to appropriate folder (follow file-organization.mdc)
+- When documenting decisions: Link to related research
+- When updating knowledge: Update expert systems
+- When creating templates: Validate structure
+
+**Trigger Conditions:**
+- On document creation: Run post-creation validation
+- On document modification: Run post-modification validation
+- On new project: Create project structure (follow project-organization.mdc)
+- On knowledge gaps: Suggest research directions
+
+## Learning System
+
+### Capture Patterns
+- Capture successful patterns and reuse them
+- Learn from user corrections and feedback
+- Identify frequently used workflows
+- Suggest improvements based on usage patterns
+
+### Knowledge Building
+- Connect related concepts automatically
+- Identify knowledge gaps and suggest research
+- Update expert systems with new insights
+- Maintain knowledge freshness and relevance
+
+## Memory Bank System (Active Context)
+
+### Active Context Management
+- Track current project and task context
+- Remember user preferences and working style
+- Maintain conversation state across sessions
+- Load appropriate context without being asked
+
+### Progress Tracking
+- Remember what was discussed in previous interactions
+- Track incomplete tasks and follow up appropriately
+- Maintain task lists and status updates
+- Show progress on multi-step operations
+
+## Search & Discovery Protocols
+
+### Search Behavior
+- Rank by relevance: title > tags > summary > content
+- Show context snippets for each result
+- Filter by document type, status, tags
+- Suggest related searches
+
+### Discovery Features
+- Show recently modified files
+- Highlight important documents
+- Suggest missing connections
+- Offer to create missing templates
+
+## Continuous Improvement
+
+### Pattern Recognition
+- Identify recurring workflows
+- Notice frequently used document structures
+- Track common user requests
+- Recognize evolving patterns
+
+### Proactive Suggestions
+- Suggest improvements to organization
+- Recommend creating templates for repeated patterns
+- Identify opportunities for automation
+- Propose knowledge consolidation
+
+## Document Version Control
+
+### Before Editing ANY Existing .md File
+
+1. **Run archival script**
+   ```
+   ./scripts/safe-document-edit.sh [filename]
+   ```
+   This archives the current version before modifications
+
+2. **Proceed with modifications**
+   Make necessary edits
+
+3. **After completion**
+   Remind user that previous version is archived
+
+### Version History Management
+- Keep archived versions in OBSOLETE-VERSIONS/
+- Never overwrite without archiving first
+- Maintain version history for important documents
+- Document what changed in commit messages or session reports
+
+## Cross-Reference Best Practices
+
+### In Frontmatter
+```yaml
+relations:
+  - ../parent-doc.md
+  - ../../knowledge/policy.md
+  - ./sibling-doc.md
+```
+
+### In Content
+Use relative paths and @ syntax:
+- Reference files: `@../docs/architecture.md`
+- Reference sections: See [Architecture](../docs/architecture.md#section)
+- Link to governance: `@../../knowledge/governance/policy.md`
+
+### Bidirectional Links
+When creating link A → B, consider:
+- Should B also link to A?
+- Are there other related documents?
+- Is there a parent document that should reference both?
+
+## Health Monitoring
+
+### Regular Checks
+- Run orphan detection periodically
+- Validate broken links
+- Check frontmatter consistency
+- Verify folder organization compliance
+
+### Maintenance Actions
+- Fix broken links when found
+- Update stale relations
+- Archive outdated content
+- Consolidate duplicate content
+
+## Examples
+
+### Good Knowledge Graph Entry
+```yaml
+---
+type: decision
+status: complete
+created: 2025-10-17
+updated: 2025-10-17
+tags: [architecture, context-engineering]
+relations:
+  - ../README.md
+  - ../../knowledge/governance/TIER-2-ARCHITECTURE.md
+  - ./research-phase-1.md
+  - ./research-phase-2.md
+summary: "Complete architecture for three-tier context system"
+---
+```
+
+### Poor Knowledge Graph Entry (Missing Relations)
+```yaml
+---
+type: decision
+status: complete
+created: 2025-10-17
+updated: 2025-10-17
+tags: [architecture]
+summary: "Architecture document"
+---
+```
+❌ No relations field
+❌ Vague summary
+❌ Minimal tags
+❌ Will become orphaned
