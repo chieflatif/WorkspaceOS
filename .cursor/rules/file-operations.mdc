@@ -1,0 +1,183 @@
+---
+description: File validation, frontmatter standards, and quality gates for markdown files
+globs: ["**/*.md"]
+alwaysApply: false
+---
+
+# File Operations & Validation
+
+## Frontmatter Standards
+
+Every markdown document must have frontmatter with required fields:
+- `type` - document type (required)
+- `status` - current status (required)
+- `created` - creation date YYYY-MM-DD (required)
+- `updated` - last update date YYYY-MM-DD (required)
+
+Optional but recommended:
+- `tags` - array of tags for findability
+- `relations` - array of related document paths
+- `summary` - brief description of content
+
+## Document Types
+
+Valid values for `type` field:
+- `research` - Learning and exploration
+- `decision` - Architecture and design choices
+- `guide` - How-to and instructional content
+- `template` - Reusable patterns
+- `status` - Progress updates and reports
+- `meeting-notes` - Discussion records
+
+## MANDATORY: After Every File Operation
+
+When creating or editing ANY .md file:
+
+1. **Run validation script**
+   ```
+   ./scripts/quick-validate.sh [filename]
+   ```
+
+2. **Show result in response using this exact format:**
+
+   ✅ Created: path/to/file.md
+   ⚡ Quick Validation: ✓ Pass
+
+   OR if validation fails:
+
+   ✅ Created: path/to/file.md
+   ⚡ Quick Validation: ✗ Fail (X errors)
+      - Missing: [field]
+      - Invalid: [field]
+   🔧 Fixed errors, re-validated: ✓ Pass
+
+3. **This is NON-NEGOTIABLE** - show validation result in EVERY file operation
+
+4. **If validation fails:**
+   - Fix errors immediately
+   - Re-validate
+   - Show fixed result
+
+5. **Never proceed without showing validation result**
+
+## Validation & Quality Gates (Three-Tier System)
+
+### TIER 1: ALWAYS RUN (Critical - <2 seconds)
+
+After EVERY file creation/modification:
+- Run: `./scripts/quick-validate.sh [filename]`
+- Check: Frontmatter exists with required fields
+- Show: ✓ Pass or ✗ Fail inline
+- Fix: Errors immediately before proceeding
+
+### TIER 2: SITUATIONAL (Medium - 5-10 seconds)
+
+When changes affect relationships:
+- Run: `check-broken-links.sh` (when adding relations)
+- Run: `check-dependencies.sh` (when deleting/moving files)
+- Show: Results if run
+- Fix: Critical errors
+
+### TIER 3: PERIODIC (Full - 30+ seconds)
+
+On user request or after bulk changes:
+- Run: `automated-maintenance.sh`
+- When: User says "health check" or after 5+ file changes
+- Show: Full report
+- Fix: As needed
+
+## Quality Standards
+
+### Consistent Formatting
+- Use proper markdown syntax
+- Include code blocks with language tags
+- Format tables correctly
+- Use headers hierarchically (H1 → H2 → H3)
+
+### Proper Tagging
+- Include relevant tags in frontmatter
+- Use existing tags when possible
+- Create new tags sparingly
+- Tags should be lowercase, kebab-case
+
+### Clear Titles
+- Descriptive and specific
+- Searchable keywords
+- Avoid generic titles like "Document" or "Notes"
+
+### Actionable Content
+- Clear purpose stated upfront
+- Organized logically
+- Next steps identified where appropriate
+- Links to related content
+
+## Frontmatter Examples
+
+### Good Example
+```yaml
+---
+type: decision
+status: complete
+created: 2025-10-17
+updated: 2025-10-17
+tags: [architecture, implementation, critical]
+relations:
+  - ../README.md
+  - ../../knowledge/governance/policy.md
+summary: "Architecture decision for three-tier context system with User Rules, Project Rules, and Memories"
+---
+```
+
+### Bad Example (Will Fail Validation)
+```yaml
+---
+type: doc
+created: today
+tags: stuff
+---
+```
+❌ Invalid type ("doc" not in allowed list)
+❌ Missing status
+❌ Missing updated
+❌ Invalid date format ("today" instead of YYYY-MM-DD)
+❌ Missing summary
+❌ Poor tags (too vague)
+
+## File Naming Conventions
+
+- Use kebab-case: `my-document.md`
+- Descriptive names: `three-tier-architecture.md` not `doc1.md`
+- Include dates for session reports: `2025-10-17-session.md`
+- Version indicators when needed: `v2-implementation-plan.md`
+
+## Document Modification Protocol
+
+Before editing ANY existing .md file:
+1. Run: `./scripts/safe-document-edit.sh [filename]`
+   (archives current version)
+2. Then proceed with modifications
+3. After completion, remind user that previous version is archived
+4. Run validation on modified file
+5. Update `updated:` field in frontmatter
+
+## Validation Result Format
+
+Always use this exact format when showing validation results:
+
+```
+✅ Created: path/to/file.md
+⚡ Quick Validation: ✓ Pass
+```
+
+or
+
+```
+✅ Updated: path/to/file.md
+⚡ Quick Validation: ✓ Pass
+```
+
+This format ensures:
+- Consistent user experience
+- Easy scanning for validation status
+- Clear indication of file operations
+- Professional presentation

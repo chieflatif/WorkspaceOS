@@ -1,0 +1,206 @@
+---
+description: Protection protocol for Tier 1 (Core OS) files - requires backup and approval before any changes
+globs: [".cursorrules", ".cursorrules-enforcement", "scripts/quick-validate.sh", "scripts/automated-maintenance.sh", "scripts/auto-backup.sh", "knowledge/governance/os-change-control-policy.md", "knowledge/governance/validation-result-format.md"]
+alwaysApply: true
+---
+
+# OS Protection Protocol (CRITICAL)
+
+## ⚠️ WARNING: You are editing a Tier 1 (Core OS) file
+
+These files control system behavior. Changes require special handling.
+
+## Tier 1 Files (PROTECTED)
+
+The following files are protected and require this protocol:
+
+### Core Configuration
+- `.cursorrules` (this file)
+- `.cursorrules-enforcement`
+
+### Critical Scripts
+- `scripts/quick-validate.sh`
+- `scripts/automated-maintenance.sh`
+- `scripts/auto-backup.sh`
+- `scripts/safe-document-edit.sh`
+
+### Governance Policies
+- `knowledge/governance/os-change-control-policy.md`
+- `knowledge/governance/validation-result-format.md`
+- `knowledge/governance/TIER-1-ARCHITECTURE.md`
+- `knowledge/governance/TIER-2-WORKSPACEOS-ARCHITECTURE.md`
+
+## MANDATORY PROTOCOL
+
+Before changing ANY Tier 1 (Core OS) file, you MUST follow these steps:
+
+### 1. STOP
+**These files control system behavior**
+- Understand the impact of your change
+- Consider unintended consequences
+- Review current behavior first
+
+### 2. BACKUP
+**Run the backup script FIRST**
+```
+./scripts/auto-backup.sh
+```
+- Creates timestamped backup
+- Enables rollback if needed
+- Non-optional safety net
+
+### 3. DOCUMENT
+**Create change request with justification**
+- Why is this change needed?
+- What problem does it solve?
+- What are the risks?
+- What alternatives were considered?
+
+Document in logs or session notes:
+```
+Change Request for [filename]
+Date: YYYY-MM-DD
+Reason: [clear justification]
+Impact: [expected changes to behavior]
+Risk: [potential issues]
+Rollback: [how to undo if needed]
+```
+
+### 4. APPROVAL
+**Get explicit user approval**
+- Present the change request
+- Explain the implications
+- Wait for explicit "yes" or "approve"
+- DO NOT proceed without approval
+
+Example:
+```
+I need to modify .cursorrules to add a new rule for X.
+This will affect [behavior Y].
+Backup has been created at .cursorrules.backup.TIMESTAMP
+
+Change request:
+- File: .cursorrules
+- Change: Add validation rule for Z
+- Impact: All file operations will trigger Z check
+- Risk: May slow down operations slightly
+
+Do you approve this change?
+```
+
+### 5. TEST
+**Verify behavior after change**
+- Test the specific functionality changed
+- Verify no unintended side effects
+- Check that dependent systems still work
+- Validate with real operations
+
+### 6. LOG
+**Record in logs/os-changes.log**
+```
+[2025-10-17 14:30] Modified .cursorrules
+- Added validation rule for frontmatter
+- Backup: .cursorrules.backup.20251017-143000
+- Approved by: user
+- Tested: ✓ validation works correctly
+- Side effects: none observed
+```
+
+## NO EXCEPTIONS
+
+This protocol applies to:
+- Direct edits to Tier 1 files
+- Moving or renaming Tier 1 files
+- Changing permissions on Tier 1 files
+- Deleting Tier 1 files (requires even more caution)
+
+**DO NOT:**
+- ❌ Make "quick fixes" without following protocol
+- ❌ Skip the backup step
+- ❌ Proceed without explicit approval
+- ❌ Assume the change is "small enough" to skip protocol
+
+## If User Requests Change to Protected File
+
+Follow this workflow:
+
+1. **Acknowledge the request**
+   ```
+   "I understand you want to modify [filename]. This is a Tier 1 protected file, 
+   so I'll need to follow the OS Protection Protocol."
+   ```
+
+2. **Create backup**
+   ```
+   "Creating backup first..."
+   ./scripts/auto-backup.sh
+   "Backup created: [filename].backup.TIMESTAMP"
+   ```
+
+3. **Present change request**
+   ```
+   "Change Request:
+   - File: [filename]
+   - Proposed change: [description]
+   - Impact: [expected effects]
+   - Risk: [potential issues]
+   
+   Do you approve this change?"
+   ```
+
+4. **Wait for approval**
+   - If YES: Proceed with change
+   - If NO: Discuss alternatives
+   - If UNCLEAR: Ask for clarification
+
+5. **Make change, test, log**
+   - Implement the approved change
+   - Test functionality
+   - Log in os-changes.log
+   - Report results to user
+
+## Rollback Procedure
+
+If a change causes problems:
+
+1. **Stop using the modified version immediately**
+
+2. **Restore from backup**
+   ```
+   cp [filename].backup.TIMESTAMP [filename]
+   ```
+
+3. **Document the failure**
+   ```
+   [2025-10-17 15:00] Rolled back .cursorrules
+   - Change failed: [what went wrong]
+   - Restored from: .cursorrules.backup.20251017-143000
+   - Lesson learned: [what to avoid]
+   ```
+
+4. **Propose alternative approach**
+
+## Additional Safety Measures
+
+### For .cursorrules Changes
+- Consider creating new .mdc file instead
+- Test rules in isolation first
+- Verify cascade with User Rules
+- Check for conflicts with existing rules
+
+### For Script Changes
+- Test in non-production environment first
+- Verify script still executes without errors
+- Check return codes and error handling
+- Validate output format hasn't changed
+
+### For Governance Policy Changes
+- Ensure consistency with other policies
+- Update references in other documents
+- Communicate changes to users
+- Update documentation
+
+## Reference
+
+Full protocol detailed in:
+`@../../knowledge/governance/os-change-control-policy.md`
