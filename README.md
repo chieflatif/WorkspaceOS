@@ -1,96 +1,151 @@
 # WorkspaceOS v2.3.0
 
-**An Operating System for AI Workspaces**
+**An Experimental Operating System for AI Workspaces**
 
 ---
 
-## What WorkspaceOS Does
+## The Vision
 
-WorkspaceOS creates structure between you and AI—behavioral rules that enforce consistency, automation that validates quality, and organization that makes context retrievable.
+A single conversational interface to every workflow, application, and data source you need.
 
-**The result:** AI that follows your rules, organizes your work, and remembers where everything is.
-
----
-
-## Why This Matters
-
-**Without an operating system layer:**
-- AI forgets between sessions
-- Files scattered everywhere
-- No behavioral consistency  
-- Manual organization required
-
-**With WorkspaceOS:**
-- Context persists (knowledge graph structure)
-- Automated filing (decision tree routing)
-- 90% rule adherence (vs 50% without structure)
-- Scripts validate everything
+Talk naturally. AI orchestrates everything. You focus on creativity.
 
 ---
 
-## Key Features
+## What This Is
 
-✅ **Behavioral Cascade** - Four-tier architecture ensures AI follows your rules  
-✅ **Workflow Orchestration** - Multi-step automations from workflow blueprints  
-✅ **Knowledge Graph** - Connected documents enable instant context retrieval  
-✅ **Evidence-First** - Tools checked before guessing, outputs validated  
-✅ **35 Automation Scripts** - Validation, monitoring, session workflows  
-✅ **Voice-First** - Natural language triggers precise actions  
-✅ **Tool Integration** - MCP servers connect to Google Suite, n8n, and more
+WorkspaceOS is an experimental platform exploring how AI can handle all administration—from research to appointments to workflow automation—so you focus on what matters: creating and building.
+
+**Current status:** Working system with behavioral rules, automation, and tool integration.  
+**Vision:** Single voice interface that orchestrates your entire workspace within a year.
 
 ---
 
-## The Four-Tier Architecture
+## What Already Works
+
+### Behavioral Consistency
+Four-tier architecture makes AI follow your rules:
+- 90% adherence to defined behaviors
+- Conversational triggers activate automatically
+- External validation scripts verify quality
+- Session audit trails track everything
+
+### Perfect Organization
+Knowledge graph connects all your work:
+- Automated filing via decision trees
+- Documents cross-referenced and tagged
+- Health checks monitor system integrity
+- Context retrievable on demand
+
+### Workflow Automation
+35 automation scripts handle:
+- Document validation
+- Session management
+- Health monitoring
+- Git version control
+- Knowledge graph maintenance
+
+### Tool Integration (via MCP)
+Already connected:
+- Google Suite (Gmail, Calendar, Sheets, Docs, Drive)
+- GitHub integration
+- n8n workflow automation
+- Web search and research tools
+
+**This is working today.**
+
+---
+
+## The Bigger Vision
+
+### Within a Year, This Could:
+
+**Handle All Administration:**
+- Research any topic on command
+- Schedule appointments and meetings
+- Draft emails and documents in your voice
+- Create and execute workflow automations
+- Analyze data and generate reports
+- Make phone calls on your behalf
+- Manage your entire calendar
+- Coordinate across all your tools
+
+**The interface:** Your voice  
+**The result:** You focus on creativity, system handles everything else
+
+### How MCP Makes This Possible
+
+Model Context Protocol connects AI to applications:
+- Standardized interface to any tool
+- Real-time data access
+- Actions across platforms
+- Context maintained everywhere
+
+**Current MCP ecosystem:**
+- 100+ servers available
+- Growing daily
+- Major platforms adopting
+- Unlimited potential
+
+**WorkspaceOS becomes the orchestration layer.**
+
+---
+
+## The Architecture
+
+### Four-Tier Behavioral Cascade
 
 ```
       ▲
      / \
-    / ▲ \   TIER 1: User Rules
-   / / \ \    → 7 global rules
-  / / ▲ \ \   
- / / / \ \ \  TIER 2: Conversational Triggers
-/ / / ▲ \ \ \  → 12 triggers (10-13 words)
-- - - - - - -   
-  / / / \ \ \   
- / / /   \ \ \ TIER 3: System Specifications
-/ / /     \ \ \  → 12 behavioral rules
-- - - - - - - -  
-  / /       \ \   
- / /         \ \ TIER 4: Procedures
-/ /           \ \  → Step-by-step execution
-- - - - - - - - - 
+    / ▲ \   TIER 1: User Rules (7 global rules)
+   / / \ \   
+  / / ▲ \ \  TIER 2: Conversational Triggers
+ / / / \ \ \  → 12 triggers activate on intent
+/ / / ▲ \ \ \ 
+- - - - - - -  TIER 3: System Specifications
+  / / / \ \ \  → 12 behavioral rules
+ / / /   \ \ \ 
+/ / /     \ \ \ TIER 4: Procedural Library
+- - - - - - - -  → Execution steps
+  / /       \ \ 
 ```
 
-**How it works:** Small conversational triggers activate specific procedures automatically.
+**Simple version:** 
+- You speak naturally
+- Triggers recognize intent
+- Rules activate procedures
+- AI executes, scripts validate
+- System organizes everything
 
-Example: "I just had a call" → System loads intake workflow → Processes transcript → Files in client folder → Updates knowledge graph
+### Core Principles
+
+**Evidence-First** - Search workspace before answering  
+**Tool-First** - Check tools before guessing  
+**Simplicity-First** - Effective + Beautiful + Simple  
+**Voice-First** - Natural language interface  
+**Document-Centric** - Everything organized and retrievable
 
 ---
 
-## What You Get
+## What's New in v2.3.0
 
-### Consistent AI Behavior
-- 90% rule adherence (measured over 3 months)
-- Same procedures execute every time
-- External validation scripts verify compliance
+### Memory Cascade Activation
+12 conversational triggers activate automatically:
+- "I just had a call" → Intake workflow
+- "Prepare for meeting" → Context assembly
+- "Create proposal" → Full context + templates
 
-### Perfect Organization
-- Automated filing via decision tree
-- Documents cross-referenced and tagged
-- 14 health checks monitor system
-- Knowledge graph maintained automatically
+### Session Workflow System
+Complete audit trail for every conversation:
+- Document compliance validation
+- Behavior audit
+- Conversation archive
+- OS changes log
+- Git backup
 
-### Context That Persists
-- Work organized in knowledge graph structure
-- Past conversations and decisions retrievable
-- Session audit trails track everything
-- Git-backed version control
-
-### Multi-Step Automation  
-- Workflow blueprints orchestrate complex tasks
-- Context assembled from multiple sources automatically
-- Validation at each step
-- Organized output
+### Enhanced Intelligence
+14 automated health checks monitor workspace integrity.
 
 ---
 
@@ -102,43 +157,7 @@ cd WorkspaceOS-v2.3.0
 ./install.sh
 ```
 
-Installer guides you through complete setup (~10 minutes).
-
----
-
-## What's New in v2.3.0
-
-### Memory Cascade Complete
-12 conversational triggers now active. Semantic matching activates 3-5 per query, triggering behavioral cascade automatically.
-
-### Session Workflow System
-Complete audit trail: document validation, behavior audit, conversation archive, OS changes log, git backup.
-
-Run: `./scripts/session-close.sh`
-
-### Enhanced Intelligence
-14 automated health checks: misfiling detection, document validation, knowledge graph integrity monitoring.
-
-### Script Consolidation
-35 essential scripts (from 67), all tested and documented.
-
----
-
-## What's Coming
-
-**The bigger vision:** Applications will abstract into the background. One interface—your voice—with access to every tool.
-
-WorkspaceOS already integrates with MCP servers (Google Suite, GitHub, n8n). As more tools adopt Model Context Protocol, your workspace becomes the orchestration layer for everything.
-
----
-
-## Core Principles
-
-**Evidence-First** - Search workspace before answering, tools verify facts  
-**Tool-First** - Check tools systematically, validate results  
-**Simplicity-First** - Optimal = Effective + Beautiful + Simple  
-**Voice-First** - Natural language is primary interface  
-**Document-Centric** - Everything organized, validated, retrievable
+Time: ~10 minutes
 
 ---
 
@@ -150,11 +169,35 @@ WorkspaceOS already integrates with MCP servers (Google Suite, GitHub, n8n). As 
 
 ---
 
+## Current Limitations
+
+This is experimental software:
+- Behavioral consistency is 90% (not 100%)
+- MCP integrations still evolving
+- Voice interface not yet universal
+- Some manual organization still required
+- Documentation still growing
+
+**This is a working experiment, not a polished product.**
+
+---
+
+## The Future We're Building
+
+**Today:** WorkspaceOS organizes your AI workspace  
+**Tomorrow:** WorkspaceOS orchestrates your entire workday  
+**Vision:** Applications disappear, voice becomes your universal interface
+
+**We're building this in public.**  
+**You're seeing it early.**
+
+---
+
 ## Documentation
 
-- `START-HERE.md` - 5-minute quick start
-- `docs/system-guide.md` - Complete reference
-- `docs/QUICK-REFERENCE-CARD.md` - One-page printable
+- `START-HERE.md` - Quick start guide
+- `docs/system-guide.md` - Complete reference  
+- `docs/QUICK-REFERENCE-CARD.md` - Printable commands
 
 ---
 
@@ -174,5 +217,9 @@ MIT License
 ---
 
 **Version:** 2.3.0  
-**Repository:** https://github.com/chieflatif/WorkspaceOS  
-**Status:** Production-Ready
+**Status:** Experimental  
+**Repository:** https://github.com/chieflatif/WorkspaceOS
+
+---
+
+**A window into the future of AI workspaces.**
