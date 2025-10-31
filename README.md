@@ -47,7 +47,7 @@ WorkspaceOS uses a revolutionary pyramid architecture inspired by genetic regula
                           ↓ FORCES
       ╔═══════════════════════════════════════╗
       ║  TIER 3: .MDC FILES (Switchboard)     ║  ← Project-Specific Rules
-      ║  4 behavioral specs with SOP§         ║
+      ║  12 behavioral specs with SOP§        ║
       ║  pointers: "Execute SOP§3.1"          ║
       ╚═══════════════════════════════════════╝
                           ↓ POINTS TO
