@@ -1,11 +1,10 @@
 ---
-type: analysis
+type: governance-policy
 status: active
 created: 2025-10-16
-updated: 2025-10-16
+updated: 2025-10-20 19:34
 tags: [critical-issue, document-management, system-failure, investigation, asset-dump]
 relations: [document-version-control-system.md, SYSTEM-OVERVIEW-FOR-AGENT-TRANSFER.md, repository-structure-plan.md, os-change-control-policy.md]
-summary: Critical investigation into why document management system is completely failing. 22 session output files are dumped into /assets/ folder with NO organization, NO project association, NO proper categorization despite comprehensive system being designed and documented.
 ---
 
 # CRITICAL FAILURE ANALYSIS: Document Management System

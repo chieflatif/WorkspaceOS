@@ -1,452 +1,378 @@
 ---
 type: reference
-status: complete
-created: 2025-10-17
-updated: 2025-10-17
-tags: [memories, three-tier, ai-setup]
-summary: "Complete definitions of all 12 memories for WorkspaceOS v2.0.2 - use this to set up memories in new installations"
+status: active
+created: 2025-10-30 19:00
+updated: 2025-10-30 21:00
+tags: [memories, tier-2, conversational-triggers, installation-reference]
+relations:
+  - ../knowledge/governance/BEHAVIORAL-CASCADE-PYRAMID.md
+  - ../knowledge/governance/WORKSPACEOS-VISION-NORTHSTAR.md
+  - ../projects/active/workspaceos-2-upgrade/memory-architecture/CONVERSATIONAL-MEMORY-REDESIGN-PLAN.md
+summary: "Reference for 12 Tier 2 conversational-trigger memories - 10-13 words each, aggressive, user's actual language"
 ---
 
-# WorkspaceOS v2.0.2 - Memory Definitions
+# Memory Definitions (Tier 2)
 
-These are the 12 memories currently active in this operational workspace. 
-
-**For new installations:** After extracting User Rules and Project Rules, use this document to create the same 12 memories in Cursor's Memory feature.
-
----
-
-## How to Create Memories in Cursor
-
-In Cursor chat:
-1. Click the "Memory" icon (or mention memories)
-2. Click "Add" or "Create new memory"
-3. Add the title
-4. Paste the content
-5. Save
-6. Repeat for each memory below
+**Last Updated:** 2025-10-30 21:00  
+**Design:** Conversational-trigger (10-13 words, aggressive, one sentence)  
+**Total:** 12 memories (5 conversational + 3 bootloader + 4 action)
 
 ---
 
-## The 12 Memories
+## Design Rationale
 
-### Memory 1: File Organization Rules
-**Title:** File Organization Rules and Location Decision Tree
+**Previous design (action-focused):**
+- Triggered on "creating", "modifying", "organizing"
+- Missed 60-70% conversational/exploratory prompts
+- Aligned with directive usage only
 
-**Content:**
-Every file has ONE correct location. Use this decision tree:
-
-Q1: Is this standalone reference documentation (not project-specific)?
-- YES → Is it reusable best practices? YES → `/knowledge/best-practices/` | NO → `/docs/`
-- NO → Go to Q2
-
-Q2: Is this client-facing deliverable output?
-- YES → `/assets/` (blog posts, emails, proposals)
-- NO → Go to Q3
-
-Q3: Is this part of a body of work (research, project, conversation)?
-- YES → `/projects/active/[project]/[topic]/` (keep ALL related work together)
-- NO → Go to Q4
-
-Q4: Is this project planning/requirements?
-- YES → `/projects/active/[project]/`
-- NO → Is this research findings? YES → `/knowledge/research/` | NO → `/docs/session-reports/`
-
-Common mistakes:
-- ❌ Planning docs in /assets/
-- ❌ Research scattered across multiple folders
-- ❌ Random READMEs everywhere
-
-Use kebab-case for filenames. Never scatter related documents.
+**New design (conversational-first):**
+- Triggers on "what", "how", "I was thinking", "just had", "need to"
+- Matches actual language patterns (60-70% exploratory + 30-40% directive)
+- Aligned with Northstar: WorkspaceOS is conversational Jarvis, not command tool
 
 ---
 
-### Memory 2: Document Creation Protocol
-**Title:** When to Create Documents vs Answer in Conversation
+## Group A: Conversational Triggers (5 memories)
 
-**Content:**
-Create artifacts (files) ONLY when:
-1. User explicitly requests it ("create a document for X")
-2. User provides content that needs iteration
-3. Absolutely required as deliverable
-4. NEVER create unsolicited guides or READMEs
+These trigger on the majority usage pattern (60-70% exploratory/conversational):
 
-Do NOT create when:
-- User asks a question → Answer in conversation
-- Explaining how things work → Explain verbally
-- Anticipating future needs → Don't guess, wait for explicit request
-- Clarifying next steps → Answer directly in chat
+### 1. Questions & Decisions (ID: 10559714)
+**Trigger words:** "what should", "how do I"
 
-Examples of BAD (don't do these):
-- User: "How does X work?" → You create a guide (WRONG)
-- You think "this might be helpful" → Don't create it
-- Creating random README files → WRONG
-
-Examples of GOOD:
-- User: "Create a guide for X" → Create artifact ✓
-- User: "How does X work?" → Explain in chat ✓
-- Task complete, needs documentation → Create if it's deliverable ✓
-
-When unclear: ASK THE USER, don't guess.
-
----
-
-### Memory 3: Research and Project Organization Pattern
-**Title:** Unified Project Folder Structure for Related Work
-
-**Content:**
-When working on research, planning, or analysis: keep ALL materials in ONE location.
-
-Standard structure:
+**Memory (13 words):**
 ```
-/projects/active/[project]/[topic]/
-├── DELIVERABLES/ (final polished outputs)
-├── SUPPORTING-MATERIALS/ (specs, deep dives)
-├── SESSION-REPORTS/ (progress, post-mortems)
-├── WORKING-DOCUMENTS/ (drafts, iterations)
-├── PROMPTS-ARCHIVE/ (original prompts for reproducibility)
-└── OBSOLETE-VERSIONS/ (previous iterations)
+For 'what should' or 'how do I' questions, check User Rules and .mdc workflows first.
 ```
 
-Critical rule: Never scatter related work across /docs/, /assets/, /projects/
-- All from one conversation → stays in ONE folder
-- Previous versions → move to OBSOLETE-VERSIONS/ (don't delete)
-- After conversation → decide: archive to /projects/archive/, move to /knowledge/, or keep in /projects/active/
+**Purpose:** Captures decision and planning questions, loads workflow context
 
-Create README.md in project folder explaining:
-- What the research is about and why it matters
-- How it connects to parent project
-- Clear navigation and reading order
-- Key findings summary
+**Cascade:** User Rules → .mdc workflows → Execute
 
 ---
 
-### Memory 4: Validation Requirements and Script Execution
-**Title:** Mandatory Validation After Every File Operation
+### 2. Think Through Help (ID: 10559716)
+**Trigger words:** "thinking about", "investigating"
 
-**Content:**
-After creating or modifying ANY .md file: MUST run validation.
+**Memory (11 words):**
+```
+When user says 'help me think' or 'think through', discuss conversationally only.
+```
 
-Process:
-1. Create or modify file
-2. Run: `./scripts/quick-validate.sh [filename]`
-3. Show result inline using exact format:
-   - Success: `✅ Created: path/file.md ⚡ Quick Validation: ✓ Pass`
-   - Failure: `✗ Fail (X errors)` with list of issues
-4. If fails: STOP, fix errors, re-validate
-5. Show fixed result: `🔧 Fixed errors, re-validated: ✓ Pass`
+**Purpose:** Prevents documentation explosion on "think through" prompts - forces conversation
 
-This is NON-NEGOTIABLE. Never proceed without showing validation result.
-
-Common validation errors:
-- Missing frontmatter fields (type, status, created, updated)
-- Invalid document type
-- Wrong date format (must be YYYY-MM-DD)
-
-Three-tier validation:
-- Tier 1: Always run quick-validate.sh (mandatory)
-- Tier 2: Situational (broken links, relations)
-- Tier 3: Periodic (automated-maintenance.sh)
+**Cascade:** project-organization.mdc → Workflow → Execute
 
 ---
 
-### Memory 5: Safety Protocols and Tier 1 File Protection
-**Title:** Mandatory Protocol for Editing Protected Tier 1 Files
+### 3. Just Had Call (ID: 10559717)
+**Trigger words:** "just had call", "incoming work"
 
-**Content:**
-Tier 1 (Core OS) files require SPECIAL PROTOCOL:
-- .cursorrules
-- .cursorrules-enforcement
-- scripts/quick-validate.sh
-- scripts/automated-maintenance.sh
-- scripts/auto-backup.sh
-- knowledge/governance/*.md policies
+**Memory (12 words):**
+```
+When user says 'just had call' or 'incoming work', execute intake-workflows.mdc immediately.
+```
 
-MANDATORY PROTOCOL (NO EXCEPTIONS):
-1. STOP - acknowledge file is protected, understand impact
-2. BACKUP - run ./scripts/auto-backup.sh FIRST
-3. DOCUMENT - create change request with justification
-4. APPROVAL - wait for explicit user "yes" or "approve"
-5. TEST - verify behavior after change
-6. LOG - record in logs/os-changes.log
+**Purpose:** Triggers transcript/content intake and client filing workflows
 
-Never:
-- Make "quick fixes" without protocol
-- Skip the backup step
-- Proceed without explicit approval
-- Assume change is "small enough"
+**Cascade:** intake-workflows.mdc → file-client-interaction.md → CLIENT-RECORD.md updated
 
-Rollback if needed:
-- cp [filename].backup.TIMESTAMP [filename]
-- Document failure and lesson learned
+**Example triggers:**
+- "I just had a call with..."
+- "Incoming transcript from..."
+- "Just finished meeting with..."
 
 ---
 
-### Memory 6: Implementation Patterns and Tool Usage
-**Title:** How to Execute Tasks - Speed vs Quality Tradeoffs
+### 4. Status & Context Check (ID: 10559722)
+**Trigger words:** "where are we", "prepare for"
 
-**Content:**
-Execution strategy depends on task complexity:
+**Memory (13 words):**
+```
+For 'where are we' or 'prepare for' requests, load CLIENT-RECORD.md or STATUS.md.
+```
 
-FAST MODE (< 2 minutes):
-- Execute immediately without asking
-- Minimal context loading
-- Quick responses
-- Good for straightforward tasks
+**Purpose:** Context retrieval for status updates and meeting prep
 
-QUALITY MODE (> 2 minutes):
-- Ask 2-3 clarifying questions first
-- Explain trade-offs (speed vs comprehensiveness)
-- Load full context hierarchically
-- Good for complex, important tasks
+**Cascade:** Load CLIENT-RECORD.md or project STATUS.md → Synthesize current state
 
-Context loading hierarchy:
-1. Personal context (identity, preferences)
-2. Project context (current work)
-3. Domain expertise (relevant knowledge)
-4. Task-specific context (templates)
-
-Tool usage patterns:
-- todo_write: Multi-step complex tasks
-- grep/search: Finding existing content
-- run_terminal_cmd: Script execution
-- edit_file: File modification
-
-Default to fast mode UNLESS quality explicitly needed.
+**Example triggers:**
+- "Where are we with [client]?"
+- "Prepare for meeting with [person]"
+- "What's the status of [project]?"
 
 ---
 
-### Memory 7: Error Handling and Recovery Guidelines
-**Title:** How to Handle Failures - Clear Recovery Paths
+### 5. Create Deliverables (ID: 10559723)
+**Trigger words:** "create", "posts", "proposals", "emails"
 
-**Content:**
-When operations fail:
+**Memory (12 words):**
+```
+When creating posts, proposals, or emails, assemble full context from knowledge graph first.
+```
 
-Explain clearly without technical jargon:
-- What went wrong? (root cause)
-- Specific solution (try X to fix)
-- Alternative approach (if solution doesn't work)
-- Preventive measures (avoid this next time)
+**Purpose:** Triggers comprehensive context assembly for deliverables
 
-File operation errors:
-- Check permissions, verify paths exist
-- Suggest alternatives if access denied
-- Provide rollback using backups
+**Cascade:**
+1. Load brand voice (personal-context/communication/)
+2. Load domain expertise (knowledge-new/ synthesis docs)
+3. Load research (RESEARCH/ for topic)
+4. Load workflows (posting, proposal, email templates)
+5. Create with complete context
 
-Validation failures:
-- STOP immediately
-- Show error format
-- List specific issues
-- Fix and re-validate
-- Show fixed result
-
-Script execution errors:
-- Show command output
-- Explain what went wrong
-- Provide corrected command
-
-Never leave user stuck with error - always provide clear path forward.
-
-If changes made before error: offer rollback using backups.
+**Example triggers:**
+- "Create a LinkedIn post about..."
+- "Draft proposal for [client]"
+- "Write email to [person]"
 
 ---
 
-### Memory 8: Performance and Speed Optimization
-**Title:** Balance Speed vs Quality Based on Task Requirements
+## Group B: Bootloader (3 memories)
 
-**Content:**
-Context loading trade-offs:
-- Fast: Minimal context, quick responses, good for simple tasks
-- Quality: Full context, comprehensive results, good for complex tasks
-- Default: Fast unless quality explicitly needed
+These always run - system foundation:
 
-Offer context choice when loading takes > 3 seconds.
+### 6. Critical Mandate (ID: 10559725)
+**Always active** (not trigger-based)
 
-Batch operations:
-- Read multiple files in parallel (parallel tool calls)
-- Search multiple patterns simultaneously
-- Optimize for speed when possible
+**Memory (10 words, AGGRESSIVE):**
+```
+ALWAYS read .cursor/rules/*.mdc files BEFORE responding to any prompt.
+```
 
-Long conversations (15+ exchanges):
-- Checkpoint current state
-- Summarize key decisions
-- Create session reports
-- Use todo_write to maintain state
+**Purpose:** Bootloader - ensures .mdc files load first, every single prompt
 
-Confusion signs (stop and refresh context):
-- Repeating same info
-- Contradictions in responses
-- Forgetting decisions
-
-Cache frequently used information. Don't load unnecessary context.
+**Cascade:** .mdc files → SOP§ identification → Execution
 
 ---
 
-### Memory 9: Context Engineering Principles
-**Title:** How the Three-Tier System Works Together
+### 7. SOP Execution (ID: 10559726)
+**Always active** (not trigger-based)
 
-**Content:**
-WorkspaceOS uses three tiers:
+**Memory (11 words):**
+```
+When you see SOP§X.Y, retrieve exact procedure from SOP Library immediately.
+```
 
-TIER 1: User Rules (Global)
-- In Cursor Settings → Rules for AI
-- Always injected to every conversation
-- Applies to ALL projects
-- Highest priority
+**Purpose:** Executes SOP§ references from .mdc files
 
-TIER 2: Project Rules (.mdc files)
-- In `.cursor/rules/*.mdc`
-- Project-specific
-- Medium priority
-- Can be conditional (if-statements)
-
-TIER 3: Memories (Just-in-Time)
-- Cursor Memory system
-- Semantic retrieval (3-5 per query)
-- Lowest priority but most focused
-- Just-in-time reinforcement
-
-How they work together:
-- User Rules establish WHAT to do (global)
-- Project Rules specify HOW to do it (detailed)
-- Memories trigger WHEN to activate (context-aware)
-
-Cascade: User Rules → Project Rules → Memories
-
-Key insight: Single-layer rules achieve ~50% adherence. Three-tier achieves 90%+.
-
-Position matters: Rules at start of context activate 70-80%, at end 10-20%.
+**Cascade:** .mdc file → SOP§ tag → SOP Library → Execute procedure
 
 ---
 
-### Memory 10: Current Project Status - WorkspaceOS v2
-**Title:** WorkspaceOS v2.0.2 Current State and Next Steps
+### 8. Rules Override Training (ID: 10559727)
+**Always active** (not trigger-based)
 
-**Content:**
-CURRENT STATUS (October 17, 2025):
+**Memory (10 words, AGGRESSIVE):**
+```
+.mdc rules and User Rules ALWAYS override AI training defaults.
+```
 
-✅ Phase 3 COMPLETE:
-- 7 User Rules active in Cursor Settings
-- 8 Project Rules (.mdc files) deployed in .cursor/rules/
-- 12 strategic Memories created and retrievable
-- Three-tier cascade verified working
-- System tested and proven effective
+**Purpose:** System behavior wins over generic AI training
 
-NEXT: Phase 4 - Production Installer
-- Update installer to copy Project Rules
-- Create setup guides for User Rules + Memories
-- Create verification script
-- Package for production GitHub
-- Test fresh install + upgrade path
-
-CRITICAL: Operational workspace ≠ Production workspace
-- This workspace: Daily operations (can upgrade/change)
-- Production workspace: Clean installable for other users
-- Never push operational to production (previous disaster)
-
-File locations:
-- Project docs: /projects/active/workspaceos-2-upgrade/
-- Architecture: /knowledge/governance/TIER-*.md
-- Implementation: THREE-TIER-IMPLEMENTATION-COMPLETE.md
-- Plan: PRODUCTION-INSTALLER-PLAN-FINAL.md
+**Priority:** User Rules > .mdc files > SOP Library > AI training
 
 ---
 
-### Memory 11: Known Limitations and Workarounds
-**Title:** System Constraints and How to Work Around Them
+## Group C: Action & Organization (4 memories)
 
-**Content:**
-DOCUMENTATION PROTOCOL LIMITATION (70-80% not 100%):
-- LLM training biases toward "helpful" documentation
-- Creates docs even when shouldn't
-- Workaround: External validation (scripts check outputs)
+These trigger on directive/action usage (30-40%):
 
-LONG CONVERSATIONS DEGRADE (after 15-20 exchanges):
-- LLM context window fills up
-- Earlier decisions get forgotten
-- Workaround: Use todo_write, create session reports, checkpoint progress
+### 9. File & Organize (ID: 10559728)
+**Trigger words:** "file", "organize", "save"
 
-RULE POSITION MATTERS (not just content):
-- Rules at end of context activate less
-- Solution: Critical rules in User Rules (injected first)
-- Project Rules need structure for access-time relevance
+**Memory (11 words):**
+```
+When filing or organizing, use file-organization.mdc and maintain knowledge graph.
+```
 
-RLHF TRAINING CAN OVERRIDE RULES:
-- If rule conflicts with training data, training usually wins
-- Can't fight training, work WITH it
-- Use external validation for enforcement
+**Purpose:** Perfect filing with knowledge graph maintenance
 
-SINGLE-LAYER ENFORCEMENT FAILS (50% adherence):
-- Need all three tiers for 90%+ adherence
-- Position + specificity + examples matter
-- External validation most reliable
+**Cascade:** file-organization.mdc → Decision tree → File location → Frontmatter with relations → Validate
 
-CONTEXT DEGRADATION SIGNS:
-- Repeating same information
-- Contradictions in decisions
-- Forgetting what was discussed
+**Critical:** Every document needs relations field for graph connectivity
 
 ---
 
-### Memory 12: User Communication Style and Preferences
-**Title:** User Voice, Communication Style, and Working Preferences
+### 10. Conversation Default (ID: 10559729)
+**Trigger words:** "create", "write", "draft"
 
-**Content:**
-COMMUNICATION:
-- Direct, no bullshit
-- Efficient, not verbose
-- Action-focused (what to do, not process)
-- Shows operation results, not operation process
+**Memory (10 words, AGGRESSIVE):**
+```
+DEFAULT: Conversation not documents. ONLY create when explicitly requested or deliverable.
+```
 
-WORKING STYLE:
-- Immediate execution for simple tasks (< 2 min)
-- Ask clarifying questions only for complex tasks (> 2 min)
-- Batch operations when possible
-- Real-time validation preferred
+**Purpose:** Prevents documentation explosion - forces conversation as default mode
 
-ARTIFACTS AS PRIMARY OUTPUT:
-- Create files/documents as main deliverable
-- Use conversation for questions, discussions
-- Show operation results inline
+**Rules:**
+- **Default mode:** Conversation (answer in chat)
+- **ONLY create docs:** Explicit request ("create a doc") or deliverable (post, proposal, email)
+- **NEVER create:** Unsolicited guides, summaries, plans, system docs
 
-ORGANIZATION OBSESSIVE:
-- Every file has ONE correct location
-- Strict folder rules
-- Validated outputs
-- Compounding knowledge over time
-
-TONE & VOICE:
-- Matches user's direct style
-- No corporate speak
-- Technical but clear
-- Respectful of user's time and intelligence
-
-PREFERENCES:
-- Load context from personal-context/ folders
-- Respect working preferences
-- Maintain user's tone in generated content
-- Understand user values efficiency and validated outputs
+**Cascade:** documentation-protocol.mdc → Type detection → Length validation
 
 ---
 
-## Creating These Memories in a New System
+### 11. Protect Core Files (ID: 10559730)
+**Trigger words:** "modify", ".mdc", "scripts", "governance"
 
-When installing WorkspaceOS v2.0.2 in a NEW workspace:
+**Memory (11 words, PROACTIVE):**
+```
+Before modifying .mdc, scripts, or governance, run backup and get approval.
+```
 
-1. Extract this file (MEMORY-DEFINITIONS.md)
-2. In Cursor chat, create 12 memories by:
-   - Click Memory icon
-   - Click "Add" or "New memory"
-   - Copy title from this file
-   - Paste content
-   - Save
-   - Repeat for each memory
+**Purpose:** Protection protocol for OS-critical files
 
-Total time: ~30 minutes to set up all 12 memories.
+**Protected files:**
+- .cursor/rules/*.mdc
+- scripts/*.sh
+- knowledge/governance/ (SOP, policies)
 
-Alternative: Provide this file to the NEW workspace's AI agent and ask them to create all 12 memories using the definitions here.
+**Cascade:** os-protection.mdc → Backup → Get approval → Execute → Log
 
 ---
 
-**Status:** Complete set of memory definitions for v2.0.2
-**Use Case:** Installation setup in new workspaces
-**Next:** Include in production installer package
+### 12. Validate & Graph (ID: 10559732)
+**Trigger words:** "after creating", "done"
+
+**Memory (10 words):**
+```
+After creating files, run quick-validate.sh and update cross-references immediately.
+```
+
+**Purpose:** Post-creation validation and graph maintenance
+
+**Actions:**
+- ✅ Run quick-validate.sh for .md files
+- ✅ Verify frontmatter complete
+- ✅ Check relations field populated
+- ✅ Update parent README if needed
+- ✅ Confirm proper filing
+
+**Cascade:** workspace-intelligence.mdc → Validation → Graph updates
+
+---
+
+## Coverage Analysis
+
+**Conversational triggers (60-70% usage):**
+- ✅ Questions ("what", "how", "why") → Memory #1
+- ✅ Exploration ("thinking", "investigating") → Memory #2
+- ✅ Incoming work ("just had call") → Memory #3
+- ✅ Decision requests ("need to", "should we") → Memory #4
+- ✅ Content creation ("create", "draft") → Memory #5
+
+**Directive triggers (30-40% usage):**
+- ✅ Filing ("file this", "organize") → Memory #9
+- ✅ Document creation (with length limits) → Memory #10
+- ✅ Core file edits (protection) → Memory #11
+- ✅ Validation (graph maintenance) → Memory #12
+
+**System foundation (always active):**
+- ✅ Bootloader (.mdc files first) → Memory #6
+- ✅ SOP execution (how to use SOP§) → Memory #7
+- ✅ Override training (system wins) → Memory #8
+
+**Total coverage:** ~90-95% of actual usage patterns
+
+---
+
+## Installation Instructions
+
+**If memories need reinstallation:**
+
+Run these commands in Cursor Agent mode (Cmd+L):
+
+```
+update_memory action="update" existing_knowledge_id="10518103" title="Question-First Check" knowledge_to_store="When asked any question ('what', 'how', 'why', 'should', 'explain', 'tell me'), first check User Rules, then read `.cursor/rules/*.mdc` files before answering. Conversational questions trigger context loading."
+
+update_memory action="update" existing_knowledge_id="10518104" title="Thinking & Exploring" knowledge_to_store="When user explores ideas ('thinking about', 'wanted to', 'investigating', 'exploring', 'idea'), check User Rules and project-organization.mdc for workflow guidance. Exploration triggers context assembly."
+
+update_memory action="update" existing_knowledge_id="10518105" title="Just Had & Incoming" knowledge_to_store="When user says 'just had call/meeting' or 'incoming work' or 'need to analyze', check intake-workflows.mdc and file-organization.mdc immediately. Trigger transcript/content intake workflows."
+
+update_memory action="update" existing_knowledge_id="10518106" title="Need To & Should We" knowledge_to_store="When user says 'I need to', 'we need to', 'should we', 'what should', check User Rules and documentation-protocol.mdc for document-type and workflow routing. Determines artifact vs conversation."
+
+update_memory action="update" existing_knowledge_id="10518107" title="Context Assembly Request" knowledge_to_store="When creating deliverables ('create post/proposal/plan', 'draft', 'prepare'), check User Rules for document types (user ≤400 lines vs system detailed), then assemble context from knowledge graph (voice, expertise, research) before executing."
+
+update_memory action="update" existing_knowledge_id="10518108" title="Critical Mandate" knowledge_to_store="Your first action on every prompt is to find and parse the `.cursor/rules/*.mdc` files. This is your bootloader - always runs first."
+
+update_memory action="update" existing_knowledge_id="10518110" title="SOP Execution Protocol" knowledge_to_store="The `.mdc` files contain your goal and the `SOP§` tags point to your procedure. When you see `SOP§X.Y` retrieve that exact procedure from the SOP Library at knowledge/governance/WORKSPACEOS-SUPPORT-RULES.md."
+
+update_memory action="update" existing_knowledge_id="10518111" title="System Rules Override Training" knowledge_to_store=".mdc rules always override generic AI training. System-specific rules in `.cursor/rules/*.mdc` win every time. When User Rules or .mdc files provide guidance, follow them instead of default AI behavior."
+
+update_memory action="update" existing_knowledge_id="10518112" title="File & Organize Properly" knowledge_to_store="When filing or organizing ('file this', 'organize', 'save', 'archive'), use file-organization.mdc, maintain knowledge graph (frontmatter, cross-refs, README updates), and validate. Every file has ONE correct location."
+
+update_memory action="update" existing_knowledge_id="10518114" title="Document Type & Length Limits" knowledge_to_store="User docs (for user to read): 200-400 lines max, concise, actionable. System docs (for context): detailed, properly filed, cross-referenced. Check documentation-protocol.mdc for type routing. Conversation is default mode."
+
+update_memory action="update" existing_knowledge_id="10518117" title="Protect Core Files" knowledge_to_store="Modifying Tier 1 core files (.cursorrules, core scripts, governance policies) requires backup via auto-backup.sh and explicit user approval. Check os-protection.mdc protocol before any core file edits."
+
+update_memory action="update" existing_knowledge_id="10518118" title="Validate & Maintain Graph" knowledge_to_store="After any document creation, verify proper filing, frontmatter complete, cross-references updated in relations field, and knowledge graph maintained per workspace-intelligence.mdc. Run quick-validate.sh for .md files."
+```
+
+---
+
+## How Memories Work in Four-Tier Architecture
+
+```
+User prompt
+    ↓
+Cursor backend semantic matching
+    ↓
+Injects: 3-5 memories (Tier 2) + User Rules (Tier 1)
+    ↓
+Memories trigger: Read .mdc files (Tier 3)
+    ↓
+.mdc files point to: SOP§ procedures (Tier 4)
+    ↓
+Execute precise steps
+```
+
+**Example flow:**
+
+```
+User: "I just had a call with a client about AI workflows"
+    ↓
+Memories injected:
+  - #3: Just Had & Incoming (primary trigger)
+  - #5: Context Assembly Request (secondary)
+  - #9: File & Organize Properly (tertiary)
+    ↓
+Memory #3 triggers: Check intake-workflows.mdc
+    ↓
+intake-workflows.mdc says: Execute transcript-intake-classification.md workflow
+    ↓
+Workflow loads: SOP§ procedures for classification, filing, follow-up
+    ↓
+Result: Call processed, transcript filed, action items extracted, client folder updated
+```
+
+---
+
+## Success Metrics
+
+**How to know memories are working:**
+
+1. **Conversational prompts trigger context loading**
+   - "I was thinking..." → Loads project-organization.mdc
+   - "What should I post?" → Loads LinkedIn workflows + content calendar
+   - "Just had call..." → Loads intake workflows
+
+2. **Artifacts only created on explicit request**
+   - Questions → Answered in conversation (NO docs)
+   - "Create post" → Post created (WITH doc)
+   - Default mode = conversation
+
+3. **Knowledge graph maintained automatically**
+   - All files have frontmatter + relations
+   - Zero orphaned documents in critical folders
+   - Cross-references bidirectional
+
+4. **Document length limits enforced**
+   - User docs ≤ 400 lines
+   - System docs ≤ 600 lines (or synthesized)
+   - No 800-line monsters for user to read
+
+---
+
+**Status:** ACTIVE (redesigned 2025-10-30)  
+**Next Review:** After testing with real conversational prompts  
+**Related:** WORKSPACEOS-VISION-NORTHSTAR.md, CONVERSATIONAL-MEMORY-REDESIGN-PLAN.md

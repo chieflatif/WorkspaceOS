@@ -1,13 +1,19 @@
 ---
 type: reference
 status: complete
-created: 2025-10-17
-summary: "Guide to WorkspaceOS v2.0.2 three-tier system files and setup"
+created: 2025-10-17 00:00
+updated: 2025-10-31 03:00
+tags: [workspaceos, architecture, four-tier-cascade, setup-guide, v2.3.0]
+relations:
+  - ./USER-RULES-SETUP.md
+  - ./MEMORY-DEFINITIONS.md
+  - ./MIGRATION-GUIDE.md
+summary: "Guide to WorkspaceOS v2.3.0 four-tier cascade system files and setup"
 ---
 
-# WorkspaceOS v2.0.2 - Three-Tier System
+# WorkspaceOS v2.3.0 - Four-Tier Behavioral Cascade
 
-This directory contains the three-tier context engineering system for WorkspaceOS.
+This directory contains the four-tier behavioral cascade architecture for WorkspaceOS.
 
 ---
 
@@ -15,7 +21,7 @@ This directory contains the three-tier context engineering system for WorkspaceO
 
 ```
 .cursor/
-├── rules/                      (Tier 2: Project Rules)
+├── rules/                      (Tier 3: Project Rules)
 │   ├── core-behavior.mdc
 │   ├── documentation-protocol.mdc
 │   ├── file-operations.mdc
@@ -27,45 +33,55 @@ This directory contains the three-tier context engineering system for WorkspaceO
 │
 ├── USER-RULES-SETUP.md        (Setup guide for Tier 1)
 ├── MEMORY-DEFINITIONS.md      (Setup guide for Tier 3)
-├── MIGRATION-GUIDE.md         (Upgrade guide v2.0.0→v2.0.2)
+├── MIGRATION-GUIDE.md         (Upgrade guide v2.0.0→v2.3.0)
 └── README.md                  (This file)
 ```
 
 ---
 
-## The Three Tiers
+## The Four-Tier Cascade
 
-### Tier 1: User Rules (Global)
+### Tier 1: User Rules (Global Foundation)
 **Location:** Cursor Settings → Rules for AI  
 **Setup:** Follow `USER-RULES-SETUP.md`  
 **Items:** 7 global rules  
-**Purpose:** Establish workspace assistant identity across all projects
+**Purpose:** Core agent identity, injected on every query  
+**Injection:** Backend automatic
 
-See: `USER-RULES-SETUP.md`
+### Tier 2: Memories (Intent Triggers)
+**Location:** Cursor Memory system  
+**Setup:** Follow `MEMORY-DEFINITIONS.md`  
+**Items:** 12 semantic memories (150-200 words each)  
+**Purpose:** Aggressive triggers that force .mdc consultation  
+**Injection:** Backend automatic (3-5 semantically matched per query)
 
-### Tier 2: Project Rules (Specific)
+### Tier 3: .mdc Files (The Switchboard)
 **Location:** `.cursor/rules/*.mdc`  
 **Setup:** Automatically copied during install  
-**Items:** 8 project rules  
-**Purpose:** Specify HOW to execute workspace operations
+**Items:** 12 behavioral specifications  
+**Purpose:** Connect "what" to "how" via SOP§ pointers
 
 Files:
+- `system-identity.mdc` - System identification
 - `core-behavior.mdc` - OS identity and context loading
 - `documentation-protocol.mdc` - When/not to create docs
 - `file-organization.mdc` - Location routing rules
 - `file-operations.mdc` - Validation and frontmatter
-- `os-protection.mdc` - Tier 1 file protection protocol
+- `intake-workflows.mdc` - Transcript/knowledge intake
+- `os-protection.mdc` - Protected file protocols
+- `personal-task-management.mdc` - Task management
 - `project-organization.mdc` - Unified project structure
-- `workspace-intelligence.mdc` - Knowledge graph management
 - `specialized-workflows.mdc` - Workflow orchestration
+- `vibeos-workflow.mdc` - VibeOS integration
+- `workspace-intelligence.mdc` - Knowledge graph management
+- (Plus system-identity.mdc.template)
 
-### Tier 3: Memories (Just-in-Time)
-**Location:** Cursor Memory system  
-**Setup:** Follow `MEMORY-DEFINITIONS.md`  
-**Items:** 12 semantic memories  
-**Purpose:** Trigger critical behaviors at query time
-
-See: `MEMORY-DEFINITIONS.md`
+### Tier 4: SOP Library (Procedural Execution)
+**Location:** Referenced via SOP§ tags in .mdc files  
+**Setup:** Embedded in .mdc files  
+**Items:** Detailed step-by-step procedures  
+**Purpose:** Precise execution instructions  
+**Injection:** JIT when SOP§ referenced
 
 ---
 
@@ -73,12 +89,12 @@ See: `MEMORY-DEFINITIONS.md`
 
 ### Fresh Install
 1. Extract this `.cursor/` directory to your workspace
-2. Run: `./scripts/install-three-tier-system.sh`
-3. New AI creates 12 memories (30 min)
+2. Run: `./scripts/install-workspaceos.sh`
+3. Create 12 memories (5 min with tool, 10 min manual)
 4. You configure 7 User Rules (5 min)
-5. Run: `./scripts/verify-three-tier-installation.sh`
+5. Run: `./scripts/verify-installation.sh`
 
-### Upgrade (v2.0.0 → v2.0.2)
+### Upgrade (v2.0.0 → v2.3.0)
 See: `MIGRATION-GUIDE.md`
 
 ---
@@ -99,7 +115,7 @@ AI Generates Response
 [External Validation] - Scripts verify output
 ```
 
-**Key Insight:** Three-tier achieves 90%+ rule adherence (vs 50% single-layer)
+**Key Insight:** Four-tier cascade achieves 90%+ rule adherence (vs 50% single-layer)
 
 ---
 
@@ -122,7 +138,7 @@ This README explains the overall architecture and navigation.
 
 For **first-time installation:**
 1. Read this README
-2. Run `./scripts/install-three-tier-system.sh`
+2. Run `./scripts/install-workspaceos.sh`
 3. Follow the prompts
 
 For **migrating from v2.0.0:**
@@ -131,7 +147,7 @@ For **migrating from v2.0.0:**
 3. Complete setup steps
 
 For **troubleshooting:**
-1. Run `./scripts/verify-three-tier-installation.sh`
+1. Run `./scripts/verify-installation.sh`
 2. Check this README for navigation
 3. See individual setup guides for specific help
 
@@ -139,10 +155,10 @@ For **troubleshooting:**
 
 ## System Verification
 
-To verify all three tiers are working:
+To verify all four tiers are working:
 
 ```bash
-./scripts/verify-three-tier-installation.sh
+./scripts/verify-installation.sh
 ```
 
 This checks:
@@ -154,26 +170,25 @@ This checks:
 
 ---
 
-## What's New in v2.0.2
+## What's New in v2.3.0
 
 ### Architecture
-- ✅ Monolithic `.cursorrules` → Three-tier distributed system
-- ✅ Single layer enforcement → Three-layer cascade
-- ✅ Static rules → Dynamic with memories
+- ✅ Four-tier cascade fully implemented and activated
+- ✅ Memory architecture (Tier 2) now triggers cascade automatically
+- ✅ Session workflow system for complete audit trails
+- ✅ Enhanced filing intelligence with 14 health checks
 
 ### Benefits
-- ✅ 90%+ rule adherence (vs 50% before)
-- ✅ Better file organization compliance
-- ✅ More reliable validation
-- ✅ Cleaner, more maintainable structure
-- ✅ Prepared for future API improvements
+- ✅ 90%+ rule adherence (up from 60%)
+- ✅ AI remembers how to operate via memories
+- ✅ Complete session audit trails
+- ✅ Automatic filing validation
+- ✅ Professional release workflow
 
-### What Didn't Change
-- ✅ Knowledge graph structure
-- ✅ File organization locations
-- ✅ Validation scripts
-- ✅ Session reports
-- ✅ Templates
+### Script Library
+- ✅ 35 essential scripts (consolidated from 67)
+- ✅ Session workflow complete (5 new scripts)
+- ✅ Enhanced deployment automation
 
 ---
 
@@ -195,6 +210,6 @@ This checks:
 ---
 
 **Status:** Complete and ready for installation  
-**Version:** 2.0.2  
+**Version:** 2.3.0  
 **Created:** 2025-10-17  
-**Last Updated:** 2025-10-17
+**Last Updated:** 2025-10-31

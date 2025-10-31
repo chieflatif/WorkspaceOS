@@ -1,13 +1,9 @@
 ---
-type: template
-category: post
-platform: linkedin
-purpose: content-creation
+type: document
 status: active
 created: 2025-01-08
-updated: 2025-01-08
+updated: 2025-10-20 19:34
 tags: [linkedin, social-media, content, engagement]
-version: 1.0.0
 ---
 
 # LinkedIn Post Template

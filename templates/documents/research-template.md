@@ -1,11 +1,10 @@
 ---
-type: research
-category: [research-area]
-status: in-progress
-created: YYYY-MM-DD
-updated: YYYY-MM-DD
+type: document
+status: active
+created: YYYY-MM-DD HH:MM
+updated: 2025-10-20 19:34
 tags: [research, topic, category]
-sources: [source1, source2]
+relations: 
 ---
 
 # Research: [Topic]

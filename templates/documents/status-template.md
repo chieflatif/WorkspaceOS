@@ -1,11 +1,10 @@
 ---
-type: status-update
-category: [project/team/personal]
+type: document
 status: active
-created: YYYY-MM-DD
-updated: YYYY-MM-DD
+created: YYYY-MM-DD HH:MM
+updated: 2025-10-20 19:34
 tags: [status, update, category]
-period: [Week/Month] of YYYY-MM-DD
+relations: 
 ---
 
 # Status Update: [Period]

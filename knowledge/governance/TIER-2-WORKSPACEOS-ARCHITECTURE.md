@@ -1,10 +1,9 @@
 ---
-type: architecture
-status: draft
+type: governance-policy
+status: active
 created: 2025-10-16
-updated: 2025-10-16
+updated: 2025-10-20 19:34
 tags: [tier-2, workspaceos, architecture, dynamic-context, orchestration, workflows]
-purpose: To define the dynamic Tier 2 application layer for WorkspaceOS, focusing on a Workflow Library and a central Context Orchestration Engine.
 relations: ["knowledge/governance/TIER-1-ARCHITECTURE.md"]
 ---
 
@@ -21,7 +20,7 @@ The core principle is that `WorkspaceOS` is not just a knowledge base; it is a *
 
 ## 2. The Context Orchestration Engine (Enhanced)
 
-The heart of WorkspaceOS Tier 2 is the **Context Orchestration Engine**. This is a set of rules within the Tier 1 foundation that governs how workflows are discovered, assembled, and executed.
+The heart of WorkspaceOS Tier 2 is the **Context Orchestration Engine**. This is a set of rules that governs how workflows are discovered, assembled, and executed.
 
 It follows a 5-step process for every user request:
 
@@ -41,7 +40,7 @@ It follows a 5-step process for every user request:
 
 ### 3.1. The Workflow Library (Replaces Prompt Library)
 
-A new `/workflows/` directory will house the user's library of custom, repeatable, multi-step tasks.
+The `/prompt-library/` is replaced by a more powerful `/workflows/` directory. This is the user's library of custom, repeatable, multi-step tasks.
 
 -   **Structure:** A collection of `.md` files, where each file is a **Workflow Blueprint**.
 -   **Blueprint Definition:** Each file uses its frontmatter to define the workflow's recipe:
@@ -51,14 +50,17 @@ A new `/workflows/` directory will house the user's library of custom, repeatabl
     description: "Uses notes from a specific content pillar to draft a new blog post in the user's voice."
     tags: [blogging, content-creation]
 
+    # Defines the context to assemble for this task
     required_contexts:
       - "personal-context/communication/brand-voice.md"
       - "knowledge/expert-systems/content-expert/seo-strategy.md"
       - "placeholder: 'Path to the specific content pillar notes'"
 
+    # Defines tools needed for the workflow (future-proofing)
     required_tools:
       - "none"
 
+    # The prompt template with placeholders for injection
     prompt_template: |
       Context:
       1.  **Brand Voice:** {brand-voice.md}
@@ -72,19 +74,19 @@ A new `/workflows/` directory will house the user's library of custom, repeatabl
 
 ### 3.2. User-Defined Knowledge Bases (Expert Systems)
 
-These are the deep knowledge repositories that the **Workflow Blueprints** can reference.
+This remains a core component, but its role is now clearer. These are the deep knowledge repositories that the **Workflow Blueprints** can reference and pull from.
 
 -   **Structure:** `/knowledge/expert-systems/{user-defined-expert-name}/`
 -   **Function:** The user populates these with their domain expertise. The Context Orchestration Engine loads them when a workflow calls for them.
 
 ### 3.3. Dynamic Context Management (Personalization)
 
-The `personalize-enhanced.sh` script is a continuous **Context Management System**. It conducts an initial interview to discover the user's core domains (defining the initial `expert-systems` and `workflows`) and can be invoked at any time to add or import new knowledge.
+The `personalize-enhanced.sh` script's role is to conduct the initial interview to discover the user's core domains, which in turn defines the initial set of `expert-systems` and potential `workflows` the user might need. It is a continuous process, allowing the user to add or import new knowledge domains over time.
 
 ## 4. Architectural Improvement
 
 This model is a significant enhancement because it is:
--   **Dynamic:** It assembles context on the fly based on recipes.
--   **User-Extensible:** Users can create powerful new "custom GPTs" simply by adding a new Workflow Blueprint.
--   **Future-Proof:** The `required_tools` array provides the perfect architectural hook for integrating external tools.
--   **Orchestrated:** It moves beyond simple prompting to true orchestration of knowledge, prompts, and tools.
+-   **Dynamic:** It assembles context on the fly based on recipes, rather than just retrieving static files.
+-   **User-Extensible:** Users can create powerful new "custom GPTs" simply by adding a new Workflow Blueprint `.md` file. No changes to the core OS are needed.
+-   **Future-Proof:** The `required_tools` array provides the perfect architectural hook for integrating external tools and APIs into workflows.
+-   **Orchestrated:** It moves beyond simple "prompting" to true orchestration of knowledge, prompts, and tools.

@@ -5,11 +5,12 @@ created: 2025-10-17
 summary: "Step-by-step guide for configuring User Rules in Cursor Settings"
 ---
 
-# User Rules Setup Guide for WorkspaceOS v2.0.2
+# User Rules Setup Guide for WorkspaceOS v2.3.0
 
-These 7 User Rules define the global behavior of WorkspaceOS. They live in **Cursor Settings** (not in files).
+These 7 User Rules define the **Tier 1 (Global Foundation)** of the four-tier behavioral cascade. They live in **Cursor Settings** (not in files).
 
-**Time required:** ~5 minutes
+**Time required:** ~5 minutes  
+**Part of:** Four-tier cascade (Tier 1 → Tier 2 Memories → Tier 3 .mdc → Tier 4 SOPs)
 
 ---
 

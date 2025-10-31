@@ -1,12 +1,10 @@
 ---
-type: decision
-category: [category]
-status: approved
-created: YYYY-MM-DD
-updated: YYYY-MM-DD
+type: document
+status: active
+created: YYYY-MM-DD HH:MM
+updated: 2025-10-20 19:34
 tags: [decision, category]
-decision-date: YYYY-MM-DD
-decision-maker: [Name]
+relations: 
 ---
 
 # Decision: [Decision Title]

@@ -187,8 +187,8 @@ When creating link A → B, consider:
 ---
 type: decision
 status: complete
-created: 2025-10-17
-updated: 2025-10-17
+created: 2025-10-17 14:30
+updated: 2025-10-17 14:30
 tags: [architecture, context-engineering]
 relations:
   - ../README.md
@@ -204,8 +204,8 @@ summary: "Complete architecture for three-tier context system"
 ---
 type: decision
 status: complete
-created: 2025-10-17
-updated: 2025-10-17
+created: 2025-10-17 14:30
+updated: 2025-10-17 14:30
 tags: [architecture]
 summary: "Architecture document"
 ---

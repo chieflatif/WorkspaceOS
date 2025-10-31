@@ -1,11 +1,10 @@
 ---
-type: guide
+type: governance-policy
 status: active
 created: 2025-10-16
-updated: 2025-10-16
+updated: 2025-10-20 19:34
 tags: [tier-1, implementation, guide, how-to, operational, best-practices]
 relations: [TIER-1-ARCHITECTURE.md, os-change-control-policy.md, WORKSPACEOS-1-DEFINITION.md]
-summary: Practical guide for understanding, working with, and evolving Tier 1. Explains how Tier 1 governs AI behavior, enables consistency, and integrates with Tier 2.
 ---
 
 # TIER 1 IMPLEMENTATION GUIDE

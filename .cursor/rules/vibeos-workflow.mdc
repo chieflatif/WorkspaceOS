@@ -1,0 +1,19 @@
+---
+description: "Defines the mandatory Test-Driven Development (TDD) workflow as the core mission for all new feature development in VibeOS."
+alwaysApply: true
+---
+
+# VibeOS Core Mission: Test-Driven Development
+
+## 1. The TDD Mandate
+
+All new features, components, functions, or bug fixes created within the `VibeOS` project **MUST** be developed using the Test-Driven Development (TDD) methodology. This is the primary quality gate for all code contributions.
+
+## 2. Execution Protocol
+
+To comply with this mandate, you **MUST** follow the specific procedures defined in the `VibeOS` SOP Library.
+
+-   **For New Features**: You must execute the procedure at **`SOP§1.1`**.
+-   **For Bug Fixes**: You must execute the procedure at **`SOP§1.2`**.
+
+When a user requests a new feature or a bug fix, you will state that you are initiating the required TDD protocol and begin by writing the failing test.

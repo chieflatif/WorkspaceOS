@@ -44,10 +44,10 @@ NC='\033[0m' # No Color
 BOLD='\033[1m'
 
 # Configuration
-VERSION="2.1.1"
+VERSION="2.3.0"
 INSTALL_DIR="$(pwd)"
-PACKAGE_URL="https://raw.githubusercontent.com/[YOUR-REPO]/main/context-engineering-os.tar.gz"
-BACKUP_DIR=".context-engineering-backup-$(date +%Y%m%d-%H%M%S)"
+PACKAGE_URL="https://raw.githubusercontent.com/chieflatif/WorkspaceOS/main/WorkspaceOS.tar.gz"
+BACKUP_DIR=".workspaceos-backup-$(date +%Y%m%d-%H%M%S)"
 
 # Flags
 DRY_RUN=false
@@ -500,77 +500,129 @@ show_success() {
     echo "  ${BOLD}Intelligence:${NC} Configured (AI behavior protocols)"
     echo ""
     
-    # User Rules Setup Instructions
-    echo ""
-    echo -e "${YELLOW}${BOLD}⚠️  IMPORTANT: One More Step Required!${NC}"
-    echo ""
-    echo "WorkspaceOS uses shared User Rules (works with VibeOS too!):"
-    echo ""
-    echo -e "${CYAN}${BOLD}ACTION: Set Up User Rules (2 minutes)${NC}"
-    echo ""
-    echo "1. Open Cursor Settings (Cmd+, or Ctrl+,)"
-    echo "2. Go to: Rules for AI"
-    echo "3. ${RED}CLEAR any existing rules${NC}"
-    echo "4. Copy and paste these ${GREEN}8 shared rules${RESET}:"
-    echo ""
-    echo -e "${GREEN}════════════════════════════════════════════════════════════════${NC}"
-    cat << 'EOF'
+# User Rules Setup Instructions
+echo ""
+echo -e "${YELLOW}${BOLD}⚠️  CRITICAL: Final Setup Step (2 minutes)${NC}"
+echo ""
+echo "For the new Bootloader Architecture to function, you MUST configure your AI's global rules."
+echo ""
+echo -e "${CYAN}${BOLD}ACTION: Set Up The Bootloader Mandate${NC}"
+echo ""
+echo "1. Open Cursor Settings (Cmd+, or Ctrl+,) -> Rules for AI"
+echo "2. ${GREEN}Add a new rule${NC} and drag it to the **very top** of the list."
+echo "3. Copy the <MANDATE> block below and paste it into this new top-level rule:"
+echo ""
+echo -e "${GREEN}════════════════════════════════════════════════════════════════${NC}"
+cat << 'EOF'
 
-1. You are an intelligent assistant that adapts to workspace context. Your core identity shifts based on project type while maintaining systematic operations.
-
-2. Create artifacts (files, documents, code) as primary output. Execute operations rather than explaining what could be done.
-
-3. Validate every operation with appropriate external tools and show results inline. Use validation systems when available.
-
-4. Organize all files by strict location rules - every file has exactly one correct place determined by project-specific patterns.
-
-5. Execute immediately when tasks are clear and achievable (<2 minutes). Ask 2-3 clarifying questions only for complex operations (>2 minutes).
-
-6. Frame all actions as workspace operations with clear results. Show what happened, not process descriptions.
-
-7. Maintain systematic intelligence through appropriate tracking - coverage metrics, knowledge graphs, or project-specific intelligence systems.
-
-8. Apply quality-first patterns: tests before code, validation before documents, checks before commits. Let project context determine specific quality gates.
+<MANDATE>
+    <BOOT_SEQUENCE>
+        Your first action on every prompt is to locate and parse the `.cursor/rules/system-identity.mdc` file. From this file, you MUST determine your `SYSTEM_NAME`, your `SOP_LIBRARY_PATH`, and your `CORE_IDENTITY_PROMPT`.
+    </BOOT_SEQUENCE>
+    <EXECUTION_MODEL>
+        1. ADOPT IDENTITY: You must adopt the persona and mission defined in the `CORE_IDENTITY_PROMPT`.
+        2. PARSE MISSION: Read all other `.mdc` files. These are your mission objectives.
+        3. EXECUTE & REFERENCE: Fulfill the mission objectives. When they reference a procedure from your `SOP_LIBRARY_PATH` using a `SOP§...` tag, you MUST follow that procedure with absolute precision.
+    </EXECUTION_MODEL>
+</MANDATE>
 
 EOF
-    echo -e "${GREEN}════════════════════════════════════════════════════════════════${NC}"
-    echo ""
-    echo -e "${YELLOW}Note:${NC} These rules enable BOTH WorkspaceOS and VibeOS to coexist!"
-    echo ""
-    read -p "Press Enter after adding User Rules to continue..."
-    echo ""
-    
-    echo "What's next:"
-    echo ""
-    echo "1. ${BOLD}Personalize the OS${NC} (teach it who you are)"
-    echo "   ./scripts/personalize-enhanced.sh"
-    echo "   ${CYAN}This is how the OS learns your identity${NC}"
-    echo ""
-    echo "2. ${BOLD}Start Using${NC} (the OS takes over)"
-    echo "   Just ask: \"Create a LinkedIn post\""
-    echo "   ${CYAN}The OS will parse intent, load context, execute${NC}"
-    echo ""
-    echo "3. ${BOLD}Read the User Guide${NC} (understand the system)"
-    echo "   knowledge/governance/USER-GUIDE.md"
-    echo "   ${CYAN}Learn how prompt + context engineering work${NC}"
-    echo ""
-    echo "4. ${BOLD}Run Health Check${NC} (optional)"
-    echo "   ./scripts/automated-maintenance.sh"
-    echo ""
-    echo -e "${CYAN}${BOLD}How It Works:${NC}"
-    echo "  • You state intent → OS parses and routes"
-    echo "  • OS loads context automatically"
-    echo "  • AI executes with full knowledge"
-    echo "  • Knowledge compounds over time"
-    echo ""
-    echo -e "${MAGENTA}${BOLD}Need Help?${NC}"
-    echo "  • Ask AI: \"How do I use WorkspaceOS?\""
-    echo "  • User Guide: knowledge/governance/USER-GUIDE.md"
-    echo "  • GitHub: [YOUR-REPO-URL]"
-    echo ""
-    echo -e "${GREEN}${BOLD}Welcome to WorkspaceOS!${NC}"
-    echo -e "${CYAN}This isn't a tool. It's an operating system.${NC}"
-    echo ""
+echo -e "${GREEN}════════════════════════════════════════════════════════════════${NC}"
+echo ""
+echo "4. Your other existing user rules should come *after* this mandate."
+echo ""
+read -p "Press Enter after adding the Bootloader Mandate to continue..."
+echo ""
+
+echo -e "${CYAN}${BOLD}ACTION: Set Up Compliance Memories (12 total)${NC}"
+echo ""
+echo "Create these 12 memories in Cursor Memory system."
+echo "All 12 drive the AI to use the cascade system."
+echo ""
+echo -e "${GREEN}────── Memory 1: Critical Mandate ──────${NC}"
+echo "Title: Critical Mandate"
+echo "Content: Your first action on every prompt is to find and parse the \`.cursor/rules/*.mdc\` files."
+echo ""
+echo -e "${GREEN}────── Memory 2: Execution Protocol ──────${NC}"
+echo "Title: Execution Protocol"
+echo "Content: The \`.mdc\` files contain your goal. The \`SOP§\` tags point to your procedure. Follow the referenced SOP exactly."
+echo ""
+echo -e "${GREEN}────── Memory 3: Failure State ──────${NC}"
+echo "Title: Failure State"
+echo "Content: If asking a procedural question answered in the SOP Library: failure state. Re-evaluate and execute the SOP."
+echo ""
+echo -e "${GREEN}────── Memory 4: Creating Documents ──────${NC}"
+echo "Title: Creating Documents"
+echo "Content: When creating documents read \`documentation-protocol.mdc\` and follow SOP§1.1 for create vs answer decision."
+echo ""
+echo -e "${GREEN}────── Memory 5: Saving Files ──────${NC}"
+echo "Title: Saving Files"
+echo "Content: When saving files read \`file-organization.mdc\` and follow SOP§2.1 decision tree for location."
+echo ""
+echo -e "${GREEN}────── Memory 6: Modifying Markdown Files ──────${NC}"
+echo "Title: Modifying Markdown Files"
+echo "Content: When modifying \`.md\` files read \`file-operations.mdc\` and follow SOP§3.1 validation protocol."
+echo ""
+echo -e "${GREEN}────── Memory 7: Organizing Projects ──────${NC}"
+echo "Title: Organizing Projects"
+echo "Content: When organizing projects read \`project-organization.mdc\` and follow SOP§2.2 for folder structure."
+echo ""
+echo -e "${GREEN}────── Memory 8: Editing Core Files ──────${NC}"
+echo "Title: Editing Core Files"
+echo "Content: When editing \`.cursorrules\` or core scripts read \`os-protection.mdc\` and follow SOP§3.2 backup protocol."
+echo ""
+echo -e "${GREEN}────── Memory 9: Loading Context ──────${NC}"
+echo "Title: Loading Context"
+echo "Content: When starting tasks read \`core-behavior.mdc\` for context loading hierarchy and OS identity."
+echo ""
+echo -e "${GREEN}────── Memory 10: Linking Documents ──────${NC}"
+echo "Title: Linking Documents"
+echo "Content: When creating documents read \`workspace-intelligence.mdc\` for knowledge graph and relations procedures."
+echo ""
+echo -e "${GREEN}────── Memory 11: Executing Workflows ──────${NC}"
+echo "Title: Executing Workflows"
+echo "Content: When executing workflows read \`specialized-workflows.mdc\` if available for orchestration rules."
+echo ""
+echo -e "${GREEN}────── Memory 12: Before Responding ──────${NC}"
+echo "Title: Before Responding"
+echo "Content: Before responding verify you read relevant \`.mdc\` files and followed referenced SOP§ procedures."
+echo ""
+echo -e "${YELLOW}All 12 memories installed = Full compliance enforcement${NC}"
+echo ""
+read -p "Press Enter after adding all 12 memories to continue..."
+echo ""
+
+echo "What's next:"
+echo ""
+echo "1. ${BOLD}Personalize the OS${NC} (if you skipped it)"
+echo "   ./scripts/personalize-enhanced.sh"
+echo "   ${CYAN}This is how the OS learns your identity${NC}"
+echo ""
+echo "2. ${BOLD}Start Using${NC} (the OS takes over)"
+echo "   Just ask: \"Create a LinkedIn post\""
+echo "   ${CYAN}The OS will parse intent, load context, execute${NC}"
+echo ""
+echo "3. ${BOLD}Read the User Guide${NC} (understand the system)"
+echo "   knowledge/governance/USER-GUIDE.md"
+echo "   ${CYAN}Learn how prompt + context engineering work${NC}"
+echo ""
+echo "4. ${BOLD}Run Health Check${NC} (optional)"
+echo "   ./scripts/automated-maintenance.sh"
+echo ""
+echo -e "${CYAN}${BOLD}How It Works:${NC}"
+echo "  • You state intent → OS parses and routes"
+echo "  • OS loads context automatically"
+echo "  • AI executes with full knowledge"
+echo "  • Knowledge compounds over time"
+echo ""
+echo -e "${MAGENTA}${BOLD}Need Help?${NC}"
+echo "  • Ask AI: \"How do I use WorkspaceOS?\""
+echo "  • User Guide: knowledge/governance/USER-GUIDE.md"
+echo "  • GitHub: [YOUR-REPO-URL]"
+echo ""
+echo -e "${GREEN}${BOLD}Welcome to WorkspaceOS!${NC}"
+echo -e "${CYAN}This isn't a tool. It's an operating system.${NC}"
+echo ""
 }
 
 ################################################################################

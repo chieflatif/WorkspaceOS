@@ -1,10 +1,9 @@
 ---
-type: guide
+type: governance-policy
 status: active
 created: 2025-10-15
-updated: 2025-10-15
+updated: 2025-10-20 19:34
 tags: [repository, export, tier-architecture, deployment, distribution]
-purpose: Document the planned repository structure for distributing WorkspaceOS and VibeOS
 ---
 
 # Repository Structure & Distribution Plan

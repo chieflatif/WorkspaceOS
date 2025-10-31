@@ -1,12 +1,10 @@
 ---
-type: specification
+type: governance-policy
 status: active
 created: 2025-10-16
-updated: 2025-10-16
+updated: 2025-10-20 19:34
 tags: [orchestration-engine, workflows, specification, tier-2, context-assembly]
-purpose: "Formal specification of the Context Orchestration Engine - defines how WorkspaceOS discovers, assembles, and executes user-defined workflows within Cursor IDE constraints."
 relations: ["TIER-2-WORKSPACEOS-ARCHITECTURE.md", "TIER-1-ARCHITECTURE.md"]
-summary: "Complete implementation specification for the workflow orchestration engine including discovery, parsing, context assembly, template injection, and error handling."
 ---
 
 # Orchestration Engine Specification

@@ -1,11 +1,9 @@
 ---
-type: guide
-category: governance
+type: governance-policy
 status: active
-created: 2025-10-10
-updated: 2025-10-10
-tags: [validation, standards, format, protocol]
-purpose: Standard format for displaying validation results in AI responses
+created: 2025-10-10 00:00
+updated: 2025-10-20 19:34
+tags: [validation, standards, format, protocol, timestamps]
 ---
 
 # Validation Result Display Format
@@ -256,6 +254,11 @@ User can:
 ---
 
 ## Version History
+
+**v1.1.0 (2025-10-18)**
+- Updated to support timestamp format (YYYY-MM-DD HH:MM)
+- Backward compatible with date-only format (YYYY-MM-DD)
+- Enhanced precision for multiple daily edits
 
 **v1.0.0 (2025-10-10)**
 - Initial format definition

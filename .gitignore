@@ -1,0 +1,42 @@
+# System files
+.DS_Store
+Thumbs.db
+*.swp
+
+# IDE
+.vscode/
+.idea/
+
+# Environment secrets
+.env
+.env.local
+.env.*.local
+*.key
+*.pem
+secrets/
+
+# Node/Dependencies
+node_modules/
+package-lock.json
+npm-debug.log*
+yarn-debug.log*
+yarn-error.log*
+
+# Build outputs
+dist/
+build/
+.cache/
+
+# Temporary files
+*.tmp
+*.temp
+.temp/
+
+# Backup directories (local backups only)
+.context-engineering-backup-*/
+.workspace-os-backup-*/
+
+# Import intake quarantine (massive downloaded libraries)
+import-intake/quarantine/
+import-intake/processing/
+knowledge-intake/quarantine/

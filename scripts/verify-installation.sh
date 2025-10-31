@@ -1,14 +1,14 @@
 #!/bin/bash
 #
-# verify-installation.sh - Verify Context Engineering OS deployment
-# Version: 1.0.0
-# Created: 2025-01-08
+# verify-installation.sh - Verify WorkspaceOS Installation
+# Purpose: Validate WorkspaceOS installation is complete and functional
+# Updated: 2025-10-31 for current memory architecture
 #
-# This script verifies that the deployment was successful by checking:
+# This script verifies:
 # - Required folders exist
-# - Required scripts exist and are executable
-# - .cursorrules is deployed
-# - learned-patterns.md exists
+# - Essential scripts exist and are executable
+# - .cursor structure is complete
+# - Documentation is present
 #
 
 set -euo pipefail

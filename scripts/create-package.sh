@@ -1,19 +1,9 @@
 #!/bin/bash
-
-################################################################################
-# Create Distribution Package
-################################################################################
-#
-# Creates a distributable package of Context Engineering OS
-#
-# Usage: ./scripts/create-package.sh [options]
-#
-# Options:
-#   --output DIR    Output directory (default: ./dist)
-#   --version VER   Version number (default: from VERSION file or 2.0.0)
-#   --format FMT    Package format: tar.gz, zip, both (default: tar.gz)
-#
-################################################################################
+# create-package.sh - Create WorkspaceOS Distribution Package
+# Purpose: Package validated export from prepare-release.sh into .tar.gz
+# Usage: ./scripts/create-package.sh <version>
+# Workflow: prepare-release.sh → validate → create-package.sh → dist/
+# Updated: 2025-10-31
 
 set -e
 
@@ -21,119 +11,134 @@ set -e
 GREEN='\033[0;32m'
 BLUE='\033[0;34m'
 YELLOW='\033[1;33m'
+RED='\033[0;31m'
 NC='\033[0m'
 
+# Get version from argument
+VERSION="$1"
+
+# Validate arguments
+if [ -z "$VERSION" ]; then
+  echo -e "${RED}❌ ERROR: Version number required${NC}"
+  echo ""
+  echo "Usage: ./scripts/create-package.sh <version>"
+  echo "Example: ./scripts/create-package.sh 2.3.0"
+  echo ""
+  echo "Prerequisites:"
+  echo "  1. Run: ./scripts/prepare-release.sh $VERSION"
+  echo "  2. Verify export structure validated"
+  echo "  3. Then run this script to create .tar.gz"
+  echo ""
+  exit 1
+fi
+
+# Validate version format
+if ! [[ $VERSION =~ ^[0-9]+\.[0-9]+\.[0-9]+$ ]]; then
+  echo -e "${RED}❌ ERROR: Invalid version format${NC}"
+  echo "Expected: X.Y.Z (e.g., 2.3.0)"
+  echo "Got: $VERSION"
+  exit 1
+fi
+
 # Configuration
-OUTPUT_DIR="./dist"
-VERSION="2.0.0"
-FORMAT="tar.gz"
-PACKAGE_NAME="context-engineering-os"
+WORKSPACE_DIR="/Users/latifhorst/cursor projects/WorkspaceOS-1"
+SOURCE_DIR="/tmp/WorkspaceOS-v${VERSION}-EXPORT"
+OUTPUT_DIR="$WORKSPACE_DIR/dist"
+PACKAGE_NAME="WorkspaceOS-v${VERSION}"
 
-# Parse arguments
-while [[ $# -gt 0 ]]; do
-    case $1 in
-        --output)
-            OUTPUT_DIR="$2"
-            shift 2
-            ;;
-        --version)
-            VERSION="$2"
-            shift 2
-            ;;
-        --format)
-            FORMAT="$2"
-            shift 2
-            ;;
-        *)
-            echo "Unknown option: $1"
-            exit 1
-            ;;
-    esac
-done
-
-echo -e "${BLUE}Creating Context Engineering OS Package${NC}"
-echo "Version: $VERSION"
-echo "Output: $OUTPUT_DIR"
-echo "Format: $FORMAT"
 echo ""
+echo -e "${BLUE}════════════════════════════════════════════════════════════${NC}"
+echo -e "${BLUE}  Creating WorkspaceOS Distribution Package${NC}"
+echo -e "${BLUE}════════════════════════════════════════════════════════════${NC}"
+echo ""
+echo "Version: v$VERSION"
+echo "Source: $SOURCE_DIR"
+echo "Output: $OUTPUT_DIR"
+echo ""
+
+# Verify source directory exists
+if [ ! -d "$SOURCE_DIR" ]; then
+  echo -e "${RED}❌ ERROR: Export directory not found${NC}"
+  echo "Expected: $SOURCE_DIR"
+  echo ""
+  echo "Run prepare-release.sh first:"
+  echo "  ./scripts/prepare-release.sh $VERSION"
+  exit 1
+fi
 
 # Create output directory
 mkdir -p "$OUTPUT_DIR"
 
-# Create temporary staging directory
-STAGING_DIR=$(mktemp -d)
-PACKAGE_DIR="$STAGING_DIR/$PACKAGE_NAME"
-mkdir -p "$PACKAGE_DIR"
+# Step 1: Validate export structure
+echo -e "${BLUE}[1/3] Validating export structure...${NC}"
+cd "$SOURCE_DIR"
 
-echo -e "${BLUE}▶${NC} Copying files to staging directory..."
-
-# Copy essential directories
-cp -r personal-context "$PACKAGE_DIR/" 2>/dev/null || mkdir -p "$PACKAGE_DIR/personal-context"
-cp -r knowledge "$PACKAGE_DIR/" 2>/dev/null || mkdir -p "$PACKAGE_DIR/knowledge"
-cp -r projects "$PACKAGE_DIR/" 2>/dev/null || mkdir -p "$PACKAGE_DIR/projects"
-cp -r templates "$PACKAGE_DIR/"
-cp -r scripts "$PACKAGE_DIR/"
-cp -r logs "$PACKAGE_DIR/" 2>/dev/null || mkdir -p "$PACKAGE_DIR/logs"
-cp -r assets "$PACKAGE_DIR/" 2>/dev/null || mkdir -p "$PACKAGE_DIR/assets"
-
-# Copy root files
-cp install.sh "$PACKAGE_DIR/"
-cp INSTALL-GUIDE.md "$PACKAGE_DIR/"
-cp README.md "$PACKAGE_DIR/" 2>/dev/null || echo "# Context Engineering OS v$VERSION" > "$PACKAGE_DIR/README.md"
-
-# Copy .cursorrules if it exists
-if [ -f "artifacts/.cursorrules-enhanced" ]; then
-    cp artifacts/.cursorrules-enhanced "$PACKAGE_DIR/.cursorrules"
-elif [ -f ".cursorrules" ]; then
-    cp .cursorrules "$PACKAGE_DIR/"
+if [ -f "./scripts/validate-export-structure.sh" ]; then
+    if ./scripts/validate-export-structure.sh; then
+        echo -e "${GREEN}✓ Export structure validated${NC}"
+    else
+        echo -e "${RED}❌ Export validation failed${NC}"
+        echo "Fix export structure before creating package"
+        exit 1
+    fi
+else
+    echo -e "${YELLOW}⚠ validate-export-structure.sh not found${NC}"
+    echo "Proceeding with basic checks..."
+    
+    # Basic structure check
+    if [ ! -d "scripts" ] || [ ! -d "knowledge" ] || [ ! -d ".cursor" ]; then
+        echo -e "${RED}❌ Missing required directories${NC}"
+        exit 1
+    fi
+    echo -e "${GREEN}✓ Basic structure present${NC}"
 fi
+echo ""
 
-# Make scripts executable
-chmod +x "$PACKAGE_DIR/scripts/"*.sh
-chmod +x "$PACKAGE_DIR/install.sh"
+# Step 2: Create tar.gz package
+echo -e "${BLUE}[2/3] Creating tar.gz archive...${NC}"
 
-echo -e "${GREEN}✓${NC} Files copied"
+# Change to parent directory for packaging
+cd /tmp
 
-# Create VERSION file
-echo "$VERSION" > "$PACKAGE_DIR/VERSION"
+# Remove old package if exists
+rm -f "$PACKAGE_NAME.tar.gz" 2>/dev/null || true
 
 # Create package
-cd "$STAGING_DIR"
+tar -czf "$PACKAGE_NAME.tar.gz" "WorkspaceOS-v${VERSION}-EXPORT"
 
-if [ "$FORMAT" = "tar.gz" ] || [ "$FORMAT" = "both" ]; then
-    echo -e "${BLUE}▶${NC} Creating tar.gz package..."
-    tar -czf "$PACKAGE_NAME-$VERSION.tar.gz" "$PACKAGE_NAME"
-    mv "$PACKAGE_NAME-$VERSION.tar.gz" "$OUTPUT_DIR/"
-    echo -e "${GREEN}✓${NC} Created: $OUTPUT_DIR/$PACKAGE_NAME-$VERSION.tar.gz"
-fi
+# Move to dist directory
+mv "$PACKAGE_NAME.tar.gz" "$OUTPUT_DIR/"
 
-if [ "$FORMAT" = "zip" ] || [ "$FORMAT" = "both" ]; then
-    echo -e "${BLUE}▶${NC} Creating zip package..."
-    zip -r "$PACKAGE_NAME-$VERSION.zip" "$PACKAGE_NAME" > /dev/null
-    mv "$PACKAGE_NAME-$VERSION.zip" "$OUTPUT_DIR/"
-    echo -e "${GREEN}✓${NC} Created: $OUTPUT_DIR/$PACKAGE_NAME-$VERSION.zip"
-fi
+SIZE=$(du -h "$OUTPUT_DIR/$PACKAGE_NAME.tar.gz" | cut -f1)
+echo -e "${GREEN}✓ Package created: $SIZE${NC}"
+echo ""
 
-# Cleanup
-rm -rf "$STAGING_DIR"
+# Step 3: Create unpacked version in dist
+echo -e "${BLUE}[3/3] Creating unpacked version...${NC}"
 
-# Show package info
+# Copy export to dist (unpacked)
+UNPACKED_DIR="$OUTPUT_DIR/workspaceos-v$VERSION"
+rm -rf "$UNPACKED_DIR" 2>/dev/null || true
+cp -r "$SOURCE_DIR" "$UNPACKED_DIR"
+
+echo -e "${GREEN}✓ Unpacked version created${NC}"
 echo ""
-echo -e "${GREEN}Package created successfully!${NC}"
+
+# Summary
+echo -e "${GREEN}════════════════════════════════════════════════════════════${NC}"
+echo -e "${GREEN}✅ DISTRIBUTION PACKAGE COMPLETE${NC}"
+echo -e "${GREEN}════════════════════════════════════════════════════════════${NC}"
 echo ""
-echo "Package details:"
-if [ "$FORMAT" = "tar.gz" ] || [ "$FORMAT" = "both" ]; then
-    SIZE=$(du -h "$OUTPUT_DIR/$PACKAGE_NAME-$VERSION.tar.gz" | cut -f1)
-    echo "  • $PACKAGE_NAME-$VERSION.tar.gz ($SIZE)"
-fi
-if [ "$FORMAT" = "zip" ] || [ "$FORMAT" = "both" ]; then
-    SIZE=$(du -h "$OUTPUT_DIR/$PACKAGE_NAME-$VERSION.zip" | cut -f1)
-    echo "  • $PACKAGE_NAME-$VERSION.zip ($SIZE)"
-fi
+echo "Created:"
+echo "  • $OUTPUT_DIR/$PACKAGE_NAME.tar.gz ($SIZE)"
+echo "  • $OUTPUT_DIR/workspaceos-v$VERSION/ (unpacked)"
 echo ""
-echo "To test installation:"
-echo "  cd /tmp"
-echo "  tar -xzf $OUTPUT_DIR/$PACKAGE_NAME-$VERSION.tar.gz"
-echo "  cd $PACKAGE_NAME"
-echo "  ./install.sh --dry-run"
+echo "Next steps:"
+echo "  1. Test package:"
+echo "     cd /tmp && tar -xzf $OUTPUT_DIR/$PACKAGE_NAME.tar.gz"
+echo "     cd WorkspaceOS-v${VERSION}-EXPORT && ./install.sh --dry-run"
 echo ""
+echo "  2. Deploy to GitHub (when ready)"
+echo ""
+
+exit 0

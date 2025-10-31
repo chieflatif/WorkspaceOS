@@ -1,11 +1,9 @@
 ---
-type: guide
+type: governance-policy
 status: active
-created: 2025-10-15
-updated: 2025-10-15
+created: 2025-10-15 00:00
+updated: 2025-10-20 19:34
 tags: [system-overview, prompt-engineering, context-engineering, architecture, agent-transfer]
-purpose: Comprehensive system documentation for transferring WorkspaceOS architecture and philosophy to another AI agent
-audience: AI agents, system architects, knowledge engineers
 ---
 
 # WorkspaceOS - Comprehensive System Overview for Agent Transfer
@@ -350,8 +348,8 @@ Create → Validate → Test → Version → Link → Index → Graph → Mainta
 ---
 type: guide|research|decision|template|status|meeting-notes|expert-system
 status: draft|active|archived|deprecated
-created: YYYY-MM-DD
-updated: YYYY-MM-DD
+created: YYYY-MM-DD HH:MM
+updated: YYYY-MM-DD HH:MM
 tags: [tag1, tag2, tag3]
 summary: One-line description
 relations:
@@ -1056,8 +1054,8 @@ Over Time:
 ---
 type: guide|research|decision|template|status|meeting-notes|expert-system
 status: draft|active|archived|deprecated
-created: YYYY-MM-DD
-updated: YYYY-MM-DD
+created: YYYY-MM-DD HH:MM
+updated: YYYY-MM-DD HH:MM
 tags: [tag1, tag2, tag3, tag4]
 summary: One-sentence summary of document purpose
 relations:
@@ -1076,8 +1074,8 @@ audience: [optional] Who this document is for
 
 - **type:** Document classification (determines what processing applies)
 - **status:** Lifecycle state (helps find current vs archived)
-- **created:** Timestamp when document created
-- **updated:** Last modification timestamp
+- **created:** Timestamp when document created (format: YYYY-MM-DD HH:MM)
+- **updated:** Last modification timestamp (format: YYYY-MM-DD HH:MM)
 - **tags:** Searchable keywords (must be array for parsing)
 - **summary:** One-line description (used in search results)
 - **relations:** Array of related document paths (enables knowledge graph)
@@ -1171,8 +1169,8 @@ Before saving any markdown file:
    - File names in relations exist? ✓/✗
    - No circular dependencies? ✓/✗
    
-4. DATE CHECK
-   - Dates in YYYY-MM-DD format? ✓/✗
+4. TIMESTAMP CHECK
+   - Timestamps in YYYY-MM-DD HH:MM format? ✓/✗
    - Updated >= created? ✓/✗
    
 Result: ✓ All pass → Save and proceed
@@ -1940,8 +1938,8 @@ Checks:
   ✓ Frontmatter present at top
   ✓ type field exists and valid
   ✓ status field exists and valid
-  ✓ created field in YYYY-MM-DD format
-  ✓ updated field in YYYY-MM-DD format
+  ✓ created field in YYYY-MM-DD HH:MM format
+  ✓ updated field in YYYY-MM-DD HH:MM format
   ✓ tags field is array format [tag1, tag2]
   ✓ No required field is missing
   ✓ File not empty

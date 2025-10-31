@@ -1,12 +1,10 @@
 ---
-type: [document-type]
-category: [category]
-status: draft
-created: YYYY-MM-DD
-updated: YYYY-MM-DD
+type: document
+status: active
+created: YYYY-MM-DD HH:MM
+updated: 2025-10-20 19:34
 tags: [tag1, tag2, tag3]
-related-docs:
-  - path/to/related-doc.md
+relations: 
 ---
 
 # [Document Title]

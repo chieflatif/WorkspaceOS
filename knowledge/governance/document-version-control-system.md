@@ -1,14 +1,10 @@
 ---
-type: guide
+type: governance-policy
 status: active
 created: 2025-10-15
-updated: 2025-10-15
+updated: 2025-10-20 19:34
 tags: [version-control, document-management, automation, ai-behavior, safety]
-purpose: Document the automatic version control system for workspace documents
-relations:
-  - "scripts/archive-document-version.sh"
-  - "scripts/purge-old-versions.sh"
-  - "scripts/safe-document-edit.sh"
+relations: 
 ---
 
 # Document Version Control System

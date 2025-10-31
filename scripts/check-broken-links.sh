@@ -66,25 +66,47 @@ check_link() {
     fi
 }
 
-# Process all markdown files
+# Process all markdown files with timeout protection
+START_TIME=$(date +%s)
+FILE_COUNT=0
+MAX_FILES=2000  # Safety limit to prevent hangs
+
 while IFS= read -r file; do
-    # Skip certain directories
-    if [[ "$file" =~ \.archive/ ]] || [[ "$file" =~ node_modules/ ]] || [[ "$file" =~ \.git/ ]]; then
+    # Skip certain directories and file types
+    if [[ "$file" =~ \.archive/ ]] || [[ "$file" =~ node_modules/ ]] || [[ "$file" =~ \.git/ ]] || \
+        [[ "$file" =~ import-intake/quarantine/ ]] || [[ "$file" =~ import-intake/raw/ ]] || \
+        [[ "$file" =~ \.temp/ ]] || [[ "$file" =~ \.tmp/ ]]; then
         continue
     fi
-    
+
+    FILE_COUNT=$((FILE_COUNT + 1))
+
+    # Safety check: if we've processed too many files, warn and continue
+    if [ $FILE_COUNT -gt $MAX_FILES ]; then
+        echo -e "${YELLOW}⚠ Processed $MAX_FILES files, stopping to prevent timeout${NC}"
+        break
+    fi
+
+    # Timeout check: if script has been running too long, exit gracefully
+    CURRENT_TIME=$(date +%s)
+    ELAPSED=$((CURRENT_TIME - START_TIME))
+    if [ $ELAPSED -gt 300 ]; then  # 5 minute timeout
+        echo -e "${YELLOW}⚠ Script timeout after 5 minutes, stopping gracefully${NC}"
+        break
+    fi
+
     TOTAL_FILES=$((TOTAL_FILES + 1))
     BROKEN_LINKS=()
-    
+
     # Extract links from frontmatter (related field)
     if head -n 1 "$file" | grep -q "^---$"; then
         FRONTMATTER=$(sed -n '/^---$/,/^---$/p' "$file" | sed '1d;$d')
-        
+
         # Look for related field
         if echo "$FRONTMATTER" | grep -q "^related:"; then
             # Extract links from related field (handles both list and inline formats)
             RELATED_LINKS=$(echo "$FRONTMATTER" | sed -n '/^related:/,/^[a-z]/p' | grep -E '^\s*-\s*' | sed 's/^\s*-\s*//' | tr -d ' "')
-            
+
             while IFS= read -r link; do
                 if [ -n "$link" ]; then
                     if ! check_link "$file" "$link"; then
@@ -95,10 +117,10 @@ while IFS= read -r file; do
             done <<< "$RELATED_LINKS"
         fi
     fi
-    
+
     # Extract markdown links from content [text](path)
     CONTENT_LINKS=$(grep -oE '\[([^\]]+)\]\(([^)]+)\)' "$file" | sed 's/.*(\(.*\))/\1/' || true)
-    
+
     while IFS= read -r link; do
         if [ -n "$link" ]; then
             if ! check_link "$file" "$link"; then
@@ -107,7 +129,7 @@ while IFS= read -r file; do
             fi
         fi
     done <<< "$CONTENT_LINKS"
-    
+
     # Report results for this file
     if [ ${#BROKEN_LINKS[@]} -eq 0 ]; then
         echo -e "${GREEN}✓${NC} $file"
@@ -118,7 +140,7 @@ while IFS= read -r file; do
         done
         FILES_WITH_BROKEN_LINKS=$((FILES_WITH_BROKEN_LINKS + 1))
     fi
-    
+
 done < <(find "$CHECK_DIR" -name "*.md" -type f)
 
 # Summary
@@ -131,6 +153,18 @@ echo "Total files checked: $TOTAL_FILES"
 echo "Files with broken links: $FILES_WITH_BROKEN_LINKS"
 echo "Total broken links: $TOTAL_BROKEN_LINKS"
 echo ""
+
+if [ $FILE_COUNT -ge $MAX_FILES ]; then
+    echo -e "${YELLOW}⚠ Warning: Script stopped early after processing $MAX_FILES files${NC}"
+    echo -e "${YELLOW}⚠ Run again to check remaining files${NC}"
+    echo ""
+fi
+
+if [ $ELAPSED -ge 300 ]; then
+    echo -e "${YELLOW}⚠ Warning: Script stopped early due to 5-minute timeout${NC}"
+    echo -e "${YELLOW}⚠ Run again to check remaining files${NC}"
+    echo ""
+fi
 
 if [ $TOTAL_BROKEN_LINKS -gt 0 ]; then
     echo -e "${RED}Found broken links. Please fix them.${NC}"

@@ -39,7 +39,7 @@ Workflow frontmatter specifies required contexts:
 ---
 name: Content Creation Workflow
 required_contexts:
-  brand_voice: "personal-context/communication/brand-voice.md"
+  brand_voice: "personal-context/communication/pipeline-rebel-brand-voice.md"
   style_guide: "knowledge/best-practices/writing-style-guide.md"
   templates: "templates/posts/"
 ---

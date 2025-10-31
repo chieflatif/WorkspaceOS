@@ -1,63 +1,54 @@
 ---
-type: architecture
+type: governance-policy
 status: active
-created: 2025-10-16
-updated: 2025-10-16
+created: 2025-10-16 00:00
+updated: 2025-10-20 19:34
 tags: [tier-1, foundation, locked, os-core, 7-stage-pipeline, voice-first, evidence-first]
-relations: [WORKSPACEOS-1-DEFINITION.md, os-change-control-policy.md, validation-result-format.md, ../../../assets/tier-1-complete-architecture.md]
-summary: Tier 1 global OS foundation specification - locked core for WorkspaceOS-1 and future systems. Includes 7-stage processing pipeline, voice-first protocol, evidence-first methodology, AI behavior governance, and validation framework.
+relations: [WORKSPACEOS-1-DEFINITION.md, os-change-control-policy.md, validation-result-format.md]
 ---
 
 # TIER 1 ARCHITECTURE: Global OS Foundation
 
 **The Locked Core Operating System Layer**
 
-**Version:** 1.0.0  
-**Status:** ACTIVE  
-**Applies To:** WorkspaceOS-1, VibeOS, all derived systems  
-**Last Updated:** 2025-10-16
+**Version:** 1.1.0
+**Status:** ACTIVE
+**Applies To:** WorkspaceOS-1, VibeOS, all derived systems
+**Last Updated:** 2025-10-19
 
 ---
 
-## ⚠️ CRITICAL: TIER 1 IS LOCKED
+## ⚠️ CRITICAL: TIER 1 IS THE LOCKED FOUNDATION
 
-**This document defines the Tier 1 core operating system layer.**
+This document defines the **Tier 1** core operating system layer. It is the global, shared, and locked-down foundation upon which the entire Behavioral Cascade Pyramid is built.
 
 **IMPORTANT:** Tier 1 is locked by design:
-- Changes require formal OS Change Control Protocol
-- All changes must be explicitly approved
-- Updates must be tested across all systems
-- Version control is mandatory
-- Breaking changes require major version bump
+- Changes require formal OS Change Control Protocol.
+- All changes must be explicitly approved.
+- Version control is mandatory.
 
-**See:** `os-change-control-policy.md` for change procedures
+**See:** `os-change-control-policy.md` for change procedures.
 
 ---
 
 ## EXECUTIVE SUMMARY
 
-**Tier 1** is the shared, global, locked-down operating system foundation that serves as the core for:
-- WorkspaceOS-1 (this workspace)
-- VibeOS (autonomous development OS)
-- Any future workspace derivatives
+**Tier 1** is the foundational OS layer that provides the core processing pipeline and behavioral principles for all derived systems (WorkspaceOS, VibeOS, etc.). It serves as the stable base for the higher, more dynamic tiers of the architecture.
 
 ### Key Properties
 
-✅ **Shared Across Systems** - Same Tier 1 for WorkspaceOS and VibeOS  
-✅ **Locked By Design** - Controlled changes only  
-✅ **7-Stage Pipeline** - Proven processing architecture  
-✅ **Voice-First** - Natural language as primary interface  
-✅ **Evidence-First** - Verification before action  
-✅ **Simplicity-First** - Elegant, effective, minimal  
-✅ **AI Governance** - Rules for consistent behavior  
-✅ **Document-Centric** - Knowledge as core asset
+✅ **Global Foundation** - The common base for all systems.
+✅ **Locked By Design** - Changes are controlled and deliberate.
+✅ **7-Stage Pipeline** - The proven processing architecture for every interaction.
+✅ **Core Principles** - Enforces Evidence-First, Tool-First, and Simplicity-First methodologies.
+✅ **AI Governance** - Provides the baseline rules for consistent agent behavior.
 
 ### What Tier 1 Does NOT Include
 
-❌ Personal preferences (Tier 2)  
-❌ Business-specific rules (Tier 2)  
-❌ User customizations (Tier 3)  
-❌ Project-specific context (workspace data)
+This document exclusively defines the foundational layer. It does **not** define:
+❌ The specific triggers for behavior (Tier 2: Memories)
+❌ The system-specific rules or pointers (Tier 3: Project Rules)
+❌ The detailed procedural instructions (Tier 4: SOP Libraries)
 
 ---
 
@@ -658,8 +649,8 @@ Every document MUST have:
 ---
 type: [architecture|guide|documentation|decision|status|other]
 status: [active|draft|archived|deprecated]
-created: YYYY-MM-DD
-updated: YYYY-MM-DD
+created: YYYY-MM-DD HH:MM
+updated: YYYY-MM-DD HH:MM
 tags: [tag1, tag2, tag3]
 relations: [related-file-1.md, related-file-2.md]
 summary: One-sentence summary of content
@@ -684,30 +675,30 @@ Documents/
 - Kebab-case for filenames: `my-document-title.md`
 - Descriptive, searchable names
 - No abbreviations that won't be understood
-- Date format: YYYY-MM-DD when relevant
+- Timestamp format: YYYY-MM-DD HH:MM for frontmatter dates
 
 ---
 
 ## SECTION 6: VALIDATION & QUALITY GATES
 
-### 6.1 Three-Tier Validation System
+### 6.1 Validation Levels System
 
-**Tier 1: ALWAYS RUN (Critical, <2 seconds)**
+**Level 1: ALWAYS RUN (Critical, <2 seconds)**
 - After EVERY file creation/modification
 - Run: `./scripts/quick-validate.sh [filename]`
 - Check: Frontmatter present, required fields complete
 - Action: Fix errors immediately before proceeding
 
-**Tier 2: SITUATIONAL (Medium, 5-10 seconds)**
-- When changes affect relationships
+**Level 2: SITUATIONAL (Medium, 5-10 seconds)**
+- When changes affect document relationships
 - Run: `check-broken-links.sh` (when adding relations)
 - Run: `check-dependencies.sh` (when deleting/moving files)
 - Action: Fix critical errors
 
-**Tier 3: PERIODIC (Full, 30+ seconds)**
-- On user request or after 5+ file changes
+**Level 3: PERIODIC (Full, 30+ seconds)**
+- On user request or after significant changes
 - Run: `automated-maintenance.sh`
-- Action: Fix issues as needed
+- Action: Report and fix issues as needed
 
 ### 6.2 Validation Result Format
 
@@ -728,43 +719,39 @@ OR if validation fails:
 
 ---
 
-## SECTION 7: TIER 1 INTEGRATION WITH TIER 2
+## SECTION 7: SYSTEM INTEGRATION MODEL
 
-### 7.1 How Tier 1 and Tier 2 Work Together
+### 7.1 How the Architectural Layers Work Together
+
+The overall system architecture is composed of distinct layers, with Tier 1 serving as the universal foundation.
 
 ```
-Tier 1: Global Foundation (Locked)
-├─ 7-stage pipeline
-├─ Voice protocol
-├─ Evidence methodology
-├─ AI behavior rules
-└─ Validation framework
+Layer 1: Global Foundation (Tier 1 - This Document)
+├─ Provides the core processing pipeline and principles.
+└─ Is shared by all systems.
    ↓ APPLIES TO
    ↓
-Tier 2: WorkspaceOS-1 Specific (Flexible)
-├─ Business-specific rules
-├─ Personal customizations
-├─ Workflow automations
-├─ Expert systems
-└─ Context extensions
+Layer 2: System-Specific Logic (Tiers 2, 3, 4)
+├─ Tier 2: Memories (Global behavioral triggers)
+├─ Tier 3: Project Rules (System-specific switchboard)
+├─ Tier 4: SOP Library (System-specific procedures)
+└─ Defines the unique behavior of a specific system (e.g., WorkspaceOS vs. VibeOS).
    ↓ APPLIES TO
    ↓
-Tier 3: User Personalization (Individual)
+Layer 3: User Personalization
 ├─ User preferences
-├─ Personal settings
-├─ Custom hotkeys
-└─ Individual context
+├─ Personal settings & context
+└─ Individual working style
 ```
 
 ### 7.2 Tier 1 Modifications
 
-**To modify Tier 1:**
+**To modify this Tier 1 Foundation:**
 1. Follow OS Change Control Protocol
 2. Document justification
 3. Get explicit approval
 4. Test across all systems
 5. Update version number
-6. Notify all stakeholders
 
 **See:** `os-change-control-policy.md`
 

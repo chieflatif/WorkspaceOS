@@ -1,11 +1,10 @@
 ---
-type: guide
+type: governance-policy
 status: active
 created: 2025-10-16
-updated: 2025-10-16
+updated: 2025-10-20 19:34
 tags: [tier-1, tier-2, integration, manual, architecture, governance]
 relations: [TIER-1-ARCHITECTURE.md, TIER-1-IMPLEMENTATION-GUIDE.md, os-change-control-policy.md, WORKSPACEOS-1-DEFINITION.md]
-summary: Technical manual for Tier 1 and Tier 2 integration. Explains boundaries, inheritance, modification procedures, upgrade strategies, and testing approaches.
 ---
 
 # TIER 1 & TIER 2 INTEGRATION MANUAL

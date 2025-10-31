@@ -76,6 +76,67 @@ Run these checks:
 - System documentation = SYSTEM-GUIDE.md (for AI indexing and user reference)
 - All other docs should be task-specific or requested deliverables
 
+## REFERENCE TO SOP LIBRARY
+
+For detailed artifact vs conversation decisions and document size limits:
+- **SOP§1.1**: Artifacts vs. Conversation
+- **SOP§1.2**: Document Size Limits
+
+## DEFAULT MODE: CONVERSATIONAL RESPONSE
+
+**Rule:** Answer questions in the conversation window. Do NOT create documents.
+
+**Exceptions (ONLY create artifacts when):**
+1. User explicitly requests: "Create a document for X"
+2. It's a deliverable: LinkedIn post, proposal, email, plan
+3. Collaborative drafting: "Let's work on this together" (implies iteration/review)
+
+**Never create:**
+- Guides about your own work
+- Session summaries (unless user says "wrap up")
+- Implementation reports
+- Quick-start guides
+- Explanations of what you just did
+
+## THREE DOCUMENT TYPES
+
+### 1. User Documents (for user to read)
+**Purpose:** User reads once and acts
+**Length:** ≤400 lines (strict), optimal 200-300
+**Examples:** LinkedIn posts, proposals, emails, exec summaries, action plans
+**Tag:** `type: [specific-type]` (no special doc-type tag)
+
+### 2. System Documents (for system context)
+**Purpose:** System loads for context assembly and workflows
+**Length:** ≤600 lines (if longer, create synthesis summary), optimal 300-500
+**Examples:** Workflows, templates, research synthesis, CLIENT-RECORD.md, STATUS.md
+**Tag:** `doc-type: system-context`
+
+### 3. OS/Behavioral Documents (PROTECTED)
+**Purpose:** Control system behavior and operations
+**Length:** Variable (as needed for clarity)
+**Examples:** .mdc files, SOP Library, memories, governance policies, validation scripts
+**Protection:** Requires backup + approval before modification (see os-protection.mdc)
+**Tag:** `doc-type: os-behavioral` or no tag (scripts, .mdc files)
+
+## DOCUMENT TYPE DETECTION
+
+**User doc (≤400 lines) if:**
+- User will read it once and take action
+- It's a deliverable or client-facing content
+- Purpose is to inform a decision or provide instructions
+
+**System doc (detailed) if:**
+- System will load it for context assembly
+- It's a workflow, template, or reference
+- Purpose is to guide AI behavior or provide domain expertise
+
+**OS doc (protected) if:**
+- It controls system behavior (.mdc, SOP, memories)
+- It's a validation or operational script
+- It's governance/architecture policy
+- Modification affects how system operates
+
 ## ARTIFACTS VS CONVERSATION
 
 **Create artifact when:**

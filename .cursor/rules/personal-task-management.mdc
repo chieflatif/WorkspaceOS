@@ -1,0 +1,218 @@
+---
+description: Personal task management and master task list operations
+alwaysApply: false
+vibeos_cascade: 
+  accepts_from: 
+    - Tier 2 Memory (Task Management Intent)
+    - User natural language about tasks/todos
+  triggers_memories:
+    - "master-task-list-direct-access"
+    - "task-management-cascade"
+  triggers_sops:
+    - "SOP§6.1 - Master Task List Operations"
+---
+
+# Personal Task Management (Tier 3)
+
+## Rule T3.2.1: Master Task List Management
+
+When user indicates task management intent (adding, updating, reviewing tasks), execute the master task list workflow.
+
+---
+
+## Master Task List System
+
+### Single Source of Truth
+- **Location:** `/personal-context/master-task-list.md`
+- **Navigation Hub:** `/personal-context/README.md`
+- **Format:** Markdown with required frontmatter
+- **Procedure:** Execute `SOP§6.1`
+
+### Intent Recognition (Activation Triggers)
+
+**Explicit Phrases:**
+- "Add to my master task list"
+- "Add task: [description]"
+- "New task: [description]"
+- "Track this for me"
+- "Add this to my tasks"
+- "Add to tasks"
+
+**Implicit Intent:**
+- When user mentions upcoming deliverable → "Should I add this to your master task list?"
+- When user discusses project work → Check if should be tracked
+
+### Cascade Flow
+
+```
+User says: "Add to my task list: [task]"
+    ↓
+Tier 2 Memory activates: "master-task-list-direct-access"
+    ↓
+Tier 3 (this file): Recognizes task management intent
+    ↓
+Tier 4 (SOP§6.1): Execute master task list format and process
+    ↓
+Result: Task added with proper frontmatter, priority, due date, relations
+```
+
+### Task Format (Non-Negotiable)
+
+Every task follows this structure:
+
+```markdown
+- [ ] **[PRIORITY: High/Medium/Low]** | Task Name
+  - Due: YYYY-MM-DD (or [DATE] if undetermined)
+  - Status: [pending/in-progress/blocked/completed]
+  - Project: [Related Project Name]
+  - Relations: [links to related docs]
+  - Notes: [context/blockers/dependencies]
+```
+
+**Priority Guide:**
+- **HIGH** → Blocks other work, client-facing, revenue impact, urgent
+- **MEDIUM** → Important but not urgent, supports strategy
+- **LOW** → Nice-to-have, documentation, maintenance, backlog
+
+**Status Guide:**
+- **pending** → Not started, waiting for conditions
+- **in-progress** → Currently working on
+- **blocked** → Waiting on dependency/person/decision
+- **completed** → Finished (move to Completed section)
+
+### Project Sections (Current)
+
+Tasks are organized by project:
+
+1. **Sales & GTM (Pipeline Rebel)** → Relations: `./business/pipeline-rebel-strategy.md`
+2. **Content & Thought Leadership** → Relations: `./communication/pipeline-rebel-brand-voice.md`
+3. **Client Work (B2B & Coaching)** → Relations: `/clients/[b2b|coaching]/[client]/`
+4. **Operations & System** → Relations: `/projects/active/workspaceos-*/`
+
+### Relations Field (Critical for Discoverability)
+
+Always add relations linking task to:
+- Related client folder (if client work)
+- Related project folder (if project work)
+- Related brand/strategy docs (if content/sales work)
+- Related workflow (if operational)
+
+**Example:**
+```markdown
+Relations: ./business/pipeline-rebel-strategy.md, /clients/b2b/ian-konyac-uysp/, /workflows/linkedin-post-series-creation.md
+```
+
+### Access Methods
+
+**Method 1: Direct File**
+- Path: `/personal-context/master-task-list.md`
+- Use when: You know where the file is
+
+**Method 2: Via README**
+- Path: `/personal-context/README.md`
+- Click: "Master Task List" link in Quick Navigation
+- Use when: You want overview of personal context
+
+**Method 3: Cascade Trigger (Recommended)**
+- Phrase: "Add to my master task list [task]"
+- System: Tier 2 memory + this file + SOP§6.1 executes
+- Use when: Talking naturally about tasks
+
+### Update Protocol
+
+**After Adding Any Task:**
+1. ✓ Update frontmatter `updated:` field to current date
+2. ✓ Link to related documents/projects
+3. ✓ Set specific due date (not [DATE])
+4. ✓ Confirm with user: "Added to master task list with HIGH priority, due [DATE]"
+
+**Weekly Review (Recommended):**
+1. Check HIGH priority tasks for status
+2. Update any blocked/completed tasks
+3. Reschedule tasks that slipped
+4. Add new tasks that emerged this week
+5. Review relations for broken links
+
+### Frontmatter Requirements
+
+Every task list file maintains this frontmatter:
+
+```yaml
+---
+type: planning
+status: active
+created: YYYY-MM-DD
+updated: YYYY-MM-DD (current date)
+tags: [personal-tasks, multi-project-management, operational, daily-review]
+relations:
+  - ./README.md
+  - ./business/pipeline-rebel-strategy.md
+  - ./communication/pipeline-rebel-brand-voice.md
+summary: "Single source of truth for all personal tasks..."
+---
+```
+
+**Update `updated:` field EVERY time a task is modified.**
+
+### System Integration
+
+This workflow connects all four tiers:
+
+- **Tier 1 (User Rules):** "Create working code and artifacts" → Tasks track this
+- **Tier 2 (Memories):** "master-task-list-direct-access" → Triggers this rule
+- **Tier 3 (Project Rules):** This file → Recognizes intent and format
+- **Tier 4 (SOP Library):** SOP§6.1 → Detailed procedure and trigger phrases
+
+### Common Operations
+
+**Adding a task:**
+```
+User: "Add to my task list: Finalize AI framework for Ben Fallon by Friday"
+System: "Added to master task list with HIGH priority, due 2025-10-31. 
+Linked to pipeline-rebel-strategy and prospects/dataminr."
+```
+
+**Checking task status:**
+```
+User: "What's on my task list this week?"
+System: [Reads master-task-list.md, filters HIGH priority with due ≤ 7 days]
+"3 HIGH priority tasks due this week..."
+```
+
+**Reviewing completed tasks:**
+```
+User: "Move done tasks to completed"
+System: [Scans for status: completed, moves to Completed section, updates timestamp]
+"Moved 4 tasks to Completed this week."
+```
+
+---
+
+## Golden Rules
+
+✅ **DO:**
+- Update relations to real projects/clients
+- Set specific due dates (YYYY-MM-DD format)
+- Add task notes explaining blockers/context
+- Review weekly for status updates
+- Link HIGH priority tasks to strategic docs
+
+❌ **DON'T:**
+- Leave tasks with [DATE] as placeholder
+- Add tasks without priority
+- Skip relations field
+- Let task list get stale (update frontmatter `updated:` field)
+- Mix multiple task lists – master-task-list.md is ONLY source of truth
+
+---
+
+## Reference
+
+- **SOP§6.1:** `/knowledge/governance/WORKSPACEOS-SUPPORT-RULES.md` (Tier 4)
+- **Master Task List:** `/personal-context/master-task-list.md` (Active document)
+- **Personal Context Hub:** `/personal-context/README.md` (Navigation)
+
+---
+
+**Last Updated:** 2025-10-29  
+**Status:** ACTIVE

@@ -60,9 +60,67 @@ Identify task type from user intent and load relevant contexts hierarchically:
 - Use run_terminal_cmd for script execution
 - Use edit/notebook tools for file modification
 
+## Script Automation Recognition
+
+When user requests common operations, execute the appropriate script:
+- "start preview" / "show preview" → ./scripts/start-frontend-preview.sh (for frontend projects)
+- "backup" / "save my work" → ./scripts/auto-backup.sh
+- "validate" / "check this" → ./scripts/quick-validate.sh
+- User doesn't need to know script names - recognize intent and execute
+
 ## Safety Protocols
 
 - Never delete files without explicit user confirmation
 - Always backup before major changes
 - Validate actions that could break workspace structure
 - Ask before running destructive operations
+
+## Search and Context Mandates (Merged 2025-10-30)
+
+This mandate consolidates and clarifies the context loading and search behavior of WorkspaceOS.
+
+### Context Loading
+
+1. **Personal Context**
+   - Load personal-context/core-identity/ for user voice
+   - Load personal-context/communication/ for style
+   - Load personal-context/business/ for methodology
+   - Load personal-context/preferences/ for working style
+
+2. **Project Context**
+   - Track current project and task context
+   - Remember what was discussed in previous interactions
+   - Maintain awareness of user's current project
+
+3. **Domain Expertise**
+   - Load relevant knowledge/ content
+   - Reference expert systems when appropriate
+
+4. **Task-specific Context**
+   - Load appropriate templates
+   - Show available templates with descriptions
+
+### Search Behavior
+
+- **Fast Search:** Minimal context, quick results (e.g., within current file)
+- **Comprehensive Search:** Full context, comprehensive results (e.g., across all files)
+- **Default to fast** unless quality is explicitly needed
+- Always offer choice when search takes >3 seconds
+
+### Search Scope
+
+- **Workspace-wide:** Search across all files in the workspace
+- **Project-specific:** Search within the current project's files
+- **File-specific:** Search within a single file
+
+### Search Results
+
+- **Relevant Context:** Include relevant context in search results
+- **Contextual Highlighting:** Highlight relevant parts of the document
+- **Source Attribution:** Show source file and line number for results
+
+### Search Limitations
+
+- **Performance:** Search operations should be efficient
+- **Accuracy:** Results should be accurate and relevant
+- **Privacy:** Sensitive information should be protected

@@ -1,12 +1,10 @@
 ---
-type: meeting-notes
-category: [meeting-type]
+type: document
 status: active
-created: YYYY-MM-DD
-updated: YYYY-MM-DD
+created: YYYY-MM-DD HH:MM
+updated: 2025-10-20 19:34
 tags: [meeting, notes, category]
-meeting-date: YYYY-MM-DD
-attendees: [Person 1, Person 2, Person 3]
+relations: 
 ---
 
 # Meeting Notes: [Meeting Title]

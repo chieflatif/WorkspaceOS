@@ -1,6 +1,6 @@
 ---
 description: Project subfolder structure patterns and multi-phase work organization
-globs: ["**/*"]
+globs: ["**/projects/active/**"]
 alwaysApply: true
 ---
 
@@ -93,8 +93,8 @@ When conducting research with multiple phases, reports, or deliverables:
 ---
 type: guide
 status: complete/in-progress
-created: YYYY-MM-DD
-updated: YYYY-MM-DD
+created: YYYY-MM-DD HH:MM
+updated: YYYY-MM-DD HH:MM
 tags: [project-name, research-focus, methodology]
 relations: [../README.md, related-docs]
 summary: "What this research covers and why"

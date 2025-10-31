@@ -34,61 +34,42 @@ echo "Project Root: $PROJECT_ROOT"
 echo ""
 
 # Check if we're in the right directory
-if [ ! -f "$PROJECT_ROOT/CURSORRULES-MEGALITH.md" ]; then
-    echo -e "${RED}Error: CURSORRULES-MEGALITH.md not found${NC}"
-    echo "Please run this script from the context-engineering-os directory"
+if [ ! -f "$PROJECT_ROOT/README.md" ] || [ ! -f "$PROJECT_ROOT/SYSTEM-GUIDE.md" ]; then
+    echo -e "${RED}Error: Not in WorkspaceOS export directory${NC}"
+    echo "Please run this script from the exported WorkspaceOS package"
     exit 1
 fi
 
-# Step 1: Create folder structure
-echo -e "${BLUE}[1/5] Creating folder structure...${NC}"
-if [ -f "$SCRIPT_DIR/create-folders.sh" ]; then
-    bash "$SCRIPT_DIR/create-folders.sh"
-    echo -e "${GREEN}✓ Folder structure created${NC}"
+# Step 1: Verify package structure
+echo -e "${BLUE}[1/3] Verifying package structure...${NC}"
+if [ -d "$PROJECT_ROOT/scripts" ] && [ -d "$PROJECT_ROOT/knowledge" ] && [ -d "$PROJECT_ROOT/.cursor" ]; then
+    echo -e "${GREEN}✓ Package structure complete${NC}"
 else
-    echo -e "${YELLOW}⚠ create-folders.sh not found, skipping${NC}"
-fi
-echo ""
-
-# Step 2: Install scripts
-echo -e "${BLUE}[2/5] Installing scripts...${NC}"
-if [ -f "$SCRIPT_DIR/install-scripts.sh" ]; then
-    bash "$SCRIPT_DIR/install-scripts.sh"
-    echo -e "${GREEN}✓ Scripts installed${NC}"
-else
-    echo -e "${YELLOW}⚠ install-scripts.sh not found, skipping${NC}"
-fi
-echo ""
-
-# Step 3: Install templates
-echo -e "${BLUE}[3/5] Installing templates...${NC}"
-if [ -f "$SCRIPT_DIR/install-templates.sh" ]; then
-    bash "$SCRIPT_DIR/install-templates.sh"
-    echo -e "${GREEN}✓ Templates installed${NC}"
-else
-    echo -e "${YELLOW}⚠ install-templates.sh not found, skipping${NC}"
-fi
-echo ""
-
-# Step 4: Deploy .cursorrules
-echo -e "${BLUE}[4/5] Deploying .cursorrules...${NC}"
-if [ -f "$PROJECT_ROOT/CURSORRULES-MEGALITH.md" ]; then
-    # Deploy to workspace root (.kiro directory)
-    WORKSPACE_ROOT="$(cd "$PROJECT_ROOT/../.." && pwd)"
-    cp "$PROJECT_ROOT/CURSORRULES-MEGALITH.md" "$WORKSPACE_ROOT/.cursorrules"
-    echo -e "${GREEN}✓ .cursorrules deployed to $WORKSPACE_ROOT/.cursorrules${NC}"
-else
-    echo -e "${RED}✗ CURSORRULES-MEGALITH.md not found${NC}"
+    echo -e "${RED}✗ Package structure incomplete${NC}"
+    echo "Required directories: /scripts/, /knowledge/, /.cursor/"
     exit 1
 fi
 echo ""
 
-# Step 5: Verify installation
-echo -e "${BLUE}[5/5] Verifying installation...${NC}"
-if [ -f "$SCRIPT_DIR/verify-installation.sh" ]; then
-    bash "$SCRIPT_DIR/verify-installation.sh"
+# Step 2: Run installation script
+echo -e "${BLUE}[2/3] Running installation...${NC}"
+if [ -f "$PROJECT_ROOT/install.sh" ]; then
+    bash "$PROJECT_ROOT/install.sh"
+    echo -e "${GREEN}✓ Installation complete${NC}"
 else
-    echo -e "${YELLOW}⚠ verify-installation.sh not found, skipping verification${NC}"
+    echo -e "${RED}✗ install.sh not found${NC}"
+    exit 1
+fi
+echo ""
+
+# Step 3: Verify installation
+echo -e "${BLUE}[3/3] Verifying installation...${NC}"
+if [ -f "$SCRIPT_DIR/automated-maintenance.sh" ]; then
+    echo "Running system health check..."
+    bash "$SCRIPT_DIR/automated-maintenance.sh"
+    echo -e "${GREEN}✓ System health verified${NC}"
+else
+    echo -e "${YELLOW}⚠ Health check skipped (automated-maintenance.sh not found)${NC}"
 fi
 echo ""
 

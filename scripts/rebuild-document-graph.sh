@@ -70,6 +70,7 @@ while IFS= read -r file; do
         
         TYPE=$(echo "$FRONTMATTER" | grep "^type:" | sed 's/^type:[[:space:]]*//' | tr -d '"' || echo "")
         STATUS=$(echo "$FRONTMATTER" | grep "^status:" | sed 's/^status:[[:space:]]*//' | tr -d '"' || echo "")
+        # Preserve spaces in timestamps (YYYY-MM-DD HH:MM format)
         CREATED=$(echo "$FRONTMATTER" | grep "^created:" | sed 's/^created:[[:space:]]*//' | tr -d '"' || echo "")
         UPDATED=$(echo "$FRONTMATTER" | grep "^updated:" | sed 's/^updated:[[:space:]]*//' | tr -d '"' || echo "")
         TAGS=$(echo "$FRONTMATTER" | grep "^tags:" | sed 's/^tags:[[:space:]]*//' | tr -d '[]' || echo "")

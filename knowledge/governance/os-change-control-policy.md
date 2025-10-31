@@ -1,12 +1,9 @@
 ---
-type: policy
-category: governance
+type: governance-policy
 status: active
 created: 2025-10-10
-updated: 2025-10-10
+updated: 2025-10-20 19:34
 tags: [governance, change-control, security, os-protection, safeguards]
-purpose: Prevent unauthorized or undocumented changes to WorkspaceOS core system
-priority: CRITICAL
 ---
 
 # OS Change Control Policy
