@@ -4,213 +4,247 @@
 
 ---
 
-## What It Is
+## What is WorkspaceOS?
 
-WorkspaceOS is an operating system layer that sits between you and AI. It uses behavioral rules, conversational triggers, and automation scripts to make AI organize, validate, and retrieve your work.
+WorkspaceOS is an operating system layer that sits between you and AI, providing behavioral rules, automation, and organization. It's not a tool—it's an OS that makes AI follow your rules and maintain your workspace.
 
-**Not a tool. An operating system.**
+### Key Features
 
----
-
-## The Problem
-
-AI without an operating system:
-
-- **Forgets** - Every session starts from zero
-- **Guesses** - Hallucinates instead of checking facts
-- **Creates chaos** - Files scattered, no organization
-- **No context** - Doesn't know where your past work is
-
-You spend time organizing what AI creates.
+✅ **Behavioral Rules** - Four-tier architecture enforces consistent AI behavior  
+✅ **Workflow Orchestration** - Create multi-step automations using workflow blueprints  
+✅ **Knowledge Graph** - Connected documents enable context retrieval  
+✅ **Evidence-First** - Tools checked before guessing, validated outputs  
+✅ **35 Automation Scripts** - Validation, health monitoring, session workflows  
+✅ **Voice-First** - Natural language triggers precise actions  
+✅ **Dual-System Support** - Run multiple AI systems in same workspace
 
 ---
 
-## The Solution
+## Quick Install
 
-WorkspaceOS provides structure, rules, and automation:
+```bash
+# Extract the package
+tar -xzf WorkspaceOS-v2.3.0.tar.gz
+cd WorkspaceOS-v2.3.0
 
-### 1. Behavioral Rules Enforce Consistency
+# Run installer
+./install.sh
 
-Four-tier architecture ensures AI follows your rules:
+# Installer guides you through:
+# - System specifications setup
+# - 12 conversational triggers creation
+# - 7 core rules configuration
+# - Verification
+```
+
+**Installation time:** ~10 minutes (complete setup)
+
+---
+
+## What's New in v2.3.0
+
+### Memory Cascade Activation
+
+**12 conversational triggers now active** - Small triggers (10-13 words each) activate specific behaviors automatically.
+
+**What this means:**
+- Triggers semantically match to user intent
+- 3-5 relevant triggers injected per query
+- Cascade loads rules → specifications → procedures
+- 90%+ behavioral consistency
+
+**How it works:**
+- "I just had a call" → Triggers intake workflow
+- "Prepare for meeting" → Loads client context
+- "Create proposal" → Assembles full context (voice + methodology + templates)
+
+### Session Workflow System
+
+Complete audit trail for every conversation:
+- Document compliance validation
+- Agent behavior audit
+- Conversation archiving
+- OS changes logging
+- Git backup automation
+
+**Run:** `./scripts/session-close.sh` at end of conversation
+
+### Enhanced Filing Intelligence
+
+14 automated health checks monitor system:
+- Misfiling detection (24-hour scan)
+- Document validation (5 required fields)
+- Knowledge graph integrity (relations verification)
+- Workspace health metrics
+
+### Script Library Consolidation
+
+35 essential scripts (consolidated from 67):
+- Core system (7)
+- Session workflow (5)
+- Deployment & release (6)
+- Knowledge flow (3)
+- Synthesis workflow (8)
+- Testing & utilities (6)
+
+All tested and documented.
+
+---
+
+## Architecture
+
+### Four-Tier Behavioral Cascade
 
 ```
       ▲
      / \
-    / ▲ \   TIER 1: Global Rules
-   / / \ \    → 7 rules define behavior
+    / ▲ \   TIER 1: User Rules
+   / / \ \    → 7 global rules (core identity)
   / / ▲ \ \   
- / / / \ \ \  TIER 2: Conversational Triggers
+ / / / \ \ \  TIER 2: Memories
 / / / ▲ \ \ \  → 12 triggers (10-13 words each)
 - - - - - - -   → Activate on user intent
   / / / \ \ \   
- / / /   \ \ \ TIER 3: System Specifications
+ / / /   \ \ \ TIER 3: Specifications
 / / /     \ \ \  → 12 behavioral rules
 - - - - - - - -  → Point to procedures
   / /       \ \   
  / /         \ \ TIER 4: Procedures
-/ /           \ \  → Step-by-step instructions
+/ /           \ \  → Step-by-step execution
 - - - - - - - - - 
 ```
 
-**What this does:** Small triggers (Tier 2) activate specific behaviors (Tier 3+4) automatically.
+**How the cascade works:**
+- User speaks naturally
+- System recognizes intent
+- Triggers activate cascade
+- Rules load specifications
+- AI executes procedures
+- Scripts validate output
 
-### 2. Knowledge Graph Enables Retrieval
+### Core Principles
 
-Documents are organized and connected:
-- Every file has metadata (type, tags, summary)
-- Cross-references link related work
-- Decision tree routes files to correct locations
-- Search finds via tags and connections
+**1. Evidence-First**
+- Search workspace before answering
+- Use tools to verify facts
+- Source citations on all claims
+- No guessing or hallucination
 
-**What this does:** AI can find your past work via the knowledge graph structure.
+**2. Tool-First**
+- Check available tools systematically
+- Execute tools before conclusions
+- Validate tool results
+- Document tool sequences
 
-### 3. Automation Scripts Validate Everything
+**3. Simplicity-First**
+- Optimal = Effective + Beautiful + Simple
+- No unnecessary complexity
+- Minimal cognitive load
+- User-first design
 
-35 scripts handle:
-- Document validation (metadata completeness)
-- Filing verification (correct locations)
-- Health monitoring (system integrity)
-- Session audits (conversation history)
-- Git backups (version control)
+**4. Voice-First**
+- Natural language is primary interface
+- Silent transcription correction
+- Invisible prompt optimization
+- Accessible to non-technical users
 
-**What this does:** External validation ensures quality and organization.
-
-### 4. Workflows Orchestrate Complex Tasks
-
-Workflow blueprints define multi-step processes:
-- Load context from knowledge graph
-- Execute procedures in order
-- Validate at each step
-- Create organized output
-
-**What this does:** Complex tasks execute consistently with context assembly.
+**5. Document-Centric**
+- Everything documented and validated
+- Knowledge graph connects all work
+- Persistent memory via organization
+- Context compounds over time
 
 ---
 
 ## What You Get
 
 ### Consistent Behavior
-- AI follows your rules 90%+ of the time (vs 50% without structure)
-- Same procedures execute every time
+- AI follows your rules (90%+ adherence vs 50% without structure)
+- Same procedures execute reliably
 - External validation prevents errors
 
-### Perfect Organization
-- Automated filing (decision tree routes every document)
-- Cross-references maintain connections
+### Automated Organization
+- Files routed to correct locations automatically
+- Documents cross-referenced and tagged
 - Health checks monitor system integrity
-- You don't manually organize
+- Knowledge graph maintained
 
-### Context Retrieval
-- Knowledge graph structure enables finding past work
-- Tags and relations connect everything
-- System can assemble context from multiple files
-- Documents persist between sessions
+### Context Assembly
+- System finds your voice, methodology, expertise automatically
+- Multi-source context synthesis
+- Workflow blueprints orchestrate complex tasks
+- Past work connected and retrievable
 
-### Workflow Automation
-- Multi-step processes execute from simple requests
-- Context automatically assembled from knowledge graph
-- Validated output, organized filing
-
----
-
-## Key Features
-
-✅ **Workflow Orchestration** - Multi-step processes from workflow blueprints  
-✅ **Knowledge Graph** - Connected documents enable context retrieval  
-✅ **Validation System** - 35 automation scripts verify quality  
-✅ **Behavioral Rules** - Four-tier cascade enforces consistency  
-✅ **Session Persistence** - Audit trails and Git backups  
-✅ **Dual-System Support** - Run multiple AI systems in same workspace
-
----
-
-## What's New in v2.3.0
-
-### Memory Cascade Complete
-- 12 conversational triggers active (10-13 words each)
-- Semantic matching activates 3-5 per query
-- Triggers activate behavioral specifications
-- 90%+ rule adherence
-
-### Session Workflow
-- Complete audit trail for conversations
-- Document compliance validation
-- Agent behavior audit
-- Git backup automation
-
-### Enhanced Intelligence
-- 14 automated health checks
-- Misfiling detection
-- Knowledge graph validation
-- Workspace integrity monitoring
-
-### Script Consolidation
-- 35 essential scripts (from 67)
-- All tested and documented
-- Professional release workflow
-
----
-
-## Installation
-
-```bash
-tar -xzf WorkspaceOS-v2.3.0.tar.gz
-cd WorkspaceOS-v2.3.0
-./install.sh
-```
-
-**Time:** ~10 minutes for complete setup
+### Quality Assurance
+- 35 automation scripts validate operations
+- 14 health checks monitor workspace
+- Session audits track all changes
+- Git backup preserves work
 
 ---
 
 ## Requirements
 
-- Cursor IDE
+**Minimum:**
+- Cursor IDE (native .mdc and memory support)
 - macOS/Linux (bash 3.2+)
 - ~50MB disk space
-- Git (recommended)
 
----
-
-## Use Cases
-
-**For:**
-- Knowledge workers organizing complex information
-- Content creators maintaining consistent voice
-- Consultants managing client work
-- Anyone who needs structured AI interaction
-
-**Not for:**
-- Quick one-off tasks
-- Users who don't want organization
+**Recommended:**
+- Git (for version control)
+- 100MB+ disk space
 
 ---
 
 ## Documentation
 
-- `START-HERE.md` - Quick start guide
-- `docs/system-guide.md` - Complete reference
-- `docs/QUICK-REFERENCE-CARD.md` - Printable commands
+- **START-HERE.md** - 5-minute quick start guide
+- **docs/system-guide.md** - Complete reference (2,900+ lines)
+- **docs/QUICK-REFERENCE-CARD.md** - One-page printable
+- **scripts/README.md** - All 35 scripts documented
+- **.cursor/README.md** - Setup and verification
 
 ---
 
-## Architecture Components
+## Philosophy
 
-**Tier 1:** 7 global rules (core behavior)  
-**Tier 2:** 12 conversational triggers (intent activation)  
-**Tier 3:** 12 system specifications (behavioral rules)  
-**Tier 4:** Procedural library (execution steps)  
-**Scripts:** 35 automation scripts  
-**Health Checks:** 14 automated validations
+**WorkspaceOS is built on these foundations:**
+
+**Stateful Memory** - Documents persist, knowledge compounds  
+**Perfect Organization** - Knowledge graph connects all work  
+**Behavioral Enforcement** - Rules cascade ensures consistency  
+**Evidence-Based** - Tools verify, scripts validate  
+**Voice-First** - Natural language interaction
+
+**The result:** AI that follows your rules, organizes your work, and remembers context.
 
 ---
 
 ## Version History
 
-**v2.3.0** (2025-10-31) - Memory Cascade  
-**v2.2.2** (2025-10-26) - Document export  
-**v2.1.1** (2025-10-21) - Dual-system support  
-**v2.0.2** (2025-10-18) - Context orchestration
+**v2.3.0** (2025-10-31) - Memory Cascade: Conversational triggers activated  
+**v2.2.2** (2025-10-26) - Document export system  
+**v2.1.1** (2025-10-21) - Shared User Rules (dual-system support)  
+**v2.0.2** (2025-10-18) - Context orchestration engine
+
+---
+
+## Support
+
+**Documentation:**
+- Complete guide: `docs/system-guide.md`
+- Quick reference: `docs/QUICK-REFERENCE-CARD.md`  
+- Script reference: `scripts/README.md`
+
+**Health Check:**
+```bash
+./scripts/automated-maintenance.sh
+```
+
+**Session Wrap-Up:**
+```bash
+./scripts/session-close.sh
+```
 
 ---
 
@@ -222,10 +256,11 @@ MIT License - See LICENSE
 
 ## About
 
-**Created by:** Latif Horst  
-**Repository:** https://github.com/chieflatif/WorkspaceOS  
-**Version:** 2.3.0
+**Version:** 2.3.0  
+**Release Date:** October 31, 2025  
+**Status:** Production-Ready  
+**Repository:** https://github.com/chieflatif/WorkspaceOS
 
 ---
 
-**An operating system for AI workspaces.**
+**WorkspaceOS: An operating system for AI workspaces**
