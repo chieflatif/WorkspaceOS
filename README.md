@@ -6,128 +6,196 @@
 
 ## What is WorkspaceOS?
 
-WorkspaceOS is an operating system layer that sits between you and AI, orchestrating context across your entire workspace. It makes AI remember your context, follow your rules, and compound knowledge over time.
+WorkspaceOS is an operating system layer that sits between you and AI—making AI orchestrate context, follow rules, and compound knowledge over time.
 
-### The Problem It Solves
+**It's not a tool. It's an OS for managing AI-powered work.**
 
-**AI today:**
-- ❌ Forgets between sessions (starts from zero every time)
-- ❌ Halluc inates on known facts (guesses instead of checking tools)
-- ❌ Creates chaos (files everywhere, no organization)
-- ❌ Can't find context (doesn't know where your research, voice, or expertise is)
+---
 
-**You spend more time fixing AI mistakes than using AI.**
+## The Problem
 
-### The Solution
+AI is powerful but uncontrolled:
 
-WorkspaceOS creates a **knowledge graph** of your entire workspace, then uses **behavioral rules** and **conversational triggers** to make AI:
+❌ **No Memory** - Forgets everything between sessions, resets to zero  
+❌ **No Validation** - Guesses and hallucinates, creates plausible-sounding mistakes  
+❌ **No Organization** - Files scattered everywhere, chaos compounds  
+❌ **No Context Assembly** - Can't find your voice, research, or past work
 
-✅ **Remember** - Context persists across sessions via perfect organization  
-✅ **Validate** - External scripts verify every operation  
-✅ **Organize** - Automatic filing using decision trees  
-✅ **Assemble Context** - Finds your voice, expertise, and research automatically  
-✅ **Compound Knowledge** - Builds on previous work instead of resetting
+**You spend more time fixing AI's mistakes than doing actual work.**
+
+---
+
+## The Solution: Behavioral Cascade Architecture
+
+WorkspaceOS uses a four-tier pyramid architecture where globally injected triggers guide AI into precise, procedural execution.
+
+### The Pyramid Model
+
+```
+      ▲
+     / \
+    / ▲ \   <-- TIER 1: User Rules (Global Foundation)
+   / / \ \        - Core identity & mandate
+  / / ▲ \ \       - Injected on every query
+ / / / \ \ \  
+/ / / ▲ \ \ \  <-- TIER 2: Memories (Intent Triggers)
+- - - - - - - -      - 3-5 semantically matched per query
+  / / / \ \ \        - Conversational triggers (10-13 words)
+ / / /   \ \ \  
+/ / /     \ \ \  <-- TIER 3: Project Rules (System Switchboard)
+- - - - - - - - -      - 12 behavioral specifications
+  / /       \ \        - Contains procedural pointers
+ / /         \ \ 
+/ /           \ \  <-- TIER 4: SOP Library (Procedural Execution)
+- - - - - - - - - -      - Detailed step-by-step instructions
+                         - Just-in-time injected when referenced
+```
+
+### How the Cascade Works
+
+**User Query → Intent Recognition → Trigger Activation → Procedural Execution**
+
+1. **You speak conversationally** - "I just had a call with a client"
+2. **System recognizes intent** - Semantic matching identifies relevant triggers
+3. **Triggers activate cascade** - Loads rules, specifications, procedures
+4. **AI executes precisely** - Follows validated procedures, creates artifacts
+5. **System validates & organizes** - External scripts verify, perfect filing
+
+**Result:** AI that follows your rules with behavioral consistency.
 
 ---
 
 ## Key Features
 
-### 🧠 Context Orchestration
+### ✅ Workflow Orchestration
+Create "custom GPTs on the fly" using workflow blueprints—combine context, prompts, and automation without coding.
 
-**The killer feature:** AI finds and assembles context from multiple sources automatically.
+### ✅ Knowledge Graph & Context Assembly
+Perfect organization enables instant context retrieval:
+- System finds your voice, expertise, client history automatically
+- Cross-references connect all related work
+- You never look at files—AI retrieves on demand
 
-**Example: "Create a proposal for this client"**
+### ✅ Document-Centric Intelligence
+Everything is documented, validated, and compounds over time:
+- External validation scripts enforce quality
+- Frontmatter enables knowledge graph
+- Cross-references maintain connectivity
+- Version control tracks all changes
 
-WorkspaceOS finds:
-- Client history (previous calls, emails, decisions)
-- Your methodology (from business context)
-- Proposal frameworks (from expert systems)
-- Your professional voice (from communication profiles)
+### ✅ Voice-First Interaction
+Natural language triggers precise actions:
+- "save my work" → auto-backup.sh
+- "validate this" → quick-validate.sh  
+- "prepare for meeting" → assembles all context
 
-Then synthesizes all of it into a complete proposal.
+### ✅ Dual-System Support
+Run multiple AI systems in the same workspace:
+- Shared User Rules (global behaviors)
+- System-specific specifications
+- Automatic context switching
+- No manual configuration needed
 
-**You don't manually load context. The knowledge graph handles it.**
-
-### 📁 Perfect Organization
-
-Every document:
-- Filed in the correct location (automated decision tree)
-- Tagged and cross-referenced (for knowledge graph)
-- Validated for completeness (required fields checked)
-- Connected to related work (bidirectional links)
-
-**You never look at files. You ask the system to retrieve what you need.**
-
-### 🔄 Session Persistence
-
-Complete audit trail for every conversation:
-- Resume any conversation from weeks ago
-- Full history of what was created, modified, decided
-- Git-backed, never lose work
-- Knowledge compounds over time
-
-### ⚡ Workflow Automation
-
-35+ automation scripts handle:
-- Validation (frontmatter, filing, naming)
+### ✅ 35 Automation Scripts
+Comprehensive script library:
+- Validation (frontmatter, filing, quality)
+- Session workflow (audit trails, backups)
+- Deployment (release preparation, packaging)
 - Health monitoring (14 automated checks)
-- Session wrap-up (5-step audit process)
-- Backup and version control
-- Knowledge graph maintenance
-
-### 📐 Behavioral Consistency
-
-Four-tier architecture ensures AI follows your rules:
-- Global rules define core behavior
-- Conversational triggers activate on intent
-- System specifications provide detailed guidance
-- Validation scripts verify compliance
-
-**Result:** 90%+ adherence to your rules (vs 50% with standard AI)
+- Knowledge flow (organization, synthesis)
 
 ---
 
 ## What's New in v2.3.0
 
-### Memory Architecture Activation
+### 🚀 Memory Cascade Activation
 
-The four-tier behavioral cascade is now complete:
+The four-tier behavioral cascade is now complete and activated.
+
+**What changed:**
+- 12 conversational triggers now active (Tier 2)
+- Triggers activate on natural language patterns
+- Cascade automatically loads rules and procedures
+- System behavior becomes consistent and predictable
 
 **How it works:**
-1. You interact conversationally
-2. System recognizes intent via semantic matching
-3. Loads relevant rules and procedures
-4. Executes with validation
-5. Maintains knowledge graph
-
-**What changed:** Conversational triggers now activate automatically, making the system respond to natural language patterns like "I just had a call" or "prepare for meeting" or "create proposal."
+- Triggers are 10-13 words (concise, aggressive, action-oriented)
+- Semantic matching activates 3-5 relevant triggers per query
+- Each trigger points AI to specific behavioral specifications
+- Specifications reference detailed procedures for execution
 
 ### Session Workflow System
 
-New master orchestrator (`session-close.sh`) runs complete audit:
-- Document compliance check
+Complete audit trail for every conversation:
+- Document compliance validation
 - Agent behavior audit
-- Conversation archive (appends to existing)
-- OS changes log
-- Git backup
+- Conversation archiving (appends to existing)
+- OS changes logging
+- Git backup automation
 
-**Result:** Every conversation has complete audit trail.
+**Run:** `./scripts/session-close.sh` at conversation end
 
 ### Enhanced Filing Intelligence
 
-14 automated health checks (up from 10):
-- Misfiling detection (scans last 24 hours)
+14 automated health checks:
+- Misfiling detection (24-hour scan)
 - Frontmatter validation (5 required fields)
-- Knowledge graph integrity (validates cross-references)
+- Knowledge graph integrity (relations verification)
 - Workspace intelligence metrics
+
+**Run:** `./scripts/automated-maintenance.sh` for health check
 
 ### Script Library Consolidation
 
-35 essential scripts (consolidated from 67):
-- All tested and validated
-- Clear categories (core, session, deployment, knowledge flow)
-- Complete documentation
-- Professional release workflow
+35 essential scripts (down from 67):
+- Core system (7 scripts)
+- Session workflow (5 scripts)
+- Deployment & release (6 scripts)
+- Knowledge flow (3 scripts)
+- Synthesis workflow (8 scripts)
+- Testing & utilities (6 scripts)
+
+All tested, documented, and validated.
+
+---
+
+## Architecture Explained
+
+### Tier 1: User Rules (Global Foundation)
+**What:** 7 rules that define core agent identity  
+**Where:** Cursor Settings → Rules for AI  
+**When:** Injected on EVERY query  
+**Purpose:** Establishes workspace assistant behavior
+
+### Tier 2: Memories (Intent Triggers)
+**What:** 12 conversational triggers (10-13 words each)  
+**Where:** Cursor Memory system  
+**When:** 3-5 semantically matched per query  
+**Purpose:** Activate specific behaviors based on user intent
+
+Examples:
+- "When user says 'just had call', execute intake workflows"
+- "For 'prepare for meeting', load client context immediately"
+- "Creating deliverables requires full context assembly first"
+
+### Tier 3: Project Rules (.mdc Files)
+**What:** 12 behavioral specifications  
+**Where:** `.cursor/rules/*.mdc` files  
+**When:** Activated by Tier 2 memories  
+**Purpose:** Define precise behaviors and point to procedures
+
+Includes:
+- File organization rules
+- Documentation protocols
+- Intake workflows
+- Workspace intelligence
+- OS protection protocols
+
+### Tier 4: SOP Library (Procedures)
+**What:** Detailed step-by-step instructions  
+**Where:** Embedded in .mdc files and governance documents  
+**When:** Just-in-time injected when referenced  
+**Purpose:** Precise procedural execution
 
 ---
 
@@ -142,125 +210,77 @@ cd WorkspaceOS-v2.3.0
 ./install.sh
 
 # Guides you through:
-# - System setup (3 minutes)
+# - Installing system specifications
 # - Creating 12 conversational triggers
 # - Adding 7 core rules
 # - Verification
+
+# 3. Verify installation
+./scripts/verify-installation.sh
 ```
 
-**Installation time:** ~10 minutes  
-**Works with:** Cursor IDE (native support)
+**Time:** ~10 minutes for complete setup
 
 ---
 
-## How It Works
+## Requirements
 
-### The Knowledge Graph
-
-WorkspaceOS organizes your workspace into an interconnected knowledge graph:
-
-**Structure:**
-```
-/knowledge/           → Domain expertise, research, best practices
-/personal-context/    → Your voice, methodology, preferences  
-/projects/            → Active work, client folders, research
-/templates/           → Reusable patterns
-/workflows/           → Automation blueprints
-/assets/              → Outputs and deliverables
-```
-
-**Every document has:**
-- Frontmatter (type, status, tags, relations)
-- Cross-references to related work
-- Summary for quick context
-- Proper filing location
-
-**Result:** System can find anything instantly via tags, relations, and search.
-
-### Context Assembly Example
-
-**You:** "Prepare for my client meeting"
-
-**WorkspaceOS finds:**
-1. Client folder → All previous calls, emails, action items
-2. Project status → Current phase, outstanding work
-3. Your methodology → How you run discovery calls
-4. Templates → Meeting prep format
-
-**WorkspaceOS creates:**
-- Short prep brief (200-300 lines)
-- What happened previously
-- What you committed to
-- What's outstanding
-- Suggested agenda
-
-**Time:** 30 seconds to find everything via knowledge graph
-
-### Validation & Quality
-
-External scripts enforce quality:
-
-```bash
-# After creating any .md file:
-./scripts/quick-validate.sh filename.md
-
-# Results:
-✓ Frontmatter complete
-✓ Filed in correct location
-✓ Naming conventions followed
-✓ Cross-references present
-```
-
-**AI can't proceed until validation passes.**
-
----
-
-## Real-World Results
-
-**From 3 months of production use:**
-
-### Behavioral Compliance
-- **Before:** 50% adherence to rules
-- **After:** 90%+ adherence
-- **Method:** Four-tier cascade architecture
-
-### Knowledge Compounding
-- 200+ documented procedures
-- 50+ workflow automations
-- 1,000+ cross-referenced documents
-- Zero knowledge loss between sessions
-
-### Productivity Gains
-- 60% reduction in context-switching time
-- 40% faster document creation
-- 80% reduction in "AI forgot" issues
-- Near-zero hallucination on known procedures
-
----
-
-## Technical Specs
-
-**Architecture:**
-- Four-tier behavioral cascade
-- Conversational trigger system
-- Knowledge graph with cross-references
-- 35 automation scripts
-- 12 behavioral triggers (10-13 words each)
-- 7 global rules
-- 12 system specifications
-
-**Requirements:**
-- Cursor IDE (native support)
+**Minimum:**
+- Cursor IDE (native support for .mdc files and memory system)
 - macOS/Linux (bash 3.2+)
 - ~50MB disk space
-- Git (recommended)
 
-**Components:**
-- Global Rules → Core identity
-- Conversational Triggers → Intent recognition  
-- System Specifications → Detailed guidance
-- Automation Scripts → Validation and maintenance
-- Knowledge Graph → Context organization
+**Recommended:**
+- Git (for version control and backups)
+- 100MB+ disk space
+
+---
+
+## Use Cases
+
+**Perfect for:**
+- Knowledge workers managing complex information
+- Content creators building compounding expertise
+- Consultants organizing client work and research
+- Researchers tracking knowledge evolution over time
+- Anyone who needs AI to remember context
+
+**Not for:**
+- Quick one-off tasks
+- Simple note-taking
+- Users who don't want structure
+
+---
+
+## What You Get
+
+### Context That Compounds
+Knowledge graph connects all your work:
+- Every document cross-referenced
+- Perfect filing via automated decision trees
+- Instant context retrieval via tags and relations
+- Builds on previous work instead of resetting
+
+### Organization That Scales
+Automated filing system:
+- Decision tree routes every document to correct location
+- Frontmatter validation ensures completeness
+- Cross-references maintain knowledge graph
+- Health checks monitor system integrity
+
+### AI That Remembers
+Persistent memory via perfect organization:
+- Context persists across sessions
+- System knows where everything is
+- Retrieves on demand (you never look at files)
+- Behavioral consistency enforced
+
+### Validation That Protects
+External scripts verify every operation:
+- Frontmatter completeness
+- Filing location correctness
+- Naming convention compliance
+- Knowledge graph integrity
 
 ---
 
@@ -276,23 +296,7 @@ External scripts enforce quality:
 
 **Architecture:**
 - `knowledge/governance/BEHAVIORAL-CASCADE-PYRAMID.md` - Four-tier model
-- `knowledge/governance/WORKSPACEOS-VISION-NORTHSTAR.md` - Foundational vision
-
----
-
-## Use Cases
-
-**Perfect for:**
-- Knowledge workers managing complex information
-- Content creators who need their unique voice preserved
-- Consultants organizing client work and research
-- Anyone building knowledge systems that compound over time
-- Users who need AI to actually remember context
-
-**Not for:**
-- Quick one-off tasks
-- Simple note-taking
-- Users who don't want structure
+- `.cursor/README.md` - System setup and verification
 
 ---
 
@@ -302,6 +306,25 @@ External scripts enforce quality:
 **v2.2.2** (2025-10-26) - Document export system  
 **v2.1.1** (2025-10-21) - Shared User Rules (dual-system support)  
 **v2.0.2** (2025-10-18) - Context orchestration engine
+
+---
+
+## Technical Specs
+
+**Components:**
+- 7 User Rules (Tier 1)
+- 12 Memories (Tier 2) - 10-13 words each
+- 12 .mdc specifications (Tier 3)
+- SOP Library (Tier 4)
+- 35 automation scripts
+- 14 automated health checks
+
+**Architecture:**
+- Four-tier behavioral cascade
+- Semantic memory matching
+- Just-in-time procedure injection
+- External validation enforcement
+- Knowledge graph maintenance
 
 ---
 
@@ -320,6 +343,6 @@ MIT License - See LICENSE
 
 ---
 
-**An operating system for your AI workspace.**
+**An operating system for AI workspaces.**
 
-**Context that compounds. Organization that scales. AI that remembers.**
+**Rules that enforce. Memory that triggers. Context that compounds.**
