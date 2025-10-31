@@ -16,7 +16,7 @@ WorkspaceOS is an operating system layer that sits between you and AI, orchestra
 ✅ **Voice-First** - Natural language interaction with silent optimization  
 ✅ **Evidence-Based** - Every claim backed by evidence, no guessing  
 ✅ **35 Automation Scripts** - Comprehensive workspace automation  
-✅ **MCP Integration** - Connects to 100+ MCP servers including Google Suite (in development), GitHub, n8n, and hundreds of role-specific tools
+✅ **MCP Integration** - Universal connection to any application via Model Context Protocol
 
 ---
 
@@ -114,18 +114,18 @@ You talk. AI orchestrates everything behind the scenes—pulling data, executing
 
 **Like having an army of personal assistants**—except they're applications working in the background. You give one instruction. The entire system coordinates.
 
-**How MCP makes this possible:**
+**How MCP enables this:**
 
 Model Context Protocol creates a universal connection layer to any application or service.
 
-**Current MCP ecosystem:**
-- 100+ servers available (and growing)
-- Google Suite integration (complete server in development)
-- Hundreds of role-specific tools (sales, marketing, research, analytics)
+**MCP integration means:**
+- Connect to any tool that builds an MCP server
+- Role-specific applications (sales, marketing, research, analytics)
 - Domain-specific services (finance, legal, operations, HR)
-- Any MCP server can integrate into WorkspaceOS
+- Google Suite integration (complete server in development)
+- GitHub, n8n, and any other service
 
-As the ecosystem expands, WorkspaceOS becomes the orchestration layer connecting everything.
+WorkspaceOS becomes the orchestration layer. Applications provide the services.
 
 **One interface. Every action. All administration handled. You focus on what matters.**
 
