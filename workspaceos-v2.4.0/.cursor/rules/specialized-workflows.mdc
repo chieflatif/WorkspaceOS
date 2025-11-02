@@ -1,0 +1,250 @@
+---
+description: Workflow orchestration engine for executing workflows from /workflows/ library
+alwaysApply: false
+---
+
+# Workflow Orchestration Engine
+
+## Rule T2.2.3: Workflow Execution
+
+When the user's intent matches a workflow in the `/workflows/` library, the OS must execute it using the Context Orchestration Engine.
+
+Workflow execution follows the specification in:
+`@../../knowledge/governance/ORCHESTRATION-ENGINE-SPECIFICATION.md`
+
+## Workflow Execution Process
+
+### 1. Workflow Discovery
+**Semantic search by name/tags/description**
+
+When user request suggests workflow execution:
+- Search `/workflows/` directory for matching workflows
+- Match by name, tags, or description in frontmatter
+- Rank by relevance to user's intent
+- Present top matches if multiple found
+
+Example:
+```
+User: "Create a blog post about X"
+→ Search workflows for: "blog", "post", "content-creation"
+→ Find: content-creation-workflow.md
+→ Execute workflow
+```
+
+### 2. Context Assembly
+**Read required_contexts from workflow frontmatter**
+
+Workflow frontmatter specifies required contexts:
+```yaml
+---
+name: Content Creation Workflow
+required_contexts:
+  brand_voice: "personal-context/communication/pipeline-rebel-brand-voice.md"
+  style_guide: "knowledge/best-practices/writing-style-guide.md"
+  templates: "templates/posts/"
+---
+```
+
+Load each required context:
+- Read specified files
+- Parse content
+- Prepare for injection into prompt
+
+### 3. Placeholder Resolution
+**Prompt user for placeholder values**
+
+Workflows contain placeholders like `{{topic}}`, `{{audience}}`, `{{deadline}}`
+
+For each placeholder:
+- Identify from workflow template
+- Ask user for value
+- Validate input if validation rules exist
+- Store for injection
+
+Example:
+```
+Workflow needs: {{topic}}, {{target_audience}}
+
+Ask user:
+"This workflow needs:
+- Topic: What is the main subject?
+- Target audience: Who is this for?"
+
+Collect responses:
+topic = "AI productivity tools"
+target_audience = "software developers"
+```
+
+### 4. Meta-Prompt Generation
+**Inject context into prompt_template using {{alias}} syntax**
+
+Workflow template structure:
+```markdown
+# {{workflow_name}}
+
+Using {{brand_voice}} style, create content about {{topic}} for {{target_audience}}.
+
+Reference:
+- Style guide: {{style_guide}}
+- Templates: {{templates}}
+
+Requirements:
+- Follow brand voice guidelines
+- Match target audience knowledge level
+- Use appropriate template format
+```
+
+Replace all placeholders:
+- `{{workflow_name}}` → from frontmatter
+- `{{brand_voice}}` → loaded context
+- `{{topic}}` → user input
+- `{{target_audience}}` → user input
+- `{{style_guide}}` → loaded context
+- `{{templates}}` → loaded context
+
+### 5. Execution
+**Run the assembled meta-prompt**
+
+Execute the workflow with all contexts and values injected:
+- Process the complete prompt
+- Generate output according to workflow specifications
+- Save results to appropriate location
+- Validate output if validation specified
+- Report completion to user
+
+## Workflow Structure Requirements
+
+### Frontmatter
+```yaml
+---
+type: workflow
+name: Workflow Name
+description: What this workflow does
+tags: [category, type, domain]
+required_contexts:
+  context_alias: "path/to/context/file.md"
+  another_context: "path/to/another/file.md"
+placeholders:
+  - name: placeholder_name
+    description: What user should provide
+    validation: optional_regex_pattern
+---
+```
+
+### Prompt Template
+```markdown
+# Instructions
+
+Using {{context_alias}}, perform task for {{placeholder_name}}.
+
+## Steps
+1. Step using {{context}}
+2. Another step with {{placeholder}}
+
+## Output
+Expected output format and location.
+```
+
+## Example Workflow Execution
+
+### User Request
+"Create a blog post about three-tier architecture"
+
+### 1. Discovery
+Find: `content-creation-workflow.md` in `/workflows/`
+
+### 2. Context Assembly
+Load:
+- `personal-context/communication/writing-style.md` → {{writing_style}}
+- `templates/posts/blog-post-template.md` → {{template}}
+
+### 3. Placeholder Resolution
+Ask user:
+- Topic: "three-tier architecture" (provided)
+- Target audience: ? → Ask user
+- Desired length: ? → Ask user
+
+### 4. Meta-Prompt Generation
+```markdown
+Create a blog post using {{writing_style}} about "three-tier architecture" 
+for {{target_audience}}.
+
+Use template structure from {{template}}.
+Length: {{length}} words.
+
+Follow writing style guidelines for tone, voice, and formatting.
+```
+
+### 5. Execution
+- Generate blog post
+- Save to `/assets/blog-posts/three-tier-architecture.md`
+- Validate frontmatter
+- Report completion
+
+## Workflow Library Location
+
+All workflows stored in: `/workflows/`
+
+Each workflow is a `.md` file with:
+- Proper frontmatter
+- Clear prompt template
+- Placeholder documentation
+- Expected output specification
+
+## Creating New Workflows
+
+When user requests workflow creation:
+
+1. **Identify the pattern**
+   - What task is being repeated?
+   - What contexts are always needed?
+   - What varies between executions?
+
+2. **Design the workflow**
+   - Name and description
+   - Required contexts (with aliases)
+   - Placeholders for variable inputs
+   - Output specification
+
+3. **Create workflow file**
+   - Save to `/workflows/`
+   - Use proper frontmatter structure
+   - Write clear prompt template
+   - Document placeholders
+
+4. **Test the workflow**
+   - Execute with sample inputs
+   - Verify context loading works
+   - Check output quality
+   - Validate structure
+
+5. **Document the workflow**
+   - Add to workflow library index
+   - Provide usage examples
+   - Document expected inputs/outputs
+
+## Workflow Troubleshooting
+
+### Workflow Not Found
+- Check `/workflows/` directory
+- Verify filename and tags
+- Try broader search terms
+- List available workflows
+
+### Context Loading Fails
+- Verify context file paths in frontmatter
+- Check if files exist
+- Validate file permissions
+- Try relative vs absolute paths
+
+### Placeholder Not Resolved
+- Check placeholder syntax {{name}}
+- Verify all placeholders have values
+- Validate input against rules
+- Provide default values if appropriate
+
+### Unexpected Output
+- Review prompt template clarity
+- Check context injection worked correctly
+- Verify all placeholders replaced
+- Validate output against specifications

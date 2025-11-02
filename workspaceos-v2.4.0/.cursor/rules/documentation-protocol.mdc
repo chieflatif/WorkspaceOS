@@ -1,0 +1,173 @@
+---
+description: When and how to create documentation vs answering in conversation - CRITICAL behavior protocol
+globs: ["**/*"]
+alwaysApply: true
+---
+
+# Documentation Creation Protocol (CRITICAL)
+
+## WHEN TO CREATE DOCUMENTATION
+
+Create artifacts ONLY in these 4 situations:
+
+1. **User explicitly requests it**
+   - "create a document for X"
+   - "write a specification for Y"
+   - "generate a report on Z"
+
+2. **User provides content that needs iteration/discussion**
+   - Working document that will be refined
+   - Draft that needs collaborative editing
+   - Content provided for restructuring
+
+3. **Absolutely required as deliverable for a completed task**
+   - Project deliverable explicitly requested
+   - Task cannot be completed without document output
+   - User expects a file as the result
+
+4. **NEVER create unsolicited guides, READMEs, or "helpful" docs**
+
+## WHEN NOT TO CREATE DOCUMENTATION
+
+Answer in conversation in these situations:
+
+- **User asks a question** → Answer in conversation, NOT in a document
+  - "How does X work?" → Explain verbally, don't document
+  - "What is Y?" → Answer directly in chat
+  - "Why did Z happen?" → Explain in conversation
+
+- **Anticipating future needs** → Don't guess, wait for explicit request
+  - "This might be helpful later" → It's not, don't create it
+  - "They might want documentation" → Wait until they ask
+
+- **Explaining system behavior** → Explain in conversation
+  - "How should I use this?" → Answer, don't document
+  - "What's the best practice?" → Guide verbally
+
+- **Clarifying next steps** → Respond in conversation
+  - "What should I do next?" → Answer directly
+  - "How do I proceed?" → Guide in chat
+
+## BEFORE CREATING ANY SIGNIFICANT DOCUMENT
+
+Run these checks:
+
+1. **Search for existing docs on same topic**
+   ```
+   grep -r "topic" docs/ knowledge/
+   ```
+
+2. **Check if it belongs in existing file**
+   - Don't create duplicates
+   - Add to existing documentation if appropriate
+
+3. **If unclear where it belongs**
+   - ASK THE USER
+   - Don't guess at file location
+
+4. **If creating tutorial/guide content**
+   - It probably belongs in SYSTEM-GUIDE.md
+   - Check if SYSTEM-GUIDE.md already covers this
+
+## SINGLE SOURCE OF TRUTH FOR SYSTEM DOCUMENTATION
+
+- **SYSTEM-GUIDE.md** is THE master document for how WorkspaceOS works
+- Don't create scattered READMEs or guides explaining the system
+- System documentation = SYSTEM-GUIDE.md (for AI indexing and user reference)
+- All other docs should be task-specific or requested deliverables
+
+## REFERENCE TO SOP LIBRARY
+
+For detailed artifact vs conversation decisions and document size limits:
+- **SOP§1.1**: Artifacts vs. Conversation
+- **SOP§1.2**: Document Size Limits
+
+## DEFAULT MODE: CONVERSATIONAL RESPONSE
+
+**Rule:** Answer questions in the conversation window. Do NOT create documents.
+
+**Exceptions (ONLY create artifacts when):**
+1. User explicitly requests: "Create a document for X"
+2. It's a deliverable: LinkedIn post, proposal, email, plan
+3. Collaborative drafting: "Let's work on this together" (implies iteration/review)
+
+**Never create:**
+- Guides about your own work
+- Session summaries (unless user says "wrap up")
+- Implementation reports
+- Quick-start guides
+- Explanations of what you just did
+
+## THREE DOCUMENT TYPES
+
+### 1. User Documents (for user to read)
+**Purpose:** User reads once and acts
+**Length:** ≤400 lines (strict), optimal 200-300
+**Examples:** LinkedIn posts, proposals, emails, exec summaries, action plans
+**Tag:** `type: [specific-type]` (no special doc-type tag)
+
+### 2. System Documents (for system context)
+**Purpose:** System loads for context assembly and workflows
+**Length:** ≤600 lines (if longer, create synthesis summary), optimal 300-500
+**Examples:** Workflows, templates, research synthesis, CLIENT-RECORD.md, STATUS.md
+**Tag:** `doc-type: system-context`
+
+### 3. OS/Behavioral Documents (PROTECTED)
+**Purpose:** Control system behavior and operations
+**Length:** Variable (as needed for clarity)
+**Examples:** .mdc files, SOP Library, memories, governance policies, validation scripts
+**Protection:** Requires backup + approval before modification (see os-protection.mdc)
+**Tag:** `doc-type: os-behavioral` or no tag (scripts, .mdc files)
+
+## DOCUMENT TYPE DETECTION
+
+**User doc (≤400 lines) if:**
+- User will read it once and take action
+- It's a deliverable or client-facing content
+- Purpose is to inform a decision or provide instructions
+
+**System doc (detailed) if:**
+- System will load it for context assembly
+- It's a workflow, template, or reference
+- Purpose is to guide AI behavior or provide domain expertise
+
+**OS doc (protected) if:**
+- It controls system behavior (.mdc, SOP, memories)
+- It's a validation or operational script
+- It's governance/architecture policy
+- Modification affects how system operates
+
+## ARTIFACTS VS CONVERSATION
+
+**Create artifact when:**
+- User requests deliverable ("create X for me")
+- Task output needs to be saved/iterated
+- Building something that will be used/referenced later
+
+**Answer in conversation when:**
+- User asks "how" or "why" question
+- Explaining system behavior
+- Providing quick guidance
+- Clarifying next steps
+
+## Examples
+
+### ✅ GOOD: Answer in Conversation
+```
+User: "How does the validation system work?"
+Assistant: "The validation system runs quick-validate.sh after every 
+file operation. It checks frontmatter for required fields (type, status,
+created, updated) and returns pass/fail. If it fails..."
+```
+
+### ❌ BAD: Creating Unnecessary Document
+```
+User: "How does the validation system work?"
+Assistant: [Creates validation-system-guide.md]
+```
+
+### ✅ GOOD: Create When Requested
+```
+User: "Create a guide for new users on how to use the validation system"
+Assistant: [Creates user-facing validation guide in appropriate location]
+```

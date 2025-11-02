@@ -1,0 +1,188 @@
+---
+description: Project subfolder structure patterns and multi-phase work organization
+globs: ["**/projects/active/**"]
+alwaysApply: true
+---
+
+# Project Organization Patterns
+
+## Unified Organization Pattern
+
+When researching or working on a project topic, create unified subfolders:
+
+**Pattern:** `/projects/active/[project-name]/[research-or-work-topic]/`
+
+**Standard subfolders:**
+- `DELIVERABLES/` - Final, polished outputs
+- `SUPPORTING-MATERIALS/` - Technical specs, deep dives
+- `SESSION-REPORTS/` - Post-mortems, progress tracking
+- `WORKING-DOCUMENTS/` - Drafts, iterations, brainstorms
+- `PROMPTS-ARCHIVE/` - Original prompts for reproducibility
+- `OBSOLETE-VERSIONS/` - Previous iterations, version history
+
+**Key Rule:** Keep all related work together in ONE location
+- Never scatter related documents across /docs/, /assets/, and /projects/
+- Use OBSOLETE-VERSIONS/ instead of deleting old work (version control)
+- Include PROMPTS-ARCHIVE/ for any AI-generated content (reproducibility)
+
+## Conversation-Scoped Work Protocol
+
+When a user requests a body of work (research, planning, analysis, implementation):
+
+### 1. IDENTIFY THE PROJECT
+Ask: "What project/goal does this connect to?"
+
+Example:
+- "Research on LLM behavior" → WorkspaceOS v2 Upgrade project
+- "Create marketing content" → Client XYZ project
+- "Analyze data patterns" → Data Analytics Initiative
+
+### 2. CREATE UNIFIED LOCATION
+- If folder doesn't exist: Create `/projects/active/[project]/[topic]/`
+- If folder exists: Add to appropriate subfolder within it
+
+### 3. KEEP ALL MATERIALS TOGETHER
+- Don't scatter results across /docs/, /assets/, /templates/, /knowledge/
+- **Rule:** All related work from one conversation stays in ONE place
+
+### 4. DECISION AFTER CONVERSATION CONCLUDES
+- Archive to `/projects/archive/` if complete and won't be revisited
+- Move to `/knowledge/research/` if it's reusable reference material
+- Keep in `/projects/active/` if ongoing development work
+- Move to `/assets/` if client deliverable
+
+## Multi-Phase Research Deliverables Pattern
+
+When conducting research with multiple phases, reports, or deliverables:
+
+### Structure:
+```
+/projects/active/[project]/[research-topic]/
+├── README.md                          [navigation & purpose explanation]
+├── RESEARCH-DELIVERABLES/             [final, polished outputs]
+│   ├── phase-1-[topic].md
+│   ├── phase-2-[topic].md
+│   └── phase-3-[topic].md
+├── SUPPORTING-RESEARCH/               [technical specs, deep dives]
+│   ├── technical-specification.md
+│   └── detailed-analysis.md
+├── SESSION-REPORTS/                   [post-mortems, progress tracking]
+│   ├── research-failure-assessment.md
+│   └── completion-summary.md
+├── WORKING-DOCUMENTS/                 [drafts, iterations, brainstorms]
+│   └── (optional, for in-progress research)
+├── PROMPTS-ARCHIVE/                   [original prompts, for reproducibility]
+│   ├── phase-1-prompt.md
+│   ├── phase-2-prompt.md
+│   └── phase-3-prompt.md
+└── OBSOLETE-VERSIONS/                 [previous iterations, version history]
+    ├── phase-1-original.md
+    ├── phase-2-original.md
+    └── phase-3-original.md
+```
+
+### Requirements for Research README.md:
+- Explain what the research is about and why it matters
+- Show how it connects to the parent project
+- Provide clear navigation and reading order
+- Include "Quick Reference" or key findings summary
+- Document the decision to create this research (user request, problem statement)
+
+### Frontmatter Template for Research Docs:
+```yaml
+---
+type: guide
+status: complete/in-progress
+created: YYYY-MM-DD HH:MM
+updated: YYYY-MM-DD HH:MM
+tags: [project-name, research-focus, methodology]
+relations: [../README.md, related-docs]
+summary: "What this research covers and why"
+---
+```
+
+### Key Principle:
+This creates ONE unified location for all research materials:
+- User can reference single folder for all research
+- Prevents scattering across /docs/, /knowledge/, /assets/
+- Makes it clear what research belongs together
+
+## Project Creation Workflow
+
+When starting new project work:
+
+1. **Determine if project folder exists**
+   - Check `/projects/active/[project]/`
+   - If not, create it
+
+2. **Create README.md in project root**
+   - Project purpose and goals
+   - Current status and phase
+   - Links to key documents
+   - Navigation for subfolders
+
+3. **Create topic subfolder if multi-topic project**
+   - `/projects/active/[project]/[topic]/`
+   - Use standard subfolder structure
+   - Create topic-level README.md
+
+4. **Set up standard subfolders**
+   - DELIVERABLES/
+   - SUPPORTING-MATERIALS/
+   - SESSION-REPORTS/
+   - (Others as needed)
+
+5. **Document the structure**
+   - Update parent README with links
+   - Add navigation breadcrumbs
+   - Link related documents
+
+## Examples
+
+### Example 1: Research Project
+```
+/projects/active/workspaceos-2-upgrade/context-engineering-research/
+├── README.md (explains entire research initiative)
+├── RESEARCH-DELIVERABLES/
+│   ├── phase-1-cursor-architecture-research.md
+│   ├── phase-2-llm-behavior-analysis.md
+│   └── phase-3-implementation-architecture.md
+├── SUPPORTING-RESEARCH/
+│   ├── cursor-context-hierarchy-deep-dive.md
+│   └── memory-system-specifications.md
+├── SESSION-REPORTS/
+│   ├── research-failure-assessment.md
+│   └── targeted-redo-completion.md
+├── PROMPTS-ARCHIVE/
+│   ├── phase-1-research-prompt.md
+│   ├── phase-2-analysis-prompt.md
+│   └── phase-3-design-prompt.md
+└── OBSOLETE-VERSIONS/
+    ├── phase-1-research-report-original.md
+    ├── phase-2-analysis-report-original.md
+    └── phase-3-design-report-original.md
+```
+
+### Example 2: Client Project
+```
+/projects/active/client-xyz/marketing-campaign/
+├── README.md
+├── DELIVERABLES/ (what gets moved to /assets/ when complete)
+│   ├── blog-post-series.md
+│   ├── social-media-content.md
+│   └── email-sequence.md
+├── SUPPORTING-MATERIALS/
+│   ├── brand-guidelines.md
+│   ├── competitor-analysis.md
+│   └── target-audience-research.md
+└── SESSION-REPORTS/
+    └── kickoff-meeting-notes.md
+```
+
+## Navigation Best Practices
+
+- Every subfolder README should link back to parent
+- Use relative paths: `../README.md`
+- Include "Quick Reference" sections
+- Show reading order for sequential content
+- Link related documents in frontmatter `relations:` field

@@ -1,0 +1,84 @@
+# WorkspaceOS v2.0.2 - Three-Tier Context Engineering System
+# Migrated from monolithic .cursorrules to modern architecture
+# Migration Date: October 17, 2025
+
+# =============================================================================
+# SYSTEM ARCHITECTURE
+# =============================================================================
+
+# This workspace now uses the three-tier context engineering architecture:
+#
+# TIER 1: USER RULES (Global)
+#   Location: Cursor Settings → Rules for AI
+#   Purpose: Establish workspace assistant identity and core directives
+#   Count: 7 rules
+#   Status: Active
+#
+# TIER 2: PROJECT RULES (Project-Specific)  
+#   Location: .cursor/rules/*.mdc files
+#   Purpose: Specify HOW to execute workspace operations
+#   Count: 8 .mdc files
+#   Status: Active
+#
+# TIER 3: MEMORIES (Just-in-Time Triggers)
+#   Location: Cursor Memory system
+#   Purpose: Trigger WHEN to activate specific behaviors
+#   Count: 12 memories (150-200 words each)
+#   Status: Active
+
+# =============================================================================
+# MIGRATION NOTES
+# =============================================================================
+
+# The original monolithic .cursorrules (632 lines) has been:
+#
+# 1. ARCHIVED:
+#    Location: /projects/active/workspaceos-2-upgrade/OBSOLETE-VERSIONS/.cursorrules.v2.0.0-monolithic
+#    Explanation: /projects/active/workspaceos-2-upgrade/OBSOLETE-VERSIONS/CURSORRULES-ARCHIVE-EXPLANATION.md
+#
+# 2. SPLIT across three tiers:
+#    - Core behaviors → User Rules (Cursor Settings)
+#    - Operational specifications → Project Rules (.cursor/rules/*.mdc)
+#    - Trigger reinforcements → Memories
+#
+# 3. REFERENCE material moved to:
+#    - /knowledge/best-practices/
+#    - /knowledge/methodologies/
+#    - /knowledge/specialized/
+
+# =============================================================================
+# IMPLEMENTATION DOCUMENTATION
+# =============================================================================
+
+# For complete details, see:
+# - Architecture: /projects/active/workspaceos-2-upgrade/THREE-TIER-INTERDEPENDENCY-ARCHITECTURE.md
+# - Implementation: /projects/active/workspaceos-2-upgrade/THREE-TIER-IMPLEMENTATION-COMPLETE.md
+# - Research: /projects/active/workspaceos-2-upgrade/RESEARCH-HANDOFF-PROMPT.md
+
+# =============================================================================
+# IMPORTANT: DO NOT ADD RULES HERE
+# =============================================================================
+
+# Use the modern system instead:
+# - For global behaviors: Add to User Rules (Cursor Settings)
+# - For project behaviors: Create .mdc file in .cursor/rules/
+# - For trigger reinforcement: Create memory via Cursor Memory feature
+
+# This file exists only as a pointer to the new architecture.
+# The monolithic .cursorrules format is deprecated for this workspace.
+
+# =============================================================================
+# ROLLBACK INSTRUCTIONS (If Needed)
+# =============================================================================
+
+# If the new system fails, restore original:
+# cp /projects/active/workspaceos-2-upgrade/OBSOLETE-VERSIONS/.cursorrules.v2.0.0-monolithic .cursorrules
+#
+# Then disable:
+# - User Rules (Cursor Settings)
+# - Delete .cursor/rules/ directory
+# - Deactivate memories
+
+# =============================================================================
+# END OF FILE
+# =============================================================================

@@ -1,0 +1,146 @@
+---
+description: File validation, frontmatter standards, and quality gates for markdown files
+globs: ["**/*.md"]
+alwaysApply: false
+---
+
+# File Operations & Validation
+
+## Frontmatter Standards
+
+Every markdown document must have frontmatter with required fields:
+- `type` - document type (required)
+- `status` - current status (required)
+- `created` - creation timestamp YYYY-MM-DD HH:MM (required)
+- `updated` - last update timestamp YYYY-MM-DD HH:MM (required)
+- `tags` - array of tags (required for searchability)
+- `relations` - array of related document paths (REQUIRED for knowledge graph)
+- `summary` - brief description (required for search results)
+
+**CRITICAL:** Always use timestamp format with hour:minute:
+```yaml
+created: 2025-10-18 17:45
+updated: 2025-10-18 17:45
+```
+
+**KNOWLEDGE GRAPH:** The `relations` field is NOT optional - it builds the knowledge graph that makes documents discoverable. ALWAYS include related documents:
+```yaml
+relations:
+  - ../README.md
+  - ../../knowledge/governance/policy.md
+  - ./related-analysis.md
+```
+
+## Document Types
+
+Valid values for `type` field:
+- `research` - Learning and exploration
+- `decision` - Architecture and design choices
+- `guide` - How-to and instructional content
+- `template` - Reusable patterns
+- `status` - Progress updates and reports
+- `meeting-notes` - Discussion records
+
+## 3.0 Core File Protocols (MANDATORY)
+
+### 3.1 Post-Operation Validation
+After creating or modifying ANY `.md` file, you **MUST** follow the procedure defined in `SOP§3.1`.
+
+### 3.2 Document Modification
+Before editing any existing `.md` file, you **MUST** follow the procedure defined in `SOP§3.2` for Tier-1 files, and run the `safe-document-edit.sh` script for all other files. You must also update the `updated:` field in the frontmatter.
+
+---
+
+## Quality Standards
+
+### Consistent Formatting
+- Use proper markdown syntax
+- Include code blocks with language tags
+- Format tables correctly
+- Use headers hierarchically (H1 → H2 → H3)
+
+### Proper Tagging
+- Include relevant tags in frontmatter
+- Use existing tags when possible
+- Create new tags sparingly
+- Tags should be lowercase, kebab-case
+
+### Clear Titles
+- Descriptive and specific
+- Searchable keywords
+- Avoid generic titles like "Document" or "Notes"
+
+### Document Versioning (CRITICAL)
+- NEVER use "FINAL" in filenames (it's never final)
+- NEVER use "COMPLETE" in filenames (always evolves)
+- USE version numbers: `-v1.0.0`, `-v1.1.0`, `-v2.0.0`
+- For architecture docs: `MEMORY-ARCHITECTURE-v1.1.0.md`
+- For specifications: `API-SPECIFICATION-v2.0.0.md`
+- Increment version when updated significantly
+- Keep previous versions in OBSOLETE-VERSIONS/ if needed
+
+### Actionable Content
+- Clear purpose stated upfront
+- Organized logically
+- Next steps identified where appropriate
+- Links to related content
+
+## Frontmatter Examples
+
+### Good Example (FULL FRONTMATTER FOR KNOWLEDGE GRAPH)
+```yaml
+---
+type: decision
+status: complete
+created: 2025-10-17 14:30
+updated: 2025-10-17 14:30
+tags: [architecture, implementation, critical]
+relations:
+  - ../README.md
+  - ../../knowledge/governance/TIER-1-ARCHITECTURE.md
+  - ../../knowledge/governance/policy.md
+  - ./related-research.md
+summary: "Architecture decision for three-tier context system with User Rules, Project Rules, and Memories"
+---
+```
+✅ Timestamps with hour:minute
+✅ Multiple relations for knowledge graph
+✅ Descriptive summary
+✅ Specific tags
+
+### Bad Example (Will Fail Validation)
+```yaml
+---
+type: doc
+created: today
+tags: stuff
+---
+```
+❌ Invalid type ("doc" not in allowed list)
+❌ Missing status
+❌ Missing updated
+❌ Invalid timestamp format ("today" instead of YYYY-MM-DD HH:MM)
+❌ Missing summary
+❌ Poor tags (too vague)
+
+## File Naming Conventions
+
+- Use kebab-case: `my-document.md`
+- Descriptive names: `three-tier-architecture.md` not `doc1.md`
+- Include dates for session reports: `2025-10-17-session.md`
+- Version indicators when needed: `v2-implementation-plan.md`
+
+*This file has been refactored to support the Four-Tier JIT Hybrid Architecture. Detailed procedures have been moved to the Tier 4 SOP Library (`knowledge/governance/WORKSPACEOS-SUPPORT-RULES.md`) and are now referenced by their SOP anchor.*
+
+## Merged Content (2025-10-30): Creation consistency and linking mandates integrated.
+
+### File Creation Consistency
+- Always use `created:` and `updated:` timestamps in YYYY-MM-DD HH:MM format.
+- `created:` should be the timestamp of the document's initial creation.
+- `updated:` should be the timestamp of the last modification.
+
+### File Linking Mandate
+- All new documents must link to existing documents using the `relations` field.
+- Use absolute paths for links.
+- Include relevant documents that are directly related to the new document's content.
+- Do not include documents that are only tangentially related or for which no direct link is provided.

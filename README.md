@@ -1,220 +1,95 @@
+---
+type: root-index
+status: active
+created: 2025-10-31
+updated: 2025-11-01
+tags: [workspaceos, root-index, os-documentation]
+summary: "WorkspaceOS v2.3.0 - Operating system for AI-powered workspaces with four-tier behavioral cascade"
+---
+
 # WorkspaceOS v2.3.0
 
-**The First Operating System for AI Workspaces**
+**Operating System Layer for AI-Powered Workspaces**
 
----
-
-## What is WorkspaceOS?
-
-WorkspaceOS is an operating system layer that sits between you and AI, orchestrating your knowledge, documents, and workflows. It's not a tool—it's a complete OS for managing AI-powered work.
-
-### Key Features
-
-✅ **Behavioral Cascade** - Four-tier architecture ensures 90%+ AI rule adherence  
-✅ **Workflow Orchestration** - Create "custom GPTs on the fly" using workflow blueprints  
-✅ **Document-Centric** - Everything documented, searchable, compounds over time  
-✅ **Voice-First** - Natural language interaction with silent optimization  
-✅ **Evidence-Based** - Every claim backed by evidence, no guessing  
-✅ **35 Automation Scripts** - Comprehensive workspace automation  
-✅ **MCP Integration** - Universal connection to any application via Model Context Protocol
-
----
-
-## Quick Install
-
-```bash
-# Extract the package
-tar -xzf WorkspaceOS-v2.3.0.tar.gz
-cd WorkspaceOS-v2.3.0
-
-# Run installer
-./install.sh
-
-# Installer guides you through:
-# - System specifications
-# - 12 conversational triggers
-# - 7 core rules
-# - Verification
-```
-
-**Installation time:** ~10 minutes
-
----
-
-## What's New in v2.3.0
-
-### Memory Cascade Activation
-
-The four-tier behavioral cascade is now complete with conversational triggers active.
-
-**What this means:**
-- 12 conversational triggers (10-13 words each) activate on user intent
-- Semantic matching injects 3-5 relevant triggers per query
-- Triggers automatically load behavioral specifications and procedures
-- 90%+ rule adherence maintained
-
-**How it works:**
-- "I just had a call" → Triggers intake workflow automatically
-- "Prepare for meeting" → Assembles client context instantly
-- "Create proposal" → Loads voice + methodology + templates
-
-### Session Workflow System
-
-Complete audit trail for every conversation:
-- Document compliance validation
-- Agent behavior audit
-- Conversation archive
-- OS changes logging
-- Git backup automation
-
-**Run:** `./scripts/session-close.sh` at end of conversation
-
-### Enhanced Intelligence
-
-14 automated health checks:
-- Misfiling detection (24-hour scan)
-- Document validation (required fields)
-- Knowledge graph integrity
-- Workspace metrics
-
-### Script Library Consolidation
-
-35 essential automation scripts:
-- Core system (validation, backup, graph maintenance)
-- Session workflow (audit, archive, changes)
-- Deployment (release preparation, packaging)
-- Knowledge flow (organization, synthesis)
-- All tested and documented
-
----
-
-## The Vision: Applications Move to the Background
-
-WorkspaceOS is an experimental window into a future where applications abstract away and voice becomes your universal interface.
-
-**Today:** WorkspaceOS connects to MCP servers (Google Suite, GitHub, n8n)  
-**Tomorrow:** AI handles administration—research, appointments, calls, workflows  
-**Vision:** Single voice interface orchestrates everything, you focus on creativity
-
-As MCP ecosystem grows (100+ servers and expanding), WorkspaceOS becomes the orchestration layer for your entire workspace.
-
----
-
-## The Vision: A Single Interface to Everything
-
-### Where This Is Heading
-
-Today, you juggle dozens of applications—Gmail, Calendar, Slack, CRM, project tools, data sources. Each with its own interface, login, and learning curve.
-
-**The future WorkspaceOS is building:**
-
-A single verbal interface. Applications disappear into the background.
-
-You talk. AI orchestrates everything behind the scenes—pulling data, executing workflows, making calls, scheduling appointments, drafting documents, coordinating across every tool and system you use.
-
-**Like having an army of personal assistants**—except they're applications working in the background. You give one instruction. The entire system coordinates.
-
-**How MCP enables this:**
-
-Model Context Protocol creates a universal connection layer to any application or service.
-
-**MCP integration means:**
-- Connect to any tool that builds an MCP server
-- Role-specific applications (sales, marketing, research, analytics)
-- Domain-specific services (finance, legal, operations, HR)
-- Google Suite integration (complete server in development)
-- GitHub, n8n, and any other service
-
-WorkspaceOS becomes the orchestration layer. Applications provide the services.
-
-**One interface. Every action. All administration handled. You focus on what matters.**
-
-This is the direction. WorkspaceOS is a working experiment showing what becomes possible.
-
----
-
-## Architecture
-
-### Four-Tier Behavioral Cascade
-
-```
-      ▲
-     / \
-    / ▲ \   TIER 1: User Rules (7 global rules)
-   / / \ \   
-  / / ▲ \ \  TIER 2: Conversational Triggers  
- / / / \ \ \  → 12 triggers activate on intent
-/ / / ▲ \ \ \ 
-- - - - - - -  TIER 3: System Specifications
-  / / / \ \ \  → 12 behavioral rules
- / / /   \ \ \ 
-/ / /     \ \ \ TIER 4: Procedural Library
-- - - - - - - -  → Step-by-step execution
-  / /       \ \ 
-```
-
-**How the cascade works:**
-- User speaks naturally
-- Triggers recognize intent  
-- Specifications activate
-- Procedures execute
-- Scripts validate
-
-### Core Principles
-
-1. **Evidence-First** - Every claim backed by evidence, no guessing
-2. **Tool-First** - Always use tools before making assumptions
-3. **Simplicity-First** - Optimal = Effective + Beautiful + Simple
-4. **Voice-First** - Natural language is the primary interface
-5. **Document-Centric** - Documents are the source of truth
-
----
-
-## Requirements
-
-**Minimum:**
-- Cursor IDE
-- macOS/Linux (bash 3.2+)
-- ~50MB disk space
-
-**Optional:**
-- Git (for version control and backups)
-- Node.js + npm (for MCP integration)
-
----
-
-## Documentation
-
-- **START-HERE.md** - Quick start guide for new users
-- **SYSTEM-GUIDE.md** - Complete reference (2,900+ lines)
-- **docs/QUICK-REFERENCE-CARD.md** - One-page printable
-- **scripts/README.md** - All 35 scripts documented
-- **.cursor/README.md** - Architecture and setup
-
----
+Four-tier behavioral cascade, knowledge orchestration, workflow automation, MCP integration.
 
 ## Quick Start
 
-After installation:
-
 ```bash
-# Run health check
-./scripts/automated-maintenance.sh
-
-# Close session
-./scripts/session-close.sh
-
-# Or just ask the AI naturally:
-# "What can you help me with?"
-# "Show me available workflows"
-# "Run a health check"
+tar -xzf WorkspaceOS-v2.3.0.tar.gz && cd WorkspaceOS-v2.3.0 && ./install.sh
+# Installation: ~10 minutes
 ```
 
----
+After install:
+```bash
+./scripts/automated-maintenance.sh    # Health check
+./scripts/session-close.sh            # Session wrap-up
+# Or just ask naturally: "What can I help you with?"
+```
+
+## Core Capabilities
+
+| Capability | Details |
+|-----------|---------|
+| **Behavioral Cascade** | Four-tier (90%+ AI rule adherence) |
+| **Workflow Orchestration** | "Custom GPTs on the fly" |
+| **Document-Centric** | Searchable, compounds over time |
+| **Voice-First** | Natural language interface |
+| **Evidence-Based** | All claims backed by evidence |
+| **35 Automation Scripts** | Validation, backup, health, workflows |
+| **MCP Integration** | Universal app connectivity (Google, GitHub, n8n) |
+
+## What's New in v2.3.0
+
+| Feature | What Changed |
+|---------|-------------|
+| **Memory Cascade** | 12 conversational triggers now active (10-13 words each) |
+| **Session Workflow** | Complete audit trail (compliance, behavior, archive, changes, backup) |
+| **Enhanced Intelligence** | 14 automated health checks (misfiling, validation, graph, metrics) |
+| **Script Library** | 35 essential scripts (core, session, deployment, knowledge, synthesis) |
+
+## Architecture
+
+```
+         USER RULES (7 rules)
+              ↓
+      CONVERSATIONAL TRIGGERS (12)
+              ↓
+      SYSTEM SPECIFICATIONS (12)
+              ↓
+       PROCEDURAL LIBRARY (SOP§)
+              ↓
+      AUTOMATION SCRIPTS (35)
+```
+
+## Core Principles
+
+1. **Evidence-First** - Every claim backed by evidence, no guessing
+2. **Tool-First** - Always use tools before assumptions
+3. **Simplicity-First** - Optimal = Effective + Beautiful + Simple
+4. **Voice-First** - Natural language is primary interface
+5. **Document-Centric** - Documents are source of truth
+
+## Requirements
+
+| Component | Minimum |
+|-----------|---------|
+| **IDE** | Cursor |
+| **OS** | macOS/Linux (bash 3.2+) |
+| **Disk** | ~50MB |
+| **Optional** | Git (backup), Node.js (MCP) |
+
+## Documentation
+
+| Resource | Purpose |
+|----------|---------|
+| **START-HERE.md** | Quick start for new users |
+| **SYSTEM-GUIDE.md** | Complete reference (2,900+ lines) |
+| **docs/QUICK-REFERENCE-CARD.md** | One-page printable |
+| **scripts/README.md** | All 35 scripts documented |
+| **.cursor/README.md** | Architecture and setup |
 
 ## Philosophy
-
-**WorkspaceOS is built on these foundations:**
 
 **Stateful Memory** - Documents persist, knowledge compounds  
 **Perfect Organization** - Knowledge graph connects all work  
@@ -222,60 +97,55 @@ After installation:
 **Evidence-Based** - Tools verify, scripts validate  
 **Voice-First** - Natural language interaction
 
----
-
 ## What Makes It Different
 
-**Traditional AI:**
-- Stateless (forgets between sessions)
-- Generic responses
-- No memory of your context
+| Aspect | Traditional AI | WorkspaceOS |
+|--------|---------------|-----------|
+| Memory | Stateless (forgets) | Stateful (persistent docs) |
+| Responses | Generic | Personalized to YOUR voice |
+| Context | None | Deep (expert systems, workflows) |
+| Growth | No | Compounds over time |
 
-**WorkspaceOS:**
-- Stateful (remembers via document structure)
-- Personalized (your voice and methodology)
-- Deep context (expert systems, workflows)
-- Compounds over time
+## The Vision
 
----
+**Today:** AI tools, disconnected systems, tool chaos  
+**Tomorrow:** Applications abstract away  
+**Future:** Single voice interface orchestrates everything (through MCP ecosystem)
+
+As MCP ecosystem grows (100+ servers), WorkspaceOS becomes orchestration layer for entire workspace.
 
 ## Package Contents
 
-- **Core System:** .cursorrules + .mdc specifications
-- **Scripts:** 35 automation scripts (all tested)
-- **Workflows:** Workflow blueprints + orchestration
-- **Templates:** Document, email, post templates
-- **Documentation:** Complete system guide + architecture specs
-- **Structure:** Empty directories ready for your work
+| Item | Details |
+|------|---------|
+| **Core System** | .cursorrules + 12 .mdc specifications |
+| **Scripts** | 35 automation scripts (tested) |
+| **Workflows** | Blueprint templates + orchestration |
+| **Templates** | Document, email, post templates |
+| **Documentation** | Complete guides + architecture |
+| **Structure** | Empty directories ready for your work |
 
-**What's NOT included (you create these):**
-- Personal context
-- Projects (your work)
-- Assets (your generated content)
-
----
+**NOT included:** Personal context, projects, assets (you create these)
 
 ## Version History
 
-**v2.3.0** (2025-10-31) - Memory Cascade  
-**v2.2.2** (2025-10-26) - Document export  
-**v2.1.1** (2025-10-21) - Shared User Rules  
-**v2.0.2** (2025-10-18) - Context orchestration
-
----
+| Version | Date | Status |
+|---------|------|--------|
+| v2.3.0 | 2025-10-31 | Production |
+| v2.2.2 | 2025-10-26 | Archive |
+| v2.1.1 | 2025-10-21 | Archive |
+| v2.0.2 | 2025-10-18 | Archive |
 
 ## Support
 
 **Ask the AI:**
-- "How do I...?" (AI reads system-guide.md)
+- "How do I...?" (AI reads SYSTEM-GUIDE.md)
 - "What workflows are available?"
 - "Show me examples"
 
 **Documentation:**
-- Complete guide in system-guide.md
-- Troubleshooting in section 10
-
----
+- Complete guide: system-guide.md
+- Troubleshooting: section 10
 
 ## License
 
@@ -283,13 +153,7 @@ MIT License - See LICENSE
 
 ---
 
-## About
-
-**Version:** 2.3.0  
-**Release Date:** October 31, 2025  
-**Status:** Production-Ready  
-**Repository:** https://github.com/chieflatif/WorkspaceOS
-
----
+**Version:** 2.3.0 | **Release:** October 31, 2025 | **Status:** Production-Ready  
+**GitHub:** https://github.com/chieflatif/WorkspaceOS
 
 **Welcome to WorkspaceOS - The First Operating System for AI Workspaces!**

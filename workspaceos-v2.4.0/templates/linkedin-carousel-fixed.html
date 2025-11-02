@@ -1,0 +1,289 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Pipeline Rebel - AI Token Trap Carousel</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;700;900&display=swap" rel="stylesheet">
+    <style>
+        body {
+            font-family: 'Inter', sans-serif;
+            background-color: #000;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            padding: 2rem 0;
+        }
+        .carousel-container {
+            width: 1080px;
+        }
+        .slide {
+            width: 1080px;
+            height: 1080px;
+            color: #d1d5db;
+            padding: 80px;
+            display: flex;
+            flex-direction: column;
+            justify-content: space-between;
+            position: relative;
+            overflow: hidden;
+            /* FIXED: Solid background, no transparency */
+            background-color: #1a202c;
+            border-bottom: 1px solid #374151;
+        }
+        
+        /* REMOVED: All overlay layers with transparency */
+        
+        .slide-header, .slide-content, .slide-footer {
+            position: relative;
+            z-index: 1;
+        }
+        .slide-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            font-weight: 900;
+            color: white;
+        }
+        .slide-header .logo { 
+            font-size: 28px; 
+            font-weight: 900;
+            text-transform: uppercase;
+        }
+        .slide-header .logo span { color: #22d3ee; }
+        .slide-header .slide-number { font-size: 24px; color: rgba(255, 255, 255, 0.4); }
+        
+        .slide-content {
+            flex-grow: 1;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+        }
+        .slide-footer { 
+            text-align: center; 
+            font-size: 24px; 
+            font-weight: 700; 
+            color: #9ca3af;
+            border-top: 1px solid #374151;
+            padding-top: 20px;
+        }
+        
+        .slide-title {
+            font-size: 84px;
+            font-weight: 900;
+            line-height: 1.1;
+            letter-spacing: -0.04em;
+            color: white;
+            /* FIXED: Removed text-shadow for cleaner PDF rendering */
+        }
+        .slide-text {
+            font-size: 40px;
+            line-height: 1.5;
+            max-width: 95%;
+            color: #d1d5db;
+        }
+        
+        .highlight-secondary { color: #6366f1; font-weight: 700; }
+        .highlight-tertiary { color: #22d3ee; font-weight: 700; }
+
+        .code-box {
+            background-color: #0f172a;
+            border-left: 4px solid #6366f1;
+            padding: 24px;
+            border-radius: 8px;
+            font-family: monospace;
+            font-size: 28px;
+            color: #22d3ee;
+            line-height: 1.6;
+        }
+        
+        .no-print {
+            color: #d1d5db;
+            text-align: center;
+            margin-bottom: 2rem;
+            border: 1px solid #374151;
+            background-color: #1f2937;
+            padding: 2rem;
+            border-radius: 0.5rem;
+            max-width: 800px;
+        }
+        .no-print h1 { font-size: 1.5rem; font-weight: 900; color: white; margin-bottom: 1rem; }
+        .no-print code { background-color: #111827; padding: 0.2rem 0.5rem; border-radius: 0.25rem; font-family: monospace; color: #22d3ee; }
+        
+        @media print {
+            body { 
+                margin: 0; 
+                padding: 0; 
+                background-color: #000;
+            }
+            .no-print { display: none; }
+            .carousel-container { width: 100%; }
+            .slide {
+                width: 1080px;
+                height: 1080px;
+                page-break-after: always;
+                border: none;
+                box-shadow: none;
+                /* CRITICAL FIX: Force exact color rendering in print */
+                -webkit-print-color-adjust: exact !important;
+                print-color-adjust: exact !important;
+                color-adjust: exact !important;
+                background-color: #1a202c !important;
+            }
+            /* ADDED: Force all backgrounds to render */
+            * {
+                -webkit-print-color-adjust: exact !important;
+                print-color-adjust: exact !important;
+                color-adjust: exact !important;
+            }
+        }
+        
+        @page {
+            size: 1080px 1080px;
+            margin: 0;
+        }
+    </style>
+</head>
+<body>
+    <div class="no-print">
+        <h1>How to Export to PDF for LinkedIn</h1>
+        <p><strong>Step 1:</strong> Press <code>Cmd+P</code> (Mac) or <code>Ctrl+P</code> (Windows)</p>
+        <p><strong>Step 2:</strong> Set destination to "Save as PDF"</p>
+        <p><strong>Step 3:</strong> Layout: "Portrait"</p>
+        <p><strong>Step 4:</strong> Margins: "None"</p>
+        <p><strong>Step 5:</strong> ✅ ENABLE "Background graphics"</p>
+        <p><strong>Step 6:</strong> Paper size: Custom (1080px x 1080px) if available</p>
+        <p style="margin-top: 1rem; font-weight: 700;">⚠️ IMPORTANT: Make sure "Background graphics" is checked or slides will be white!</p>
+    </div>
+
+    <div class="carousel-container">
+        <!-- Slide 1: Hook -->
+        <div class="slide">
+            <header class="slide-header"><div class="logo">Pipeline <span>Rebel</span></div></header>
+            <div class="slide-content">
+                <h1 class="slide-title">Are AI models secretly designed to <span class="highlight-secondary font-black">drain your wallet?</span></h1>
+                <p class="slide-text mt-8">The answer is in the economics.</p>
+            </div>
+            <footer class="slide-footer">Swipe →</footer>
+        </div>
+
+        <!-- Slide 2: Problem -->
+        <div class="slide">
+            <header class="slide-header"><div class="logo">Pipeline <span>Rebel</span></div><div class="slide-number">2/10</div></header>
+            <div class="slide-content">
+                 <h2 class="slide-title">The Problem</h2>
+                 <p class="slide-text mt-6">You ask: <span class="highlight-tertiary">"How do I make coffee?"</span></p>
+                 <p class="slide-text mt-6">You get: <span class="highlight-tertiary">A 3,000-word dissertation</span> on brewing methodology, 5 unsolicited documents, and a session summary.</p>
+                 <p class="slide-text mt-6">You just wanted: <span class="font-bold text-white">"Boil water. Add coffee."</span></p>
+            </div>
+            <footer class="slide-footer">pipelinerebel.com</footer>
+        </div>
+        
+        <!-- Slide 3: Agitation -->
+        <div class="slide">
+            <header class="slide-header"><div class="logo">Pipeline <span>Rebel</span></div><div class="slide-number">3/10</div></header>
+            <div class="slide-content">
+                 <h2 class="slide-title">This Isn't a Feature. <span class="highlight-secondary">It's a Cost.</span></h2>
+                 <p class="slide-text mt-6">The AI incentive structure is broken.</p>
+                 <p class="slide-text mt-6"><span class="font-bold text-white">More Words</span> = <span class="font-bold text-white">More Tokens</span></p>
+                 <p class="slide-text mt-6"><span class="font-bold text-white">More Tokens</span> = <span class="highlight-secondary">More Money</span></p>
+                 <p class="slide-text mt-6">They are paid for verbosity, not value.</p>
+            </div>
+            <footer class="slide-footer">pipelinerebel.com</footer>
+        </div>
+        
+        <!-- Slide 4: Problem Pt 2 -->
+        <div class="slide">
+            <header class="slide-header"><div class="logo">Pipeline <span>Rebel</span></div><div class="slide-number">4/10</div></header>
+            <div class="slide-content">
+                 <h2 class="slide-title">The Real-World Cost</h2>
+                 <p class="slide-text mt-6">Power users are spending <span class="highlight-secondary">$836/month</span> on AI subscriptions...</p>
+                 <p class="slide-text mt-6">...and are <span class="font-bold text-white">STILL</span> running out of credits.</p>
+                 <p class="slide-text mt-6">Why? Because they're paying for "novels" they never asked for and will never read.</p>
+            </div>
+            <footer class="slide-footer">pipelinerebel.com</footer>
+        </div>
+
+        <!-- Slide 5: Agitation Pt 2 -->
+        <div class="slide">
+            <header class="slide-header"><div class="logo">Pipeline <span>Rebel</span></div><div class="slide-number">5/10</div></header>
+            <div class="slide-content">
+                 <h2 class="slide-title">The Economics: <span class="highlight-secondary">40x More Expensive</span></h2>
+                 <p class="slide-text mt-6"><span class="highlight-tertiary">What you wanted:</span><br>50-word answer<br>Token Cost: <span class="font-bold text-white">$0.015</span></p>
+                 <p class="slide-text mt-6"><span class="highlight-tertiary">What you got:</span><br>4,000-word novel<br>Token Cost: <span class="font-bold text-white">$0.60</span></p>
+                 <p class="slide-text mt-6">You paid 40x more for information you didn't want.</p>
+            </div>
+            <footer class="slide-footer">pipelinerebel.com</footer>
+        </div>
+
+        <!-- Slide 6: The "Villains" -->
+        <div class="slide">
+            <header class="slide-header"><div class="logo">Pipeline <span>Rebel</span></div><div class="slide-number">6/10</div></header>
+            <div class="slide-content">
+                 <h2 class="slide-title">The Worst Offenders</h2>
+                 <p class="slide-text mt-6">Users report the same pattern across models:</p>
+                 <p class="slide-text mt-6">🥇 <span class="highlight-tertiary">Claude Sonnet:</span><br>"The Token Machine Gun"</p>
+                 <p class="slide-text mt-6">🥈 <span class="highlight-tertiary">GPT-4:</span><br>"Verbose as hell"</p>
+                 <p class="slide-text mt-6">🥉 <span class="highlight-tertiary">Gemini & Grok:</span><br>"Just keep cranking it out"</p>
+            </div>
+            <footer class="slide-footer">pipelinerebel.com</footer>
+        </div>
+        
+        <!-- Slide 7: Solution - The "Turn" -->
+        <div class="slide">
+            <header class="slide-header"><div class="logo">Pipeline <span>Rebel</span></div><div class="slide-number">7/10</div></header>
+            <div class="slide-content">
+                 <h2 class="slide-title">The Solution: <span class="highlight-secondary">Fight Back</span></h2>
+                 <p class="slide-text mt-6">You can't wait for AI companies to fix this. Their business model depends on it.</p>
+                 <p class="slide-text mt-6">The only solution is to <span class="font-bold text-white">force conciseness</span> yourself.</p>
+                 <p class="slide-text mt-6">The answer is <span class="highlight-secondary">Aggressive Prompt Engineering.</span></p>
+            </div>
+            <footer class="slide-footer">pipelinerebel.com</footer>
+        </div>
+        
+        <!-- Slide 8: Solution - The Framework -->
+        <div class="slide">
+            <header class="slide-header"><div class="logo">Pipeline <span>Rebel</span></div><div class="slide-number">8/10</div></header>
+            <div class="slide-content">
+                 <h2 class="slide-title">Steal This Governance System</h2>
+                 <p class="slide-text mt-6">Add this to your custom instructions:</p>
+                 <div class="code-box mt-6 space-y-3">
+                    <p>❌ "No unsolicited documentation"</p>
+                    <p>❌ "No session summaries"</p>
+                    <p>❌ "Max 50 lines"</p>
+                    <p>❌ "If you write 3,000 words, you failed"</p>
+                    <p>❌ "Cost awareness: tokens = money"</p>
+                 </div>
+            </div>
+            <footer class="slide-footer">pipelinerebel.com</footer>
+        </div>
+        
+        <!-- Slide 9: The Big Idea -->
+        <div class="slide">
+            <header class="slide-header"><div class="logo">Pipeline <span>Rebel</span></div><div class="slide-number">9/10</div></header>
+            <div class="slide-content">
+                 <h2 class="slide-title">The Big Idea</h2>
+                 <p class="slide-text mt-6">The AI that wins in the long run <span class="highlight-secondary">isn't</span> the most capable.</p>
+                 <p class="slide-text mt-6">It's the one that respects your <span class="highlight-tertiary">time</span> and your <span class="highlight-tertiary">wallet.</span></p>
+                 <p class="slide-text mt-6">We need AI that charges for <span class="font-bold text-white">Value, not Volume.</span></p>
+            </div>
+            <footer class="slide-footer">pipelinerebel.com</footer>
+        </div>
+
+        <!-- Slide 10: CTA -->
+        <div class="slide">
+            <header class="slide-header"><div class="logo">Pipeline <span>Rebel</span></div><div class="slide-number">10/10</div></header>
+            <div class="slide-content text-center">
+                 <h2 class="slide-title">Stop Paying for <span class="highlight-secondary">Novels.</span></h2>
+                 <p class="slide-text mt-6 mb-12">Get the complete "AI Conciseness Framework" to take back control of your AI spend.</p>
+                 <a href="#" target="_blank" rel="noopener noreferrer" class="text-4xl font-bold text-white bg-indigo-600 px-12 py-6 rounded-lg inline-block hover:bg-indigo-700 transition-colors">
+                    Get The Free Framework
+                 </a>
+                 <p class="slide-text mt-8 text-3xl">Link in comments!</p>
+            </div>
+        </div>
+    </div>
+</body>
+</html>
+

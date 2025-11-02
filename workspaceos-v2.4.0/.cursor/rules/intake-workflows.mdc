@@ -1,0 +1,158 @@
+---
+description: Transcript and knowledge document intake workflows with post-processing cleanup
+alwaysApply: false
+---
+
+# Intake Workflows
+
+## Rule T2.2.4: Transcript and Knowledge Document Processing
+
+When user drops a transcript or knowledge document into an intake folder, execute the complete processing workflow including post-processing cleanup.
+
+---
+
+## Intake Drop Points
+
+### Transcript Intake Locations
+
+**Automated Route:**
+```
+/Users/latifhorst/Dropbox/transcripts/raw/
+├── Purpose: Automatic exports from Zoom/Otter
+├── Auto-sync: Dropbox syncs to cloud
+├── Monitoring: N8N monitors this folder
+```
+
+**Manual Route:**
+```
+/assets/transcripts/manual-intake/
+├── Purpose: Manually obtained transcripts (B2B or Coaching)
+├── Manual: Drop files here when needed
+├── Status: PERMANENT folder (only files move)
+```
+
+### Knowledge Document Intake Location
+
+```
+/knowledge-intake/raw/
+├── Purpose: Drop ANY knowledge documents here
+├── Format: .md, .pdf, .txt, .docx
+├── Status: PERMANENT folder (only files move)
+```
+
+---
+
+## Transcript Intake Workflow
+
+### When to Execute
+When transcript is dropped in `/assets/transcripts/manual-intake/` or Dropbox.
+
+### Complete Processing Steps
+**Execute:** `SOP§5.1 - Transcript Intake Post-Processing`
+
+**Key Steps:**
+1. **Classify** → Execute `/workflows/transcript-intake-classification.md`
+2. **Summarize** → Create 3 files (exec summary, analysis, email)
+3. **File** → Follow `SOP§2.1` for correct location
+4. **Archive** → Execute archive script
+5. **Verify** → Intake folder clean
+
+### Output Structure
+
+**For Existing Clients:**
+```
+/clients/[b2b|coaching]/[CLIENT-NAME]/CALL-TRANSCRIPTS/
+├── YYYY-MM-DD-[type]-exec-summary.md
+├── YYYY-MM-DD-[type]-analysis.md
+└── YYYY-MM-DD-[type]-follow-up-email.md
+```
+
+**For New Prospects:**
+```
+/clients/[b2b|coaching]/prospects/[PROSPECT-NAME]/
+├── YYYY-MM-DD-exec-summary.md
+├── YYYY-MM-DD-analysis.md
+└── YYYY-MM-DD-follow-up-email.md
+```
+
+---
+
+## Knowledge Document Intake Workflow
+
+### When to Execute
+When document is dropped in `/knowledge-intake/raw/`.
+
+### Complete Processing Steps
+**Execute:** `SOP§5.2 - Knowledge Document Intake Post-Processing`
+
+**Processing Routes:**
+- **Route A:** Direct file (use as-is) → `/knowledge/[category]/`
+- **Route B:** Synthesis → project → `/projects/active/[project]/`
+- **Route C:** Synthesis → knowledge base → `/knowledge/specialized/[domain]/`
+
+### Decision Tree
+
+**Q1: Is document immediately useful as-is?**
+- YES → Route A (direct file)
+- NO → Go to Q2
+
+**Q2: Is this research for active project?**
+- YES → Route B (synthesis → project)
+- NO → Route C (synthesis → knowledge base)
+
+---
+
+## Post-Processing Cleanup (CRITICAL)
+
+### After EVERY Intake Processing
+
+**Execute:** `SOP§5.3 - Intake Archive Process`
+
+**Archive Original:**
+- Transcripts → `./scripts/archive-processed-transcript.sh "[filename]"`
+- Knowledge → Manual move to `/knowledge-intake/processed/YYYY-MM-DD-[filename]`
+
+**Verify:**
+✅ Summaries filed to correct location
+✅ Original archived with date prefix
+✅ Intake folder EMPTY and ready for next drop
+
+---
+
+## Common Mistakes to Avoid
+
+❌ **DON'T:** Leave processed files in intake folders
+✅ **DO:** Archive immediately after processing
+
+❌ **DON'T:** Delete intake folders
+✅ **DO:** Folders are PERMANENT - only files move
+
+❌ **DON'T:** Create custom filing locations
+✅ **DO:** Follow SOP§2.1 file location rules
+
+❌ **DON'T:** Skip archive step
+✅ **DO:** ALWAYS archive - clean intake = ready for next drop
+
+---
+
+## Quick Reference
+
+| Item | Script/Workflow | Location |
+|------|----------------|----------|
+| Classify transcripts | `/workflows/transcript-intake-classification.md` | Decision tree |
+| Archive transcripts | `./scripts/archive-processed-transcript.sh` | Automation |
+| Exec summary format | `/templates/exec-summary.md` | Template |
+| File location rules | `SOP§2.1` | SOP Library |
+| Size limits | `SOP§1.2` | SOP Library |
+
+---
+
+## Golden Rule
+
+**Intake folders are PERMANENT drop points.**
+- ✅ Folders stay (never delete)
+- ✅ Files get archived after processing
+- ✅ Clean intake = ready for next drop
+- ✅ Archive with date prefix (YYYY-MM-DD-[filename])
+
+**Status after processing:** EMPTY or nearly empty
