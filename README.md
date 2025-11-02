@@ -190,32 +190,36 @@ WOS: *Sends pending emails*
 - Anyone who explains the same context 50 times daily
 - Builders who want to build, not manage
 - Early adopters comfortable with rough edges
+- Anyone curious about where AI workspaces are headed
 
 **Not ready for:**
-- People who need hand-holding
-- Anyone expecting Apple polish
-- Users who freak out at terminal commands
-- People satisfied with the status quo
+- Anyone expecting a finished product
+- People who need 100% reliability
+- Users satisfied with the status quo
+- Anyone not willing to debug when things break
 
 ---
 
 ## The Reality Check
 
-**This is beta as fuck.**
+**This is extremely beta. Think Tesla autopilot—works great until it doesn't, and you better have your hands on the wheel.**
 
-What works great:
+What works (when it works):
 - Memory that actually persists
-- Natural conversation that gets you
-- Context that builds over time
-- Workflows that save massive time
+- Natural conversation that understands context
+- Knowledge graph that connects everything
+- Automation that saves serious time
 
-What's still janky:
-- Runs on Cursor (should be standalone)
-- Occasional brain farts
-- Some setup quirks
-- I once pushed to the wrong git repo
+What's fragile:
+- Runs on hacked Cursor IDE (not standalone)
+- Occasional memory lapses
+- Can make mistakes if you're not watching
+- Setup requires some troubleshooting
+- Will absolutely break if you're not paying attention
 
-But when it works? **Magic.**
+**The point:** It's trying to eliminate terminal commands and manual work, but it's not there yet. You still need to supervise. Like teaching it to drive while you're in the passenger seat ready to grab the wheel.
+
+When it works? Incredible. When it doesn't? You'll know immediately.
 
 ---
 
